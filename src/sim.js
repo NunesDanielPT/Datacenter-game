@@ -1,6 +1,7 @@
 import * as IP from './ipnet.js';
 import * as J from './jobs.js';
 import * as ISP from './isp.js';
+import * as BZ from './biz.js';
 import * as D from './data.js';
 import * as E from './data2.js';
 import * as V from './data3.js';
@@ -12,7 +13,7 @@ export const newState = () => ({ v: 1, money: 4000, day: 1, t: 8 * 60, rep: 2.5,
 export function setState(s) { S = s; for (const k in D.PARTS) s.stock[k] ||= 0; if (s.stock.ram) s.stock.r32 += s.stock.ram; if (s.stock.cpu) s.stock.z32 += s.stock.cpu; delete s.stock.ram; delete s.stock.cpu; for (const d of [...s.devs, ...s.boxes.map(b => b.dev).filter(Boolean)]) { if (d.dimm) d.dimm = d.dimm.map(v => v === 1 ? 'r32' : v); if (d.cpux) d.cpux = d.cpux.map((v, i) => v === 1 ? { s1: 'z16', s2: 'z32', gpu: 'e64', r4: 'e96' }[d.type] || 'z16' : v || D.DEV[d.type].cp[i]); } s.bk ||= { host: null, day: 0 };
   s.zones ||= D.ZONES.map((_, i) => i).filter(i => !i || s.racks.some(r => D.ZONES[i].slots.includes(r.slot)) || (i === D.HALL2 && s.racks.some(r => r.slot >= 16)));
   s.name ||= 'Datahall'; s.speed ||= 1; s.pcl ||= 0; s.wall ||= 0; s.floor ||= 0; s.staff ||= []; s.cands ||= []; s.furn ||= E.FURN0.map(([type, x, z, r], i) => ({ id: 'm' + i, type, x, z, r }));
-  s.plans ||= []; s.rivals ||= V.RIVALS.map(r => ({ id: r.id, price: r.price, q: r.q, war: 0 })); s.mk ||= { promo: 0, boom: 0, lure: 0 }; s.gi ||= 0; s.gx ||= 0; s.ach ||= {}; s.st ||= {}; s.hi ||= {}; s.mess ||= []; s.juke ||= false; if (!s.lng) { s.lng = 1; s.furn.push(...E.FURN1.map(([type, x, z, r]) => ({ id: nid('m'), type, x, z, r }))); } s.board ||= []; s.notes ||= []; if (s.lng < 2) { s.lng = 2; s.furn.push({ id: nid('m'), type: 'board', x: 6.26, z: 8.4, r: 1 }); } if (s.tut >= 10) gifts(); J.migrate(s); IP.migrate(s); ISP.migrate(s); s.wcs ||= [0, 1].map(() => ({ c: 0, p: 0, k: 0, n: 0 })); s.disco ||= false; if (!s.g5) { s.g5 = 1; if (s.gi >= 10) s.gi += 3; else if (s.gi >= 5) s.gi += 2; } for (const f of s.furn) delete f.by;
+  s.plans ||= []; s.rivals ||= V.RIVALS.map(r => ({ id: r.id, price: r.price, q: r.q, war: 0 })); BZ.migrate(s); s.mk ||= { promo: 0, boom: 0, lure: 0 }; s.gi ||= 0; s.gx ||= 0; s.ach ||= {}; s.st ||= {}; s.hi ||= {}; s.mess ||= []; s.juke ||= false; if (!s.lng) { s.lng = 1; s.furn.push(...E.FURN1.map(([type, x, z, r]) => ({ id: nid('m'), type, x, z, r }))); } s.board ||= []; s.notes ||= []; if (s.lng < 2) { s.lng = 2; s.furn.push({ id: nid('m'), type: 'board', x: 6.26, z: 8.4, r: 1 }); } if (s.tut >= 10) gifts(); J.migrate(s); IP.migrate(s); ISP.migrate(s); s.wcs ||= [0, 1].map(() => ({ c: 0, p: 0, k: 0, n: 0 })); s.disco ||= false; if (!s.g5) { s.g5 = 1; if (s.gi >= 10) s.gi += 3; else if (s.gi >= 5) s.gi += 2; } for (const f of s.furn) delete f.by;
   for (const d of s.devs) { delete d.svc; if (d.os === 1) d.upd ||= s.day; } if (!s.cands.length) newCands(); dirty = true; recompute(); }
 export const hall2 = () => S.zones.includes(D.HALL2), slotOpen = i => S.zones.some(z => D.ZONES[z].slots.includes(i)), rent = () => S.zones.reduce((a, z) => a + D.ZONES[z].rent, 0), cracMax = () => hall2() ? 8 : 4;
 export function buyZone(i) { const z = D.ZONES[i]; if (S.zones.includes(i)) return; if (z.needs && !S.zones.includes(z.needs)) return say('Primeiro tens de comprar a Sala 2.', 'bad'); if (S.money < z.price) return say(`Este espaço custa ${z.price} €. Ainda não chega.`, 'bad'); pay(-z.price); S.zones.push(i); cbs.sound('cash'); cbs.rebuild(); say(`${z.name}: tens mais ${z.slots.length} lugares para racks.`, 'good'); }
@@ -22,6 +23,7 @@ export const dev = id => S.devs.find(d => d.id === id);
 export const rackOf = id => S.racks.find(r => r.id === id);
 export const spec = d => D.DEV[d.type];
 export let dirty = true; export const touch = () => { dirty = true; };
+export const note = (m, kind = 'info') => { S.log.unshift({ m, kind, d: S.day, t: S.t }); S.log.length = Math.min(S.log.length, 60); };
 export const say = (m, kind = 'info') => { S.log.unshift({ m, kind, d: S.day, t: S.t }); S.log.length = Math.min(S.log.length, 60); cbs.toast(m, kind); cbs.say(m, kind); if (kind === 'bad') cbs.sound('bad'); };
 export const pay = (n) => { S.money += n; if (n > 0) S.today.in += n; else S.today.out -= n; };
 
@@ -174,7 +176,7 @@ export function step(dt) {
   if (dirty) recompute();
   const heat = RT.w / 1000, cool = gridOn() ? S.cracs * 7 : 0; const tgt = 20 + 5 * Math.min(1, heat / Math.max(cool, .1)) + Math.max(0, heat - cool) * 4 + (S.ev.heat > 0 ? 3 : 0); S.temp += (tgt - S.temp) * Math.min(1, m / 120); RT.heat = heat; RT.cool = cool; if (S.ev.heat > 0) S.ev.heat -= m;
   while (hourAcc >= 60) { hourAcc -= 60; hour(); }
-  S.nextReq -= m * (S.svcs.some(s => s.tpl === 'site' && s.k === 'own' && !s.why) ? 1.35 : 1) * (.6 + S.rep / 6); if (S.nextReq <= 0 && S.tut >= 7) { S.nextReq = 220 + Math.random() * 260; if (S.reqs.length < 6) addReq(); }
+  S.nextReq -= m * (S.svcs.some(s => s.tpl === 'site' && s.k === 'own' && !s.why) ? 1.35 : 1) * (.6 + S.rep / 6); if (S.nextReq <= 0 && S.tut >= 7) { const pc = BZ.KW[S.biz.pace]; S.nextReq = (220 + Math.random() * 260) / Math.max(.2, pc); if (pc && S.reqs.length < [0, 3, 5, 7][S.biz.pace]) addReq(); }
   if (S.tut >= 10 || S.done >= 3) { S.nextEv -= m; if (S.nextEv <= 0) { S.nextEv = 900 + Math.random() * 1100; event(); } }
 }
 const upsLoad = d => { let w = 0; const seen = new Set(); const walk = id => { for (const i of (RT.upsLoad[id] || [])) { if (seen.has(i)) continue; seen.add(i); const x = dev(i); if (x) { w += watts(x) / Math.max(1, RT.d[i].psu.filter(Boolean).length); } } };
@@ -191,14 +193,14 @@ export function salesBack(p) { const co = D.R(E.COMPANIES); staffXp(p); if (Math
 export const featCap = 6, featsLeft = s => Object.keys(E.FEATS).filter(f => !(s.feats || []).includes(f)).slice(0, 8);
 export function addFeat(s, f, by) { s.feats ||= []; if (s.feats.includes(f) || s.feats.length >= featCap) return false; s.feats.push(f); dirty = true; say(`${s.name} tem uma função nova: ${E.FEATS[f].name}${by ? `, feita por ${by}` : ''}.`, 'good'); return true; }
 export function nego(q, up) { if (q.neg) return 'Já negociaste este pedido.'; q.neg = 1; const p = .95 - up * 2.2 + (S.rep - 2.5) * .12; if (Math.random() < p) { q.pay = Math.round(q.pay * (1 + up)); if (q.once) q.once = Math.round(q.once * (1 + up)); say(`${q.who} aceitou pagar mais ${Math.round(up * 100)}%.`, 'good'); } else if (Math.random() < up * 1.6) { S.reqs = S.reqs.filter(x => x !== q); say(`${q.who} achou caro e foi embora.`, 'bad'); } else say(`${q.who} não aceitou, mas mantém a proposta inicial.`); }
-export function addReq(first) { const q = IP.require(!first && S.done > 4 && Math.random() < .2 ? IP.lan() : D.makeRequest(level(), first)); if ((q.k === 'rack' || q.k === 'ia') && Math.random() < .4) { q.ops = 1; q.txt += ' Exigimos ligação por dois operadores de internet diferentes.'; q.pay = Math.round(q.pay * 1.15); } q.id = nid('q'); q.exp = first ? 99999 : 2000; S.reqs.push(q); say(`Novo pedido: ${q.subj}`, 'mail'); cbs.sound('mail'); return q; }
+export function addReq(first) { const q = IP.require(!first && S.done > 4 && Math.random() < .2 ? IP.lan() : D.makeRequest(level(), first)); if ((q.k === 'rack' || q.k === 'ia') && Math.random() < .4) { q.ops = 1; q.txt += ' Exigimos ligação por dois operadores de internet diferentes.'; q.pay = Math.round(q.pay * 1.15); } q.id = nid('q'); q.exp = first ? 99999 : S.biz.pace < 2 ? 4200 : 2000; S.reqs.push(q); (first || S.biz.pace > 1 ? say : note)(`Novo pedido: ${q.subj}`, 'mail'); cbs.sound('mail'); return q; }
 function hour() {
-  ISP.hour(); if (Math.random() < .004 * S.staff.length) { const t = D.R(S.wcs); if (!t.k) { t.k = 1; t.c = Math.max(t.c, 3); say('Alguém da equipa entupiu uma sanita e saiu de fininho.', 'bad'); } } pay(-(rent() + ISP.total()) / 24); pay(-RT.w * (S.cracs ? 1.35 : 1) / 1000 * .3); pay(-wages() / 24);
+  ISP.hour(); BZ.hour(); if (Math.random() < .004 * S.staff.length) { const t = D.R(S.wcs); if (!t.k) { t.k = 1; t.c = Math.max(t.c, 3); say('Alguém da equipa entupiu uma sanita e saiu de fininho.', 'bad'); } } pay(-(rent() + ISP.total()) / 24); pay(-RT.w * (S.cracs ? 1.35 : 1) / 1000 * .3); pay(-wages() / 24);
   for (const s of [...S.svcs]) { s.tot++; const jam = RT.cong || (s.k !== 'rack' && slow(s)), sup = supp(), ok = !s.why && !jam; if (!s.why) s.up++; const exp = s.k !== 'rack' && RT.d[s.host]?.exp;
     s.sat = Math.max(0, Math.min(100, s.sat + (s.why ? -4.5 * (1 - sup * .07) : jam ? -1.5 : exp ? -.4 : .8 + sup * .15 + (dev(s.host)?.prof === 'rapido' ? .5 : 0))));
     if (s.k === 'own') { const o = { ...D.OWN[s.tpl] }, nf = (s.feats || []).length; o.cap *= 1 + .2 * nf; o.price *= 1 + .1 * nf; if (o.cap) { const pf = Math.max(0, 1.6 - .6 * s.price / o.price); const tgt = o.cap * pf * (.4 + S.rep / 8) * (s.sat / 100); s.subs += (tgt - s.subs) * (tgt > s.subs ? .035 : .08); if (!s.why) pay(s.subs * s.price / 24); } }
     else { if (!s.why) pay(payOf(s) / 24); if (s.plan && churn(s)) { endSvc(s); continue; } if (s.sat <= 0) { endSvc(s); S.lost++; S.rep = Math.max(0, S.rep - .4); say(`${s.client} fartou-se das falhas e cancelou.`, 'bad'); } } if (ok && Math.random() < .1) S.rep = Math.min(5, S.rep + .004); }
-  for (const q of [...S.reqs]) { q.exp -= 60; if (q.exp <= 0) { S.reqs = S.reqs.filter(x => x !== q); say(`O pedido de ${q.who} expirou.`); } }
+  for (const q of [...S.reqs]) { q.exp -= 60; if (q.exp <= 0) { S.reqs = S.reqs.filter(x => x !== q); note(`O pedido de ${q.who} expirou.`); } }
   for (const d of S.devs) { const bad = (d.disks || []).filter(k => k && !k.ok).length; if (bad) { d.degr = (d.degr || 0) + 1; const tol = d.raid === 6 ? 2 : 1; const n = d.disks.filter(Boolean).length; if (!d.dead && (bad > tol || n <= 1)) { d.dead = true; dirty = true; lose(d); say(`${d.name} perdeu dados: morreram discos a mais.${S.svcs.some(s => s.lost && s.bkD && s.host === d.id) ? ' Troca os discos e repõe as cópias no PC.' : ''}`, 'bad'); } else if (d.degr === 36 && !d.dead) { const g = d.disks.find(k => k && k.ok); if (g) { g.ok = false; dirty = true; say(`Mais um disco avariado no ${d.name}.`, 'bad'); } } } else d.degr = 0; }
   market();
   if (S.temp > 34) { const v = S.devs.filter(d => spec(d).k === 'server' && RT.d[d.id].pw && !d.crash); if (v.length) { const d = v[Math.floor(Math.random() * v.length)]; d.crash = true; dirty = true; say(`${d.name} bloqueou com o calor (${S.temp.toFixed(0)} °C).`, 'bad'); } }
@@ -232,7 +234,7 @@ export function event(force) {
   if (e === 'heat') { S.ev.heat = 900; say('Onda de calor lá fora. Atenção à temperatura da sala.'); }
   dirty = true;
 }
-export const income = () => S.svcs.reduce((a, s) => a + (s.why ? 0 : s.k === 'own' ? s.subs * s.price : payOf(s)), 0);
+export const income = () => S.svcs.reduce((a, s) => a + (s.why ? 0 : s.k === 'own' ? s.subs * s.price : payOf(s)), 0) + BZ.income();
 export const costs = () => rent() + ISP.total() + (RT.w || 0) * 1.35 / 1000 * .3 * 24 + wages();
 export const wages = () => S.staff.reduce((a, p) => a + p.wage, 0);
 export function alerts() {
@@ -271,14 +273,14 @@ export const planSpec = p => p.k === 'site' ? { cpu: 1, ram: 2, disk: 20, port: 
 export function planHost(p) { const q = planSpec(p); return S.devs.filter(d => spec(d).k === 'server' && !d.noPlan && !exclusive(d) && !hostWhy(d) && !needUpd(d)).map(d => ({ d, c: capacity(d) })).filter(o => o.c.cpu >= q.cpu && o.c.ram >= q.ram && o.c.disk >= q.disk).sort((a, b) => b.c.ram - a.c.ram)[0]?.d; }
 function market() { for (const k in S.mk) if (S.mk[k] > 0) S.mk[k]--;
   for (const p of S.plans) { if (!p.on || Math.random() > demand(p) / 24) continue; const h = planHost(p); if (!h) { if (p.full !== S.day) { p.full = S.day; say(`O plano ${p.name} teve um cliente, mas não há servidor com espaço.`, 'bad'); } continue; } const q = planSpec(p); S.fw[q.port] = true; S.svcs.push({ id: nid('v'), k: p.k === 'site' ? 'app' : 'vps', plan: p.id, client: D.someone(p.k === 'site'), name: `Plano ${p.name}`, host: h.id, cpu: q.cpu, ram: q.ram, disk: q.disk, port: q.port, mbps: q.mbps, pay: p.price, sat: 80, up: 0, tot: 0 }); stat('subs'); dirty = true; say(`${S.svcs.at(-1).client} subscreveu o plano ${p.name}, a ${p.price} € por dia.`, 'good'); cbs.sound('cash'); }
-  for (const q of [...S.reqs]) if (q.exp < 5000 && !q.via && q.exp < 1500 && Math.random() < .035) { const r = D.R(S.rivals); S.reqs = S.reqs.filter(x => x !== q); r.q += .05; say(`${rname(r)} foi mais rápida e ficou com ${q.who}.`, 'bad'); } }
+  for (const q of [...S.reqs]) if (q.exp < 5000 && !q.via && q.exp < 1500 && Math.random() < .035) { const r = D.R(S.rivals); S.reqs = S.reqs.filter(x => x !== q); r.q += .05; note(`${rname(r)} foi mais rápida e ficou com ${q.who}.`, 'bad'); } }
 const churn = s => { const p = S.plans.find(p => p.id === s.plan); s.pay = p ? p.price : s.pay; const over = p ? p.price / (fair(p) * mkIdx()) : 1; return Math.random() < .0015 + Math.max(0, over - 1.2) * .03 + (s.sat < 40 ? .02 : 0); };
 // ---------- Rivais ----------
 export const rname = r => V.RIVALS.find(v => v.id === r.id).name;
 export const myScore = () => S.rep * 1.1 * Math.log2(1 + S.svcs.length) * .75 + income() / 900;
 export function shares() { const L = [{ id: 'me', name: S.name, v: myScore() }, ...S.rivals.map(r => ({ id: r.id, name: rname(r), v: Math.max(.5, r.q * (1.75 - r.price * .75)), r }))], t = L.reduce((a, l) => a + l.v, 0); return L.map(l => ({ ...l, p: l.v / t * 100 })).sort((a, b) => b.v - a.v); }
 export const rank = () => shares().findIndex(l => l.id === 'me') + 1;
-function rivalDay() { for (const r of S.rivals) { const b = V.RIVALS.find(v => v.id === r.id); r.q = Math.max(3, r.q * 1.012 + (Math.random() - .45) * .25); if (r.war > 0 && --r.war === 0) say(`${b.name} acabou com os saldos.`); r.price = r.war ? b.price * .72 : Math.max(.65, Math.min(1.35, r.price + (b.price - r.price) * .3 + (Math.random() - .5) * .08)); }
+function rivalDay() { BZ.daily(); for (const r of S.rivals) { const b = V.RIVALS.find(v => v.id === r.id); r.q = Math.max(3, r.q * 1.012 + (Math.random() - .45) * .25); if (r.war > 0 && --r.war === 0) say(`${b.name} acabou com os saldos.`); r.price = r.war ? b.price * .72 : Math.max(.65, Math.min(1.35, r.price + (b.price - r.price) * .3 + (Math.random() - .5) * .08)); }
   if (S.day < 4) return; const r = D.R(S.rivals), n = rname(r), z = Math.random(); if (z < .16) { r.war = 3; r.price *= .72; say(`${n} entrou em saldos durante 3 dias. Os teus planos parecem mais caros.`, 'bad'); } else if (z < .3) { r.q *= .88; S.mk.boom = 24; for (let i = 0; i < 2 && S.reqs.length < 7; i++) addReq(); say(`${n} teve uma falha enorme. Os clientes deles estão a procurar alternativa.`, 'good'); } else if (z < .5) { const v = S.svcs.filter(s => s.client && s.k !== 'own' && s.sat < 50); if (v.length) { const s = D.R(v); endSvc(s); r.q += .15; S.rep = Math.max(0, S.rep - .1); say(`${n} levou ${s.client}, que estava descontente contigo.`, 'bad'); } } else if (z < .58) { r.q += .5; say(`${n} abriu uma sala nova.`); } }
 export const promoCost = () => 350 * (level() + 1), lureCost = () => 500 * (level() + 1);
 export function promo() { const c = promoCost(); if (S.mk.promo > 0) return 'Já tens uma campanha a correr.'; if (S.money < c) return 'Não tens dinheiro que chegue.'; pay(-c); S.mk.promo = 48; say('A campanha está na rua: mais clientes durante 2 dias.', 'good'); }

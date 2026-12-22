@@ -8,6 +8,7 @@ import { TER } from './lounge.js';
 import { C5 } from './jobs.js';
 import { C6 } from './ipnet.js';
 import { C7 } from './isp.js';
+import { C8 } from './biz.js';
 const S = () => X.S, clean = (s, n = 18) => String(s ?? '').replace(/[<>&"'`]/g, '').trim().slice(0, n), int = (v, a, b) => Math.max(a, Math.min(b, Math.round(+v) || 0));
 const svc = i => S().svcs.find(s => s.id === i), req = i => S().reqs.find(r => r.id === i), busy = d => X.usage(d.id).n || X.exclusive(d) || S().bk.host === d.id;
 const box = c => S().boxes.push({ id: X.nid('b'), type: c.type, dev: c.dev });
@@ -80,6 +81,6 @@ export const C = {
   disco() { S().disco = !S().disco; if (S().disco) X.stat('disco'); return { ok: 1 }; },
   juke() { S().juke = !S().juke; }, ride(id, w) { const f = S().furn.find(f => f.id === id && E.FURN[f.type].bike); if (!f || f.by) return { e: 'Alguém já vai nessa bicicleta.' }; f.by = clean(w, 16) || '?'; return { ok: 1 }; }, park(id, x, z, a) { const f = S().furn.find(f => f.id === id); if (!f) return; delete f.by; if (Number.isFinite(+x + +z + +a)) { f.x = Math.max(-6.5, Math.min(TER.x1, +x)); f.z = Math.max(-5, Math.min(TER.z1, +z)); f.a = +a; } },
   speed() { S().speed = { 1: 2, 2: 4, 4: 1 }[S().speed] || 1; X.say('Velocidade ×' + S().speed); }, company(n) { S().name = clean(n, 16) || 'Datahall'; },
-  ...C5, ...C6, ...C7,
+  ...C5, ...C6, ...C7, ...C8,
 };
 export function exec(op, args) { const f = Object.hasOwn(C, op) && C[op]; if (!f) return { e: 'Ação desconhecida.' }; let r; try { r = f(...(Array.isArray(args) ? args : [])) || {}; } catch (e) { console.error('cmd', op, e); r = { e: 'Não resultou.' }; } X.touch(); X.recompute(); return r; }

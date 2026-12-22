@@ -3,7 +3,7 @@
 A first-person game for Windows about building and running a data center. You start with one rack, one server and an empty room with a good view. The game itself is in European Portuguese.
 
 ![Back of a rack with individual ports and cables](docs/rack-ports.jpg)
-![Lounge with dance floor, bar and arcade machines](docs/lounge.jpg)
+![Lounge with a slide, a climbing wall and a canteen](docs/lounge.jpg)
 ![Driving the company van through the city](docs/city.jpg)
 ![Jobs and GPS on the tablet](docs/gps.jpg)
 ![A party nobody will talk about](docs/disco.jpg)
@@ -11,7 +11,6 @@ A first-person game for Windows about building and running a data center. You st
 ![Character editor](docs/characters.jpg)
 ![Inside a server](docs/server-inside.jpg)
 ![Office with staff at work](docs/office-staff.jpg)
-![Office with a view over the lake](docs/office-view.jpg)
 
 ## What you do
 
@@ -35,7 +34,8 @@ A first-person game for Windows about building and running a data center. You st
 - Watch traffic move along the cables, and see on the PC or tablet which machine uses the network and what is wrong.
 - Look after yourself: hunger, thirst, toilet, energy and drinks. This can be turned off in the settings.
 - Use a bathroom that needs aim, flushing, unclogging and mopping. Nearby colleagues hear everything.
-- Take breaks in the lounge and on the terrace: three arcade games, a bar, a jukebox, dances, basketball and a timed bike track.
+- Earn money your own way: rent out idle servers, mine coins, install solar panels, open the lounge as a coworking space, trade shares or deliver parcels around the city. You choose how many requests come in.
+- Take breaks in the lounge and on the terrace, with a slide, nap pods, a hot tub and a view over the city: three arcade games, a bar, a jukebox, dances, basketball and a timed bike track.
 - Play pool, darts and table football against a friend or the computer.
 - Adopt a cat, and restore old computers for the showcase.
 - Follow a chain of goals, collect achievements and beat the office records.
@@ -103,6 +103,10 @@ npm run dist     # Windows installer: dist/Datahall-Setup.exe (build it on Windo
 
 Raise `version` in `package.json` and push to `main`. GitHub Actions builds the installer on Windows, tests an install and an update, and publishes the release. Pushes without a new version publish nothing.
 
+## Graphics
+
+Four quality levels, from Low (no post-processing) to Ultra. The game lowers the level by itself if it runs below 30 fps and you have not picked one. Textures, skies, models and recorded sounds are in `assets/`; sources and licences are in [assets/CREDITS.md](assets/CREDITS.md). `build.js` packs them into `app/assets/`.
+
 ## Code layout
 
 | File | Contents |
@@ -134,6 +138,10 @@ Raise `version` in `package.json` and push to `main`. GitHub Actions builds the 
 | `src/ipnet.js` | IP maths, client network demands, machine configuration |
 | `src/isp.js` | Internet providers, contracts and outages |
 | `src/wc.js` | Bathroom, mop, clouds and the secret party |
+| `src/gfx.js` | Textures, sky, ambient light, post-processing and asset loading |
+| `src/outside.js` | Hillside, river, distant city, forest and the outside of the building |
+| `src/facade.js` | City buildings, windows and shop fronts |
+| `src/biz.js` | Other sources of income and request pace |
 | `src/minis.js` | Hands-on repair tasks |
 | `src/tables.js` | Pool, darts and table football |
 | `src/cat.js`, `src/retro.js` | The cat and the old computers |

@@ -4,7 +4,7 @@ import { Build, canvasTex } from './models.js';
 import { CARS } from './data4.js';
 import { sfx } from './audio.js';
 const M4 = THREE.Matrix4, V3 = THREE.Vector3, T = (x, y, z, rx = 0, ry = 0, rz = 0) => new M4().makeRotationFromEuler(new THREE.Euler(rx, ry, rz)).setPosition(x, y, z);
-const paint = new THREE.MeshStandardMaterial({ vertexColors: true, metalness: .25, roughness: .38 }), glass = new THREE.MeshStandardMaterial({ color: 0xbfd8dc, transparent: true, opacity: .22, roughness: .05, metalness: .4, depthWrite: false }), lampM = new THREE.MeshBasicMaterial({ vertexColors: true });
+const paint = new THREE.MeshPhysicalMaterial({ vertexColors: true, metalness: .1, roughness: .42, clearcoat: 1, clearcoatRoughness: .06 }), glass = new THREE.MeshStandardMaterial({ color: 0xbfd8dc, transparent: true, opacity: .22, roughness: .05, metalness: .4, depthWrite: false }), lampM = new THREE.MeshBasicMaterial({ vertexColors: true });
 // perfil lateral (z, y) puxado à largura, com cantos arredondados
 function prof(b, P, w, hex, bev = .05) { const s = new THREE.Shape(); P.forEach(([z, y], i) => i ? s.lineTo(z, y) : s.moveTo(z, y)); s.closePath(); const g = new THREE.ExtrudeGeometry(s, { depth: w - bev * 2, bevelEnabled: true, bevelSize: bev, bevelThickness: bev, bevelSegments: 3, curveSegments: 6 }); g.translate(0, 0, -(w - bev * 2) / 2); g.rotateY(-Math.PI / 2); b.add(g, new M4(), hex); }
 // carroçaria com cavas de roda recortadas: top vai da traseira à frente, por cima

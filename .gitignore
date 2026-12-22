@@ -4,3 +4,4 @@ dist/
 app/index.html
 app/main.js
 dist-old/
+app/assets/

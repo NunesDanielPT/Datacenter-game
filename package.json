@@ -1,6 +1,6 @@
 {
   "name": "datacenter-game",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "description": "Datahall, a first-person data center building game for Windows",
   "scripts": {
@@ -13,6 +13,7 @@
     "electron-builder": "^26.18.0",
     "electron-updater": "^6.8.11",
     "esbuild": "^0.28.2",
+    "n8ao": "^2.1.2",
     "three": "^0.188.0",
     "ws": "^8.23.4"
   }

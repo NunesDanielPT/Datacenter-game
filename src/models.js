@@ -1,17 +1,18 @@
 // Geometria detalhada dos equipamentos, racks e cabos (tudo procedimental)
 import * as THREE from 'three';
+import { tx, HEX } from './gfx.js';
 import { DEV, U, PARTS } from './data.js';
 
 export const ZR = -0.32, ZF = 0.42, RACK_BASE = 0.09;
 const c3 = new THREE.Color();
 export class Build {
-  constructor() { this.p = []; this.n = []; this.c = []; this.l = null; }
-  add(geo, m, hex) { const g = geo.index ? geo.toNonIndexed() : geo, p = g.attributes.position, n = g.attributes.normal, v = new THREE.Vector3(), nm = new THREE.Matrix3().getNormalMatrix(m); c3.setHex(hex); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m); this.p.push(v.x, v.y, v.z); v.fromBufferAttribute(n, i).applyMatrix3(nm).normalize(); this.n.push(v.x, v.y, v.z); this.c.push(c3.r, c3.g, c3.b); } return this; }
-  box(x, y, z, w, h, d, hex) { c3.setHex(hex); const { r, g, b } = c3, X = [x - w / 2, x + w / 2], Y = [y - h / 2, y + h / 2], Z = [z - d / 2, z + d / 2];
+  constructor() { this.p = []; this.n = []; this.c = []; this.l = null; this.t = []; this.m = 0; }
+  add(geo, m, hex) { const g = geo.index ? geo.toNonIndexed() : geo, p = g.attributes.position, n = g.attributes.normal, v = new THREE.Vector3(), nm = new THREE.Matrix3().getNormalMatrix(m); c3.setHex(hex); const tl = this.m || HEX[hex] || 0; for (let i = 0; i < p.count; i++) { this.t.push(tl); v.fromBufferAttribute(p, i).applyMatrix4(m); this.p.push(v.x, v.y, v.z); v.fromBufferAttribute(n, i).applyMatrix3(nm).normalize(); this.n.push(v.x, v.y, v.z); this.c.push(c3.r, c3.g, c3.b); } return this; }
+  box(x, y, z, w, h, d, hex) { c3.setHex(hex); const tl = this.m || HEX[hex] || 0; for (let i = 0; i < 36; i++) this.t.push(tl); const { r, g, b } = c3, X = [x - w / 2, x + w / 2], Y = [y - h / 2, y + h / 2], Z = [z - d / 2, z + d / 2];
     const F = (n, a, b2, c, d2) => { for (const q of [a, b2, c, a, c, d2]) { this.p.push(X[q[0]], Y[q[1]], Z[q[2]]); this.n.push(...n); this.c.push(r, g, b); } };
     F([0, 0, 1], [0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]); F([0, 0, -1], [1, 0, 0], [0, 0, 0], [0, 1, 0], [1, 1, 0]); F([1, 0, 0], [1, 0, 1], [1, 0, 0], [1, 1, 0], [1, 1, 1]); F([-1, 0, 0], [0, 0, 0], [0, 0, 1], [0, 1, 1], [0, 1, 0]); F([0, 1, 0], [0, 1, 1], [1, 1, 1], [1, 1, 0], [0, 1, 0]); F([0, -1, 0], [0, 0, 0], [1, 0, 0], [1, 0, 1], [0, 0, 1]); return this; }
   cyl(x, y, z, r, len, axis, hex, seg = 12, r2 = r) { const m = new THREE.Matrix4(); if (axis === 'z') m.makeRotationX(Math.PI / 2); if (axis === 'x') m.makeRotationZ(Math.PI / 2); m.setPosition(x, y, z); return this.add(new THREE.CylinderGeometry(r, r2, len, seg), m, hex); }
-  geo() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); if (this.l) { const n = this.p.length / 3; while (this.l.length < n) this.l.push(-1); g.setAttribute('aLen', new THREE.Float32BufferAttribute(this.l, 1)); } g.computeBoundingSphere(); return g; }
+  geo() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); g.setAttribute('aM', new THREE.Float32BufferAttribute(this.t, 1)); if (this.l) { const n = this.p.length / 3; while (this.l.length < n) this.l.push(-1); g.setAttribute('aLen', new THREE.Float32BufferAttribute(this.l, 1)); } g.computeBoundingSphere(); return g; }
 }
 export const shade = h => { c3.setHex(h).multiplyScalar(.72); return c3.getHex(); };
 export const MAT = {
@@ -21,6 +22,7 @@ export const MAT = {
   cable: new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0, roughness: 0.45 }),
   led: new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }),
 };
+for (const k of ['dev', 'rack', 'matte', 'cable']) tx(MAT[k]);
 export function canvasTex(w, h, fn) { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
 const FONT = 'Bahnschrift, "DIN Alternate", "Segoe UI", Arial, sans-serif';
 
