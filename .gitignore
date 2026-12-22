@@ -3,3 +3,4 @@ out/
 dist/
 app/index.html
 app/main.js
+dist-old/

@@ -74,6 +74,13 @@ One player hosts and up to seven others join. The host runs the simulation and k
 - Over the internet, the host must forward TCP 5123 on the router to their computer. Set a password in that case. Traffic is not encrypted, so a VPN is the safer option.
 - Everyone needs the same game version.
 
+## Install
+
+Download [Datahall-Setup.exe](https://github.com/NunesDanielPT/Datacenter-game/releases/latest/download/Datahall-Setup.exe) and run it. It installs for the current user, without administrator rights.
+
+- The game looks for a new version when it starts and every 30 minutes, downloads it in the background, and installs it from the main menu or when you close the game. Saves are kept.
+- The installer is not code-signed, so Windows SmartScreen shows a warning the first time: choose **More info**, then **Run anyway**.
+
 ## Run and build
 
 Requires Node.js 22.12 or later.
@@ -81,10 +88,12 @@ Requires Node.js 22.12 or later.
 ```
 npm ci
 npm start        # build and run
-npm run dist     # portable Windows build: dist/Datahall.exe
+npm run dist     # Windows installer: dist/Datahall-Setup.exe (build it on Windows)
 ```
 
-The executable is not code-signed, so Windows SmartScreen shows a warning the first time.
+## Releases
+
+Raise `version` in `package.json` and push to `main`. GitHub Actions builds the installer on Windows, tests an install and an update, and publishes the release. Pushes without a new version publish nothing.
 
 ## Code layout
 

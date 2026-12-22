@@ -1,0 +1,45 @@
+# Every push to main with a new version in package.json becomes a release.
+# The installer is tested on Windows, including a real update, before it is published.
+name: Release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: release
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - name: Is this version new?
+        id: v
+        run: |
+          V=$(node -p "require('./package.json').version")
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          if gh release view "v$V" > /dev/null 2>&1; then echo "new=false" >> "$GITHUB_OUTPUT"; else echo "new=true" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.v.outputs.new == 'true'
+        run: npm ci
+      - name: Build the installer
+        if: steps.v.outputs.new == 'true'
+        run: npm run dist
+      - name: Build an older version for the update test
+        if: steps.v.outputs.new == 'true'
+        run: npx electron-builder --win --x64 --publish never -c electron-builder.json -c.extraMetadata.version=0.0.1 -c.directories.output=dist-old -c.compression=store
+      - name: Install, play, host and update
+        if: steps.v.outputs.new == 'true'
+        run: node ci/windows-test.js "${{ steps.v.outputs.version }}"
+      - name: Publish
+        if: steps.v.outputs.new == 'true'
+        run: gh release create "v${{ steps.v.outputs.version }}" dist/Datahall-Setup.exe dist/Datahall-Setup.exe.blockmap dist/latest.yml --target "$GITHUB_SHA" --title "Datahall ${{ steps.v.outputs.version }}" --notes "Download **Datahall-Setup.exe** and run it. The game updates itself from then on. Windows may show a SmartScreen warning because the installer is not code-signed."

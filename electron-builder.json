@@ -1,1 +1,43 @@
-{"appId":"pt.danielnunes.datahall","productName":"Datahall","electronVersion":"45.8.2","directories":{"app":"app","output":"dist"},"electronLanguages":["pt-PT","en-US"],"win":{"target":[{"target":"portable","arch":["x64"]}],"icon":"../icon.ico"},"portable":{"artifactName":"Datahall.exe"},"compression":"maximum"}
+{
+  "appId": "pt.danielnunes.datahall",
+  "productName": "Datahall",
+  "electronVersion": "45.8.2",
+  "directories": {
+    "app": "app",
+    "output": "dist"
+  },
+  "electronLanguages": [
+    "pt-PT",
+    "en-US"
+  ],
+  "win": {
+    "target": [
+      {
+        "target": "nsis",
+        "arch": [
+          "x64"
+        ]
+      }
+    ],
+    "icon": "../icon.ico"
+  },
+  "compression": "maximum",
+  "nsis": {
+    "artifactName": "Datahall-Setup.exe",
+    "oneClick": true,
+    "perMachine": false,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true,
+    "shortcutName": "Datahall",
+    "runAfterFinish": true,
+    "deleteAppDataOnUninstall": false,
+    "differentialPackage": true
+  },
+  "publish": [
+    {
+      "provider": "github",
+      "owner": "NunesDanielPT",
+      "repo": "Datacenter-game"
+    }
+  ]
+}

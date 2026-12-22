@@ -1,18 +1,1 @@
-{
-  "name": "datacenter-game",
-  "version": "0.5.0",
-  "private": true,
-  "description": "Datahall, a first-person data center building game for Windows",
-  "scripts": {
-    "build": "node build.js",
-    "start": "npm run build && electron app",
-    "dist": "npm run build && electron-builder --win --x64 -c electron-builder.json"
-  },
-  "devDependencies": {
-    "electron": "^45.8.2",
-    "electron-builder": "^26.18.0",
-    "esbuild": "^0.28.2",
-    "three": "^0.188.0",
-    "ws": "^8.23.4"
-  }
-}
+{"name":"datahall","productName":"Datahall","version":"0.5.1","description":"Jogo de construir um data center","author":"Daniel Nunes","main":"main.js"}

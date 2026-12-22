@@ -1,5 +1,5 @@
 // Conteúdo da 0.3: programação, equipa, decoração, perfis de sistema
-export const PORT = 5123, VERSION = '0.5.0';
+export const PORT = 5123, VERSION = __VERSION__;
 
 // Blocos de código pela ordem certa. O jogador recebe-os baralhados.
 export const FEATS = {
