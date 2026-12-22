@@ -52,17 +52,29 @@ export const DEV = {
   ups: { k: 'ups', name: 'UPS Pilar 3000', u: 2, price: 1400, w: 20, wh: 3000, desc: 'Bateria que segura tudo quando a luz falha. 2 saídas para réguas + 6 tomadas.',
     ports: [p('IN', 'plug', -0.18, 0.03), p('OUT-A', 'feed', -0.115, 0.03), p('OUT-B', 'feed', -0.05, 0.03), ...row('T', T.out, 3, 0.02, 0.036, 0.024), ...[4, 5, 6].map((n, i) => p('T' + n, T.out, 0.02 + i * 0.036, 0.062))] },
 };
+// variantes: usam a caixa de outro modelo, com outras peças lá dentro
+const like = (k, o) => ({ ...DEV[k], like: k, ...o }); Object.assign(DEV.s1, { cp: ['z8'] }); Object.assign(DEV.s2, { cp: ['z16', 'z16'] }); Object.assign(DEV.gpu, { cp: ['z32', 'z32'] }); Object.assign(DEV.r4, { cp: ['e64', 'e64'] });
+Object.assign(DEV, {
+  s0: like('s1', { name: 'Servidor Sopro R1', price: 640, w: 120, cpu: 4, cp: ['z4'], ram: 16, dm: ['r16'], desc: '4 núcleos, 16 GB RAM, 4 baias. O mais barato que há.' }),
+  s1b: like('s1', { name: 'Servidor Brisa R1 Épico', price: 3100, w: 300, cpu: 32, cp: ['e32'], ram: 128, dm: ['r64', 'r64'], desc: '32 núcleos UMD e 128 GB em 1U. Pequeno mas valente.' }),
+  s2v: like('s2', { name: 'Servidor Nortada R2 Verde', price: 7400, w: 380, cpu: 96, cp: ['a48', 'a48'], ram: 256, dm: Array(4).fill('r64'), desc: '96 núcleos Unitel, 256 GB, 12 baias. Gasta menos do que a Nortada normal.' }),
+  s2e: like('s2', { name: 'Servidor Nortada R2 Titã', price: 12800, w: 720, cpu: 128, cp: ['e64', 'e64'], ram: 512, dm: Array(8).fill('r64'), desc: '128 núcleos UMD e 512 GB em 2U, com 12 baias.' }),
+  r4x: like('r4', { name: 'Servidor Furacão R4', tag: 'FURACÃO R4', price: 32000, w: 1500, cpu: 256, cp: ['e128', 'e128'], ram: 1024, dm: Array(8).fill('r128'), desc: '256 núcleos e 1 TB de RAM. Substitui um rack inteiro.' }),
+  gpx: like('gpu', { name: 'Servidor IA Trovoada G4 Max', tag: 'TROVOADA MAX', price: 41000, w: 4200, cpu: 128, cp: ['e64', 'e64'], ram: 1024, dm: Array(8).fill('r128'), desc: '4 GPUs de topo, 128 núcleos e 1 TB de RAM. Precisa de muito frio.' }),
+  st2: like('st', { name: 'Storage Arca 24 Max', price: 9800, w: 420, big: 'hdd24', desc: '24 baias, já com 8 discos de 24 TB.' }),
+});
 export const RACK = { name: 'Rack 42U', price: 900, desc: 'Armário de 42U com duas réguas de tomadas (A e B) atrás.' };
+// peças: g = grupo; discos têm TB, memórias têm GB, processadores têm núcleos e watts
 export const PARTS = {
-  ssd: { name: 'SSD 1 TB', price: 95, tb: 1, desc: 'Rápido. Para servidores.' },
-  hdd: { name: 'Disco 8 TB', price: 190, tb: 8, desc: 'Lento mas enorme. Para storage.' },
-  ram: { name: 'Módulo RAM 32 GB', price: 140, desc: 'Abre-se o servidor (tecla R) e encaixa-se lá dentro.' },
-  cpu: { name: 'Processador Turbo', price: 450, desc: 'Troca-se dentro do servidor. Dá mais 50% de potência a esse processador.' },
+  ssd: { g: 'disk', c: 'ssd', name: 'SSD Samsumo 1 TB', price: 95, tb: 1, desc: 'Rápido e barato. Para começar.' }, ssd2: { g: 'disk', c: 'ssd', name: 'SSD Kingstom 2 TB', price: 170, tb: 2, desc: 'O dobro do espaço por menos do dobro do preço.' }, ssd4: { g: 'disk', c: 'ssd', name: 'SSD Samsumo Pro 4 TB', price: 330, tb: 4, desc: 'Para servidores com muitos clientes.' }, nv8: { g: 'disk', c: 'nv', name: 'NVMe Micrónio 8 TB', price: 720, tb: 8, desc: 'O mais rápido, em pouco espaço.' }, nv15: { g: 'disk', c: 'nv', name: 'NVMe Solidigmo 15 TB', price: 1350, tb: 15, desc: 'Enche um servidor de dados.' },
+  hdd4: { g: 'disk', c: 'hdd', name: 'Disco Oeste Digital 4 TB', price: 110, tb: 4, desc: 'Lento e económico.' }, hdd: { g: 'disk', c: 'hdd', name: 'Disco Siguente 8 TB', price: 190, tb: 8, desc: 'O clássico para storage.' }, hdd16: { g: 'disk', c: 'hdd', name: 'Disco Toxiba 16 TB', price: 340, tb: 16, desc: 'Muito espaço por baia.' }, hdd24: { g: 'disk', c: 'hdd', name: 'Disco Siguente Exo 24 TB', price: 560, tb: 24, desc: 'O maior de todos.' },
+  r8: { g: 'ram', gb: 8, name: 'RAM Kingstom 8 GB', price: 35, desc: 'Para remediar.', col: 0x1b6b48 }, r16: { g: 'ram', gb: 16, name: 'RAM Kingstom 16 GB', price: 68, desc: 'Boa para servidores pequenos.', col: 0x1b6b48 }, r32: { g: 'ram', gb: 32, name: 'RAM Corsário 32 GB', price: 140, desc: 'A medida certa para quase tudo.', col: 0x24425f }, r64: { g: 'ram', gb: 64, name: 'RAM Corsário 64 GB', price: 290, desc: 'O dobro no mesmo encaixe.', col: 0x24425f }, r128: { g: 'ram', gb: 128, name: 'RAM Samsumo 128 GB', price: 640, desc: 'Para quem aluga muitas VPS.', col: 0x4a2f5a }, r256: { g: 'ram', gb: 256, name: 'RAM Hinix 256 GB', price: 1500, desc: 'Para máquinas monstruosas.', col: 0x5a1a16 },
+  z4: { g: 'cpu', b: 'ANTEL', n: 4, w: 45, name: 'Antel Zéon Bronze 4', price: 110, desc: 'Fraquinho, mas gasta pouco.' }, z8: { g: 'cpu', b: 'ANTEL', n: 8, w: 65, name: 'Antel Zéon Bronze 8', price: 220, desc: 'O que vem nos servidores pequenos.' }, z16: { g: 'cpu', b: 'ANTEL', n: 16, w: 125, name: 'Antel Zéon Prata 16', price: 620, desc: 'Equilibrado.' }, z32: { g: 'cpu', b: 'ANTEL', n: 32, w: 205, name: 'Antel Zéon Ouro 32', price: 1700, desc: 'Força para dezenas de VPS.' }, z56: { g: 'cpu', b: 'ANTEL', n: 56, w: 330, name: 'Antel Zéon Platina 56', price: 3900, desc: 'Potente e quente.' },
+  e16: { g: 'cpu', b: 'UMD', n: 16, w: 105, name: 'UMD Épico 16', price: 590, desc: 'Gasta menos do que o Prata.' }, e32: { g: 'cpu', b: 'UMD', n: 32, w: 170, name: 'UMD Épico 32', price: 1550, desc: 'Fresco e rápido.' }, e64: { g: 'cpu', b: 'UMD', n: 64, w: 260, name: 'UMD Épico 64', price: 3600, desc: 'O preferido das nuvens grandes.' }, e96: { g: 'cpu', b: 'UMD', n: 96, w: 340, name: 'UMD Épico 96', price: 6200, desc: 'Um exército de núcleos.' }, e128: { g: 'cpu', b: 'UMD', n: 128, w: 420, name: 'UMD Épico Titã 128', price: 9400, desc: 'O topo absoluto.' }, a48: { g: 'cpu', b: 'UNITEL', n: 48, w: 110, name: 'Unitel Verde 48', price: 2300, desc: 'Muitos núcleos com pouca luz.' },
 };
 export const UPG = {
   crac: { name: 'Ar condicionado (+7 kW de frio)', price: 2400, max: 4 },
   gen: { name: 'Gerador a gasóleo', price: 7500, max: 1, desc: 'Arranca sozinho meia hora depois de a luz falhar.' },
-  isp: { name: 'Mais internet', max: 3 },
 };
 export const ISP = [{ g: 1, day: 20, up: 0 }, { g: 5, day: 90, up: 900 }, { g: 20, day: 260, up: 3000 }, { g: 100, day: 800, up: 9000 }];
 export const PORTS = { 22: 'Linux remoto (SSH)', 80: 'Site sem cadeado (HTTP)', 443: 'Site com cadeado (HTTPS)', 3389: 'Windows remoto', 3306: 'Base de dados', 1194: 'VPN', 25565: 'Servidor de jogo', 8443: 'API / IA', 587: 'Correio', 8000: 'Rádio' };

@@ -5,6 +5,8 @@ A first-person game for Windows about building and running a data center. You st
 ![Back of a rack with individual ports and cables](docs/rack-ports.jpg)
 ![Lounge with dance floor, bar and arcade machines](docs/lounge.jpg)
 ![Driving the company van through the city](docs/city.jpg)
+![Jobs and GPS on the tablet](docs/gps.jpg)
+![A party nobody will talk about](docs/disco.jpg)
 ![Pool table in the lounge](docs/pool.jpg)
 ![Character editor](docs/characters.jpg)
 ![Inside a server](docs/server-inside.jpg)
@@ -19,16 +21,20 @@ A first-person game for Windows about building and running a data center. You st
 - Publish a price list of plans that clients subscribe to on their own, and compete with three rival companies for them.
 - Configure IP addresses, masks, gateways and VLANs. Clients ask for fixed public IPs, a place in their own subnet, or a block split into right-sized networks.
 - Drive the van or a motorbike around the city and fix networks and computers at ten companies: test, find the fault, repair it by hand, and sign maintenance contracts.
+- Pick a job on the tablet, turn on the GPS and follow the arrows on the road.
+- Choose between five internet providers, or keep two at once so that one covers for the other.
 - Launch your own services by filling in simple code templates. Mistakes are explained in plain language.
 - Use the office PC to configure and buy, and the tablet to see stats for whatever you point at.
 - Buy more floor space, including a second hall.
-- Slide a server out, take the lid off and fit RAM or a faster CPU by hand.
+- Choose between 13 server and storage models, nine disks, six memory sizes and eleven processors from made-up brands.
+- Slide a server out, take the lid off and fit RAM or another CPU by hand.
 - Keep nightly backups on another machine and restore them when data is lost.
 - Hire staff you can see at work: technicians, salespeople, programmers and support.
 - Write features for your services by putting lines of code in the right order.
 - Decorate and rearrange the office, and upgrade your PC.
 - Watch traffic move along the cables, and see on the PC or tablet which machine uses the network and what is wrong.
 - Look after yourself: hunger, thirst, toilet, energy and drinks. This can be turned off in the settings.
+- Use a bathroom that needs aim, flushing, unclogging and mopping. Nearby colleagues hear everything.
 - Take breaks in the lounge and on the terrace: three arcade games, a bar, a jukebox, dances, basketball and a timed bike track.
 - Play pool, darts and table football against a friend or the computer.
 - Adopt a cat, and restore old computers for the showcase.
@@ -55,6 +61,8 @@ A first-person game for Windows about building and running a data center. You st
 | 1 to 6 | Cable colour, or an option of the object in front of you |
 | Z, then 1 to 9 | Dance |
 | J | Notes and checklists |
+| K | Jobs and GPS |
+| U / I | Rude noises that nearby players hear |
 | F or middle click | Ping what you are looking at |
 | Enter | Chat |
 | W A S D, Space, P, B | In a vehicle: drive, handbrake, change view, horn |
@@ -124,6 +132,8 @@ Raise `version` in `package.json` and push to `main`. GitHub Actions builds the 
 | `src/cars.js` | Vehicle models and driving |
 | `src/jobs.js` | Support jobs, contracts, vehicles, cat and table game rules |
 | `src/ipnet.js` | IP maths, client network demands, machine configuration |
+| `src/isp.js` | Internet providers, contracts and outages |
+| `src/wc.js` | Bathroom, mop, clouds and the secret party |
 | `src/minis.js` | Hands-on repair tasks |
 | `src/tables.js` | Pool, darts and table football |
 | `src/cat.js`, `src/retro.js` | The cat and the old computers |
