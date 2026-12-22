@@ -1,0 +1,116 @@
+// Catálogo, clientes e receitas do jogo
+export const U = 0.04445;
+export const SLOTS = []; // posições de rack na sala
+for (let r = 0; r < 2; r++) for (let i = 0; i < 8; i++) SLOTS.push({ row: r, i, x: -4.6 + i * 0.8, z: r ? 2.0 : -1.4, flip: !!r });
+
+const T = { rj: 'rj45', sf: 'sfp', in: 'c14', out: 'c13' };
+const p = (n, t, x, y, role = '') => ({ n, t, x, y, role });
+const grid = (pre, t, n, x0, dx, role = '') => { // 2 filas, numeração como nos switches reais (ímpar em cima)
+  const a = []; for (let i = 0; i < n; i++) a.push(p(pre + (i + 1), t, x0 + Math.floor(i / 2) * dx, i % 2 ? 0.0115 : 0.0315, role)); return a;
+};
+const row = (pre, t, n, x0, dx, y, role = '') => Array.from({ length: n }, (_, i) => p(pre + (i + 1), t, x0 + i * dx, y, role));
+
+export const DEV = {
+  sw24: { k: 'switch', name: 'Switch NX-24G', u: 1, price: 420, w: 45, desc: '24 portas RJ45 1 Gb + 4 SFP+ 10 Gb. 1 fonte.',
+    ports: [p('CON', T.rj, -0.205, 0.0315, 'con'), p('MGMT', T.rj, -0.205, 0.0115, 'con'), ...grid('', T.rj, 24, -0.178, 0.0165), ...grid('SFP', T.sf, 4, 0.045, 0.019), p('PSU1', T.in, 0.185, 0.0222)] },
+  sw48: { k: 'switch', name: 'Switch NX-48X', u: 1, price: 1900, w: 120, desc: '48 portas RJ45 10 Gb + 4 SFP+. 2 fontes (redundante).',
+    ports: [...grid('', T.rj, 48, -0.21, 0.0143), ...grid('SFP', T.sf, 4, 0.136, 0.017), p('PSU1', T.in, 0.174, 0.0222), p('PSU2', T.in, 0.207, 0.0222)] },
+  fw1: { k: 'fw', name: 'Firewall Muralha 100', u: 1, price: 750, w: 35, gbps: 2, desc: '2 WAN + 6 LAN + 2 SFP+. Aguenta 2 Gb/s. 1 fonte.',
+    ports: [p('CON', T.rj, -0.205, 0.0222, 'con'), ...row('WAN', T.rj, 2, -0.165, 0.021, 0.0222, 'wan'), ...row('LAN', T.rj, 6, -0.105, 0.0185, 0.0222, 'lan'), ...row('SFP', T.sf, 2, 0.03, 0.021, 0.0222, 'lan'), p('PSU1', T.in, 0.185, 0.0222)] },
+  fw2: { k: 'fw', name: 'Firewall Muralha 900', u: 2, price: 3900, w: 160, gbps: 20, desc: 'Para tráfego a sério: 20 Gb/s, anti-DDoS automático. 2 fontes.',
+    ports: [p('CON', T.rj, -0.205, 0.062, 'con'), ...row('WAN', T.rj, 2, -0.165, 0.021, 0.062, 'wan'), ...row('LAN', T.rj, 8, -0.105, 0.0185, 0.062, 'lan'), ...row('SFP', T.sf, 4, 0.06, 0.02, 0.062, 'lan'), p('PSU1', T.in, 0.13, 0.024), p('PSU2', T.in, 0.19, 0.024)] },
+  s1: { k: 'server', name: 'Servidor Brisa R1', u: 1, price: 1200, w: 180, cpu: 8, ram: 32, ramMax: 128, bays: 4, desc: '8 núcleos, 32 GB RAM, 4 baias. 1 fonte. Bom para começar.',
+    ports: [p('IPMI', T.rj, -0.195, 0.0222, 'mgmt'), p('ETH1', T.rj, -0.155, 0.0222), p('ETH2', T.rj, -0.137, 0.0222), p('PSU1', T.in, 0.185, 0.0222)] },
+  s2: { k: 'server', name: 'Servidor Nortada R2', u: 2, price: 3600, w: 420, cpu: 32, ram: 128, ramMax: 768, bays: 12, desc: '32 núcleos, 128 GB RAM, 12 baias, 2 SFP+ de 10 Gb. 2 fontes.',
+    ports: [p('IPMI', T.rj, -0.2, 0.018, 'mgmt'), ...row('ETH', T.rj, 4, -0.165, 0.0175, 0.018), ...row('SFP', T.sf, 2, -0.075, 0.02, 0.018), p('PSU1', T.in, 0.195, 0.024), p('PSU2', T.in, 0.195, 0.066)] },
+  gpu: { k: 'server', name: 'Servidor IA Trovoada G4', u: 4, price: 16500, w: 2400, cpu: 64, ram: 512, ramMax: 2048, bays: 8, gpu: 4, desc: '64 núcleos, 512 GB, 4 GPUs para inteligência artificial. Aquece muito.',
+    ports: [p('IPMI', T.rj, -0.2, 0.018, 'mgmt'), ...row('ETH', T.rj, 2, -0.165, 0.0175, 0.018), ...row('SFP', T.sf, 2, -0.11, 0.02, 0.018), p('PSU1', T.in, 0.13, 0.024), p('PSU2', T.in, 0.19, 0.024)] },
+  st: { k: 'storage', name: 'Storage Arca 24', u: 4, price: 4800, w: 350, bays: 24, desc: '24 baias para discos, 2 SFP+. Para guardar muitos TB. 2 fontes.',
+    ports: [p('IPMI', T.rj, -0.2, 0.03, 'mgmt'), ...row('ETH', T.rj, 2, -0.16, 0.0175, 0.03), ...row('SFP', T.sf, 2, -0.1, 0.02, 0.03), p('PSU1', T.in, 0.18, 0.04), p('PSU2', T.in, 0.18, 0.12)] },
+  ups: { k: 'ups', name: 'UPS Pilar 3000', u: 2, price: 1400, w: 20, wh: 3000, desc: 'Bateria que segura tudo quando a luz falha. 2 saídas para réguas + 6 tomadas.',
+    ports: [p('IN', 'plug', -0.18, 0.03), p('OUT-A', 'feed', -0.115, 0.03), p('OUT-B', 'feed', -0.05, 0.03), ...row('T', T.out, 3, 0.02, 0.036, 0.024), ...[4, 5, 6].map((n, i) => p('T' + n, T.out, 0.02 + i * 0.036, 0.062))] },
+};
+export const RACK = { name: 'Rack 42U', price: 900, desc: 'Armário de 42U com duas réguas de tomadas (A e B) atrás.' };
+export const PARTS = {
+  ssd: { name: 'SSD 1 TB', price: 95, tb: 1, desc: 'Rápido. Para servidores.' },
+  hdd: { name: 'Disco 8 TB', price: 190, tb: 8, desc: 'Lento mas enorme. Para storage.' },
+  ram: { name: 'Módulo RAM 32 GB', price: 140, desc: 'Mete-se no servidor pela frente (tecla R).' },
+};
+export const UPG = {
+  crac: { name: 'Ar condicionado (+7 kW de frio)', price: 2400, max: 4 },
+  gen: { name: 'Gerador a gasóleo', price: 7500, max: 1, desc: 'Arranca sozinho meia hora depois de a luz falhar.' },
+  isp: { name: 'Mais internet', max: 3 },
+};
+export const ISP = [{ g: 1, day: 20, up: 0 }, { g: 5, day: 90, up: 900 }, { g: 20, day: 260, up: 3000 }, { g: 100, day: 800, up: 9000 }];
+export const PORTS = { 22: 'Linux remoto (SSH)', 80: 'Site sem cadeado (HTTP)', 443: 'Site com cadeado (HTTPS)', 3389: 'Windows remoto', 3306: 'Base de dados', 1194: 'VPN', 25565: 'Servidor de jogo', 8443: 'API / IA' };
+export const COLORS = [['Azul', 0x2f6fde], ['Amarelo', 0xf2c230], ['Vermelho', 0xd8392f], ['Verde', 0x2fa35a], ['Branco', 0xe9e9e6], ['Roxo', 0x8a4fc4]];
+export const OSES = ['Ubuntu Server', 'Debian', 'Windows Server'];
+export const LEVEL_AT = [0, 2, 5, 9, 13];
+export const LEVEL_NAME = ['Garagem', 'Alojamento', 'Profissional', 'Colocation', 'Hiperescala'];
+
+const NAMES = ['Mariana Lopes', 'Rui Figueira', 'Inês Prata', 'Tiago Queirós', 'Helena Moura', 'Vasco Teles', 'Carla Simões', 'Nuno Barreto', 'Sofia Rebelo', 'Artur Pinhal', 'Joana Castelo', 'Bruno Sequeira'];
+const FIRMS = ['Padaria Forno Novo', 'Clínica Vale Verde', 'Oficina Três Rodas', 'Editora Farol', 'Surf da Ria', 'Contas Certas Lda', 'Rádio Planalto', 'Hotel Penedo', 'Quinta da Lousa', 'Ginásio Tração'];
+const BIG = ['NuvemMar', 'BancoFicha', 'VideoTeia', 'Saúde Norte', 'Transportes Lince', 'Arquivo Nacional do Som', 'Observatório do Céu'];
+const R = a => a[Math.floor(Math.random() * a.length)];
+const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+
+// Receitas: "código" com espaços para escolher. ok = resposta certa, why = explicação para quem errar
+export const RECIPES = {
+  site: { name: 'Site', cpu: 1, disk: 20, mbps: 20, lines: [
+    ['imagem', ['nginx', 'mysql', 'minecraft'], 'nginx', 'O nginx é o programa que mostra páginas web.'],
+    ['memoria', ['512 MB', '2 GB', '16 GB'], '2 GB', '512 MB não chega e 16 GB é desperdício: 2 GB é o ideal para um site.'],
+    ['porta', [22, 443, 3306], 443, 'O cliente pediu o cadeado no browser: isso é a porta 443 (HTTPS).'],
+    ['se_falhar', ['nada', 'reiniciar'], 'reiniciar', 'Se o site cair, queremos que volte sozinho.']], ram: 2 },
+  loja: { name: 'Loja online', cpu: 2, disk: 80, mbps: 40, ram: 4, lines: [
+    ['imagem', ['loja-web', 'ftp', 'vpn'], 'loja-web', 'Para vender produtos é preciso a imagem de loja.'],
+    ['memoria', ['1 GB', '4 GB', '64 GB'], '4 GB', 'Uma loja com carrinho precisa de cerca de 4 GB.'],
+    ['porta', [80, 443, 22], 443, 'Há pagamentos: tem de ser com cadeado, porta 443.'],
+    ['backup', ['nunca', 'todos_os_dias'], 'todos_os_dias', 'O cliente não pode perder encomendas: backup diário.'],
+    ['quando_visitas > 80%', ['ignorar', 'criar_copia'], 'criar_copia', 'Nos saldos, uma segunda cópia aguenta as visitas.']] },
+  bd: { name: 'Base de dados', cpu: 4, disk: 200, mbps: 10, ram: 16, lines: [
+    ['imagem', ['nginx', 'mysql', 'streaming'], 'mysql', 'O MySQL é uma base de dados.'],
+    ['memoria', ['2 GB', '16 GB'], '16 GB', 'As bases de dados vivem na memória: 16 GB.'],
+    ['porta', [443, 3306, 25565], 3306, 'A porta da base de dados é a 3306.'],
+    ['backup', ['nunca', 'todos_os_dias'], 'todos_os_dias', 'Dados de clientes: backup sempre.'],
+    ['password', ['1234', 'gerar_forte'], 'gerar_forte', '1234 é a primeira que os piratas tentam.']] },
+};
+// Serviços nossos: ganham subscritores com o tempo
+export const OWN = {
+  site: { name: 'Site da empresa', lvl: 0, cpu: 1, ram: 2, disk: 20, port: 443, mbps: 10, cap: 0, price: 0, desc: 'Não dá dinheiro, mas traz mais clientes.', lines: [
+    ['imagem', ['nginx', 'mysql'], 'nginx', 'nginx mostra páginas web.'], ['porta', [443, 3389], 443, '443 é a porta dos sites com cadeado.'], ['se_falhar', ['nada', 'reiniciar'], 'reiniciar', 'Assim volta sozinho.']] },
+  jogo: { name: 'Servidor de jogos', lvl: 1, cpu: 4, ram: 16, disk: 100, port: 25565, mbps: 150, cap: 160, price: 2, desc: 'Um mundo aberto para jogadores pagarem mensalidade.', lines: [
+    ['imagem', ['mundo-blocos', 'nginx'], 'mundo-blocos', 'É a imagem do jogo.'], ['porta', [443, 25565], 25565, 'Este jogo usa a porta 25565.'], ['max_jogadores', [10, 200], 200, 'Com 10 lugares não dá lucro.'], ['guardar_mundo', ['nunca', 'a_cada_10_min'], 'a_cada_10_min', 'Ninguém quer perder a casa que construiu.']] },
+  vpn: { name: 'VPN privada', lvl: 1, cpu: 2, ram: 4, disk: 20, port: 1194, mbps: 300, cap: 220, price: 1.5, desc: 'Ligação segura por subscrição.', lines: [
+    ['imagem', ['tunel-vpn', 'mysql'], 'tunel-vpn', 'É a imagem de VPN.'], ['porta', [1194, 80], 1194, 'A porta desta VPN é a 1194.'], ['cifra', ['nenhuma', 'forte'], 'forte', 'Uma VPN sem cifra não serve para nada.'], ['guardar_registos', ['sim', 'nao'], 'nao', 'Os clientes pagam pela privacidade.']] },
+  nuvem: { name: 'Nuvem de fotos', lvl: 2, cpu: 4, ram: 16, disk: 2000, port: 443, mbps: 400, cap: 400, price: 2, desc: 'Precisa de 2 TB livres no servidor.', lines: [
+    ['imagem', ['fotos-nuvem', 'vpn'], 'fotos-nuvem', 'É a imagem da galeria.'], ['porta', [443, 22], 443, 'Fotografias privadas: com cadeado.'], ['copias_de_cada_foto', [1, 2], 2, 'Se um disco morrer, a outra cópia salva-nos.'], ['limite_por_conta', ['sem_limite', '50_GB'], '50_GB', 'Sem limite, uma pessoa enche tudo.']] },
+  video: { name: 'Streaming de vídeo', lvl: 3, cpu: 16, ram: 64, disk: 4000, port: 443, mbps: 2500, cap: 1100, price: 2.5, desc: 'Muito tráfego. Precisa de mais internet.', lines: [
+    ['imagem', ['video-teia', 'nginx'], 'video-teia', 'É a imagem de streaming.'], ['porta', [443, 3306], 443, 'Com cadeado.'], ['qualidade', ['fixa_4K', 'automatica'], 'automatica', 'Automática adapta-se à internet de cada um.'], ['quando_visitas > 80%', ['ignorar', 'criar_copia'], 'criar_copia', 'Sexta à noite toda a gente liga ao mesmo tempo.']] },
+  ia: { name: 'Assistente de IA', lvl: 4, cpu: 32, ram: 256, disk: 2000, port: 8443, mbps: 500, cap: 1500, price: 4, gpu: true, desc: 'Precisa de um servidor com GPUs.', lines: [
+    ['imagem', ['modelo-lince', 'mysql'], 'modelo-lince', 'É o modelo de IA.'], ['processar_em', ['cpu', 'gpu'], 'gpu', 'Em CPU demorava minutos por resposta.'], ['porta', [8443, 25565], 8443, 'A API usa a 8443.'], ['limite_por_minuto', ['sem_limite', 60], 60, 'Sem limite, um robô gasta tudo sozinho.']] },
+};
+
+let forceFirst = true;
+export function makeRequest(level, first) {
+  const kinds = ['vps', 'vps']; if (level >= 1) kinds.push('app', 'app', 'app'); if (level >= 2) kinds.push('ded', 'stor', 'vps'); if (level >= 3) kinds.push('rack', 'rack'); if (level >= 4) kinds.push('ia', 'rack');
+  const k = first ? 'vps' : R(kinds), who = R(NAMES);
+  if (k === 'vps') {
+    const cpu = first ? 2 : R(level > 1 ? [2, 4, 4, 8] : [1, 2, 2]), ram = first ? 4 : R(level > 1 ? [4, 8, 16, 32] : [2, 4, 8]), disk = first ? 50 : R([40, 80, 120, 250]), os = first ? OSES[0] : R(OSES);
+    const why = R(['para pôr a minha aplicação online', 'para aprender Linux e fazer experiências', 'para o meu bot do Discord', 'para testar o projeto do curso', 'para correr o programa de faturação']);
+    const w2 = os === 'Windows Server' ? 'para correr o programa de faturação' : why === 'para correr o programa de faturação' ? 'para pôr a minha aplicação online' : why;
+    return { k, who, cpu, ram, disk, os, pay: 30 + cpu * 8 + ram * 2 + Math.round(disk / 10), subj: `Preciso de uma VPS de ${ram} GB`, txt: `Olá! Queria alugar uma VPS ${w2}. Preciso de ${cpu} vCPU, ${ram} GB de memória e ${disk} GB de disco, com ${os}. Conseguem?` };
+  }
+  if (k === 'app') {
+    const t = R(level > 1 ? ['site', 'loja', 'bd'] : ['site', 'loja']), f = R(FIRMS), rc = RECIPES[t];
+    const txt = { site: `Somos a ${f} e queremos um site simples, daqueles com o cadeado no browser. Se for abaixo, que volte sozinho, que nós não percebemos nada disto.`, loja: `A ${f} vai vender online! Vai haver pagamentos, por isso tem de ser seguro. Não podemos perder encomendas, e nos saldos temos muitas visitas.`, bd: `Precisamos de uma base de dados para as fichas da ${f}. São muitos dados, tem de ser rápida, segura e com cópias.` }[t];
+    return { k, tpl: t, who: f, pay: { site: 70, loja: 130, bd: 210 }[t], subj: rc.name + ' para ' + f, txt };
+  }
+  if (k === 'ded') { const big = level > 2 && Math.random() < .6; const f = R(FIRMS);
+    return { k, who: f, cpu: big ? 32 : 8, ram: big ? 128 : 64, tb: big ? 6 : 2, pay: big ? 620 : 260, subj: 'Servidor dedicado só para nós', txt: `A ${f} quer uma máquina inteira, sem partilhar com ninguém: no mínimo ${big ? 32 : 8} núcleos, ${big ? 128 : 64} GB de RAM e ${big ? 6 : 2} TB úteis em disco.` }; }
+  if (k === 'stor') { const tb = R([24, 48, 80]); const f = R(BIG);
+    return { k, who: f, tb, pay: 220 + tb * 7, subj: `${tb} TB para o nosso arquivo`, txt: `Na ${f} já não temos onde guardar ficheiros. Precisamos de ${tb} TB úteis num storage que aguente a morte de 2 discos ao mesmo tempo (RAID 6), ligado por fibra a 10 Gb.` }; }
+  if (k === 'rack') { const n = ri(2, 4), tb = R([0, 40, 80]); const f = R(BIG);
+    return { k, who: f, n, tb, pay: n * 520 + tb * 8 + 500, subj: 'Um rack inteiro para a nossa plataforma', txt: `A ${f} está a crescer e quer um rack só para si: ${n} servidores de 32 núcleos ou mais, switch próprio${tb ? `, ${tb} TB de storage` : ''}, alimentação dupla (régua A e régua B) e UPS. Se a luz falhar não podemos parar.` }; }
+  const f = R(BIG); return { k: 'ia', who: f, pay: 3400, subj: 'Treinar o nosso modelo de IA', txt: `A ${f} quer um servidor com GPUs só para si, com 512 GB de RAM, alimentação dupla e ligação de fibra a 10 Gb.` };
+}
+export { R, ri };

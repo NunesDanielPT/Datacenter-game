@@ -1,0 +1,1 @@
+{"appId":"pt.danielnunes.datahall","productName":"Datahall","electronVersion":"45.8.2","directories":{"app":"app","output":"dist"},"electronLanguages":["pt-PT","en-US"],"win":{"target":[{"target":"portable","arch":["x64"]}],"icon":"../icon.ico"},"portable":{"artifactName":"Datahall.exe"},"compression":"maximum"}
