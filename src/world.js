@@ -5,6 +5,7 @@ import { SLOTS, ZONES } from './data.js';
 import * as LG from './lounge.js';
 import * as GX from './gfx.js';
 import * as OUT from './outside.js';
+import * as WS from './workshop.js';
 export const ROOM = { x0: -7, x1: 6, z0: -5.5, z1: 5.5, h: 3.1, ox: 12 };
 export const SOLIDS = []; // colisões [x0,z0,x1,z1]
 const solid = (x, z, w, d) => SOLIDS.push([x - w / 2, z - d / 2, x + w / 2, z + d / 2]);
@@ -31,9 +32,9 @@ export function buildWorld(scene, ren) {
   let w = new Build(); w.m = GX.T.stucco; const WC = 0xe6e8e4, BA = 0x3c4649; const wall = (ax, a0, a1, c, th, holes) => { // ax 'x' = parede ao longo de x em z=c
     const seg = (s, e, y0, y1, cc = WC) => { if (e - s < .001 || y1 - y0 < .001) return; ax === 'x' ? w.box((s + e) / 2, (y0 + y1) / 2, c, e - s, y1 - y0, th, cc) : w.box(c, (y0 + y1) / 2, (s + e) / 2, th, y1 - y0, e - s, cc); }; let s = a0; for (const [p, q, y0, y1] of holes) { seg(s, p, 0, h); seg(p, q, 0, y0); seg(p, q, y1, h); s = q; } seg(s, a1, 0, h); };
   const WN = [[-4.6, -1.9, .95, 2.45], [1.2, 3.9, .95, 2.45]], WE = [[-4.2, 1.6, .75, 2.6]];
-  wall('x', x0 - .2, ox + .2, z0 - .1, .2, [...WN, [7.6, 10.4, .95, 2.45]]); wall('x', x0 - .2, ox + .2, z1 + .1, .2, [[...DOOR2, 0, 2.62], [...LG.GAP, 0, 2.2]]); wall('z', z0, z1, x0 - .1, .2, []); wall('z', z0, z1, ox + .1, .2, WE);
+  wall('x', x0 - .2, ox + .2, z0 - .1, .2, [...WN, [7.6, 10.4, .95, 2.45]]); wall('x', x0 - .2, ox + .2, z1 + .1, .2, [[...DOOR2, 0, 2.62], [...LG.GAP, 0, 2.2]]); wall('z', z0, z1, x0 - .1, .2, [[...WS.GATE, 0, 2.3]]); wall('z', z0, z1, ox + .1, .2, WE);
   // rodapé e faixa técnica
-  w.box((x0 + x1) / 2, .06, z0 + .01, x1 - x0, .12, .02, BA); w.box((DOOR2[1] + x1) / 2, .06, z1 - .01, x1 - DOOR2[1], .12, .02, BA); w.box(x0 + .01, .06, 0, .02, .12, z1 - z0, BA); w.box(ox - .01, .06, 0, .02, .12, z1 - z0, 0xffffff);
+  w.box((x0 + x1) / 2, .06, z0 + .01, x1 - x0, .12, .02, BA); w.box((DOOR2[1] + x1) / 2, .06, z1 - .01, x1 - DOOR2[1], .12, .02, BA); w.box(x0 + .01, .06, (z0 + WS.GATE[0]) / 2, .02, .12, WS.GATE[0] - z0, BA); w.box(x0 + .01, .06, (z1 + WS.GATE[1]) / 2, .02, .12, z1 - WS.GATE[1], BA); w.box(ox - .01, .06, 0, .02, .12, z1 - z0, 0xffffff);
   const frame = (ax, p, q, y0, y1, c, inw = -1) => { const f = 0x2e3638; w.m = 0; const B = (a, y, wa, hy) => ax === 'x' ? w.box(a, y, c, wa, hy, .15, f) : w.box(c, y, a, .15, hy, wa, f); B((p + q) / 2, y0, q - p + .06, .06); B((p + q) / 2, y1, q - p + .06, .06); B(p, (y0 + y1) / 2, .06, y1 - y0); B(q, (y0 + y1) / 2, .06, y1 - y0); const k = Math.round((q - p) / 1.4); for (let i = 1; i < k; i++) B(p + (q - p) * i / k, (y0 + y1) / 2, .045, y1 - y0); ax === 'x' ? w.box((p + q) / 2, y0 - .01, c + .16, q - p + .2, .035, .22, 0xf3f3ef) : w.box(c + inw * .16, y0 - .01, (p + q) / 2, .22, .035, q - p + .2, 0xf3f3ef); };
   WN.forEach(a => frame('x', a[0], a[1], a[2], a[3], z0 - .06)); frame('x', 7.6, 10.4, .95, 2.45, z0 - .06); frame('z', -4.2, 1.6, .75, 2.6, ox + .06);
   add(new THREE.Mesh(w.geo(), MAT.matte)); OUT.shell(scene, [...WN, [7.6, 10.4, .95, 2.45]], WE, ROOM);
@@ -58,8 +59,6 @@ export function buildWorld(scene, ren) {
   let TB = g; const tray = (ax, a, b2, c) => { const g = TB; const L = b2 - a, m = (a + b2) / 2; for (const s of [-1, 1]) ax === 'x' ? g.box(m, 2.44, c + s * .15, L, .06, .012, 0x9aa1a5) : g.box(c + s * .15, 2.44, m, .012, .06, L, 0x9aa1a5); for (let t = a + .1; t < b2; t += .25) ax === 'x' ? g.box(t, 2.415, c, .025, .012, .3, 0x9aa1a5) : g.box(c, 2.415, t, .3, .012, .025, 0x9aa1a5); for (let t = a + .4; t < b2; t += 1.6) for (const s of [-1, 1]) ax === 'x' ? g.box(t, 2.77, c + s * .155, .008, .66, .008, 0x777d81) : g.box(c + s * .155, 2.77, t, .008, .66, .008, 0x777d81); };
   tray('x', -6.95, 1.5, TRAYZ[0]); tray('x', -5.75, 1.5, TRAYZ[1]); tray('z', TRAYZ[0], TRAYZ[1], CROSSX);
   g.cyl(x0 + .1, .85, 1.2, .075, .5, 'y', 0xc7281c, 18); g.cyl(x0 + .1, 1.13, 1.2, .03, .07, 'y', 0x1a1a1a); g.box(x0 + .02, 1.55, 1.2, .02, .24, .24, 0xc7281c);
-  // zona de entregas
-  const dz = canvasTex(512, 384, (q, W, HH) => { q.fillStyle = 'rgba(242,190,40,.16)'; q.fillRect(0, 0, W, HH); q.lineWidth = 26; for (let i = -2; i < 40; i++) { q.strokeStyle = i % 2 ? '#1d1f20' : '#f2be28'; q.beginPath(); q.moveTo(i * 26, -5); q.lineTo(i * 26 - 26, 31); q.stroke(); q.beginPath(); q.moveTo(i * 26, HH - 31); q.lineTo(i * 26 - 26, HH + 5); q.stroke(); } q.fillStyle = '#22282a'; q.font = '700 54px Bahnschrift,Arial'; q.textAlign = 'center'; q.fillText('ENTREGAS', W / 2, HH / 2 + 18); }); const dm = add(new THREE.Mesh(new THREE.PlaneGeometry(2.8, 2.6).rotateX(-Math.PI / 2), std({ map: dz, transparent: true, roughness: .7 })), false); dm.position.set(4.1, .004, 3.9);
   // marcas dos lugares de rack
   const mk = (g, s) => { g.box(s.x - .39, .003, s.z, .02, .004, 1, 0x4c7a86); for (const q of [-1, 1]) g.box(s.x, .003, s.z + q * .5, .8, .004, .02, 0x4c7a86); if (s.i === 7) g.box(s.x + .41, .003, s.z, .02, .004, 1, 0x4c7a86); }; SLOTS.filter(s => s.row < 2).forEach(s => mk(g, s));
   { const q = new Build(); SLOTS.filter(s => s.row > 1).forEach(s => mk(q, s)); TB = q; tray('x', -5.75, 1.5, TRAYZ[2]); tray('x', -5.75, 1.5, TRAYZ[3]); tray('z', TRAYZ[1], TRAYZ[3], CROSSX); TB = g; a2(new THREE.Mesh(q.geo(), MAT.rack)); }
@@ -70,12 +69,12 @@ export function buildWorld(scene, ren) {
   scrMat = new THREE.MeshBasicMaterial({ map: screenTx, toneMapped: false });
   const tv = new THREE.Mesh(new THREE.PlaneGeometry(1.7, .956), new THREE.MeshBasicMaterial({ map: tvTx, toneMapped: false })); tv.position.set(2.5, 1.95, z1 - .064); tv.rotation.y = Math.PI; scene.add(tv); const tb = new Build(); tb.box(2.5, 1.95, z1 - .035, 1.76, 1.02, .05, blk); scene.add(new THREE.Mesh(tb.geo(), MAT.rack));
   const lab = canvasTex(512, 160, (q) => { q.fillStyle = '#17324a'; q.fillRect(0, 0, 512, 160); q.fillStyle = '#fff'; q.font = '700 76px Bahnschrift,Arial'; q.textAlign = 'center'; q.fillText('INTERNET', 256, 82); q.font = '500 36px Bahnschrift,Arial'; q.fillText('NET1        NET2', 256, 138); }); const lm = new THREE.Mesh(new THREE.PlaneGeometry(.4, .125), std({ map: lab, roughness: .5 })); lm.position.set(x0 + .066, 1.66, ip.z); lm.rotation.y = Math.PI / 2; scene.add(lm);
-  LG.build(scene, solid, lounge, lt, wood);
+  LG.build(scene, solid, lounge, lt, wood); WS.build(scene, solid, lt); lounge.push(WS.lamp);
   // --- luz ---
   hemi = new THREE.HemisphereLight(0xeaf3f6, 0x8d8a80, 1.1); scene.add(hemi); sun = new THREE.DirectionalLight(0xffffff, 3); sun.castShadow = true; sun.shadow.mapSize.set(3072, 3072); Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 14, bottom: -14, near: 5, far: 62 }); sun.shadow.bias = -.0011; sun.shadow.normalBias = .035; sun.shadow.radius = 1.6; sun.target.position.set(2, 0, 4); scene.add(sun, sun.target);
   for (const [x, z] of [[-4, -3.2], [-1.6, .3], [1.5, -3.2], [-2, 4], [3.8, 2], [9, 0]]) { const l = new THREE.PointLight(0xf4f8ff, 7, 9, 1.7); l.position.set(x, 2.45, z); scene.add(l); lamps.push(l); }
   lamps.push(...lounge); furnGroup = new THREE.Group(); scene.add(furnGroup); boxGroup = new THREE.Group(); cracGroup = new THREE.Group(); scene.add(boxGroup, cracGroup);
-  solid((x0 + ox) / 2, z0 - .1, ox - x0, .2); solid((x0 + DOOR2[0]) / 2, z1 + .1, DOOR2[0] - x0, .2); solid((DOOR2[1] + 6.7) / 2, z1 + .1, 6.7 - DOOR2[1], .2); solid((7.8 + ox) / 2, z1 + .1, ox - 7.8 + .2, .2); solid((x0 + x1) / 2, HALL2Z + .1, x1 - x0, .2); solid(x0 - .1, 10.4, .2, 9.8); solid(x1 + .1, 10.4, .2, 9.6); solid(x0 - .1, 0, .2, 11); solid(ox + .1, 0, .2, 11);
+  solid((x0 + ox) / 2, z0 - .1, ox - x0, .2); solid((x0 + DOOR2[0]) / 2, z1 + .1, DOOR2[0] - x0, .2); solid((DOOR2[1] + 6.7) / 2, z1 + .1, 6.7 - DOOR2[1], .2); solid((7.8 + ox) / 2, z1 + .1, ox - 7.8 + .2, .2); solid((x0 + x1) / 2, HALL2Z + .1, x1 - x0, .2); solid(x0 - .1, 10.4, .2, 9.8); solid(x1 + .1, 10.4, .2, 9.6); solid(x0 - .1, (z0 + WS.GATE[0]) / 2, .2, WS.GATE[0] - z0); solid(x0 - .1, (z1 + WS.GATE[1]) / 2 + .1, .2, z1 - WS.GATE[1] + .2); solid(ox + .1, 0, .2, 11);
 }
 export const TRAYZ = [-1.95, 2.55, 8.15, 12.65], CROSSX = -5.6, DOOR2 = [-6.75, -4.85], HALL2Z = 15.2;
 export const cracPos = i => [-3.95 + (i % 4) * 1.42, i > 3 ? 14.75 : 5.05];

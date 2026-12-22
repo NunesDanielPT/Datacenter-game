@@ -44,6 +44,15 @@ A first-person game for Windows about building and running a data center. You st
 - Play with friends in the same data center, with chat and pings.
 - Deal with failed disks, bad cables, power cuts, DDoS attacks and heat.
 
+## Storage and repair workshop
+
+A doorway in the west wall of the server room leads to a separate room:
+
+- **Deliveries** arrive in a marked corner there, not in the server room.
+- **Shelves** keep faulty disks you remove, plus your spare parts. Drop a carried machine there with `E`.
+- **Repair bench**: unscrew the case with the right bit, find the fault (magnifier, multimeter, thermal camera, listening to hard disks), buy components, desolder, solder and test. Mistakes, earlier attempts and mechanical damage lower the odds. Repaired items can be kept or sold, hopeless ones recycled.
+- Machines can now fail for good and need the workshop. You can also buy lots of broken gear to repair.
+
 ## Controls
 
 | Key | Action |
