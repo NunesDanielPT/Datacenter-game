@@ -1,5 +1,5 @@
 // Conteúdo da 0.3: programação, equipa, decoração, perfis de sistema
-export const PORT = 5123, VERSION = '0.3.0';
+export const PORT = 5123, VERSION = '0.4.0';
 
 // Blocos de código pela ordem certa. O jogador recebe-os baralhados.
 export const FEATS = {
@@ -33,13 +33,18 @@ export const COMPANIES = ['Conservas do Cabo', 'Metro da Serra', 'Teatro Lantern
 export const FURN = {
   desk: { name: 'A tua secretária', w: 2.6, d: 1, seat: 1 },
   ws: { name: 'Posto de trabalho', price: 950, w: 1.5, d: .8, seat: 1, c: 1, desc: 'Secretária com PC. Dá lugar a mais um empregado e a mais um amigo no computador.' },
-  sofa: { name: 'Sofá', price: 480, w: 2.2, d: .9, c: 4 }, rug: { name: 'Tapete', price: 160, w: 2.6, d: 1.8, c: 2, flat: 1 },
-  bean: { name: 'Pufe', price: 90, w: .85, d: .85, c: 2 }, plant: { name: 'Planta grande', price: 75, w: .6, d: .6, c: 2 }, cactus: { name: 'Cato', price: 45, w: .4, d: .4, c: 1 },
-  coffee: { name: 'Bancada de café', price: 390, w: 1.24, d: .6, c: 5 }, shelf: { name: 'Estante', price: 260, w: 1.1, d: .38, c: 2 }, lamp: { name: 'Candeeiro de pé', price: 120, w: .45, d: .45, c: 2 },
-  arcade: { name: 'Máquina arcade', price: 1400, w: .75, d: .85, c: 7 }, aqua: { name: 'Aquário', price: 1100, w: 1.3, d: .5, c: 7 }, meet: { name: 'Mesa de reuniões', price: 850, w: 2, d: 1.9, c: 4 },
+  sofa: { name: 'Sofá', price: 480, w: 2.2, d: .9, c: 4, use: 'sofa' }, rug: { name: 'Tapete', price: 160, w: 2.6, d: 1.8, c: 2, flat: 1 },
+  bean: { name: 'Pufe', price: 90, w: .85, d: .85, c: 2, use: 'sofa' }, plant: { name: 'Planta grande', price: 75, w: .6, d: .6, c: 2 }, cactus: { name: 'Cato', price: 45, w: .4, d: .4, c: 1 },
+  coffee: { name: 'Bancada de café', price: 390, w: 1.24, d: .6, c: 5, use: 'coffee' }, shelf: { name: 'Estante', price: 260, w: 1.1, d: .38, c: 2 }, lamp: { name: 'Candeeiro de pé', price: 120, w: .45, d: .45, c: 2 },
+  arcade: { name: 'Arcade Chuva de Pacotes', price: 1400, w: .75, d: .85, c: 6, use: 'arcade', desc: 'Apanha os pacotes bons e foge dos vírus.' }, aqua: { name: 'Aquário', price: 1100, w: 1.3, d: .5, c: 7 }, meet: { name: 'Mesa de reuniões', price: 850, w: 2, d: 1.9, c: 4 },
+  bar: { name: 'Bar', price: 1900, w: 2.4, d: 1.5, c: 6, use: 'bar', desc: 'Sumos, cerveja, vinho e cocktails.' }, bed: { name: 'Cama', price: 650, w: 1.5, d: 2.1, c: 3, use: 'bed', desc: 'Para dormir a sério. A sós, o tempo passa mais depressa.' },
+  arcade2: { name: 'Arcade Quebra-Firewall', price: 1400, w: .75, d: .85, c: 6, use: 'arcade2', desc: 'Parte os blocos todos.' }, arcade3: { name: 'Arcade Cobra de Cabos', price: 1400, w: .75, d: .85, c: 6, use: 'arcade3', desc: 'Cresce sem te enrolares.' },
+  juke: { name: 'Jukebox', price: 1200, w: .9, d: .6, c: 5, use: 'juke', desc: 'Música para a sala toda.' }, dance: { name: 'Pista de dança', price: 1600, w: 3, d: 3, c: 6, flat: 1, desc: 'Luzes que mudam com a música.' }, bike: { name: 'Bicicleta', price: 280, w: .5, d: 1.7, c: 2, bike: 1, use: 'bike', desc: 'Dá voltas à pista do terraço.' }, tv: { name: 'Televisão grande', price: 990, w: 1.9, d: .45, c: 5 },
+  board: { name: 'Quadro branco', price: 120, w: 2.1, d: .06, wall: 1, c: 2, use: 'board', desc: 'Desenha e escreve com a equipa.' },
   art1: { name: 'Quadro Marés', price: 180, w: 1.1, d: .05, wall: 1, c: 2 }, art2: { name: 'Quadro Circuito', price: 180, w: 1.1, d: .05, wall: 1, c: 2 }, clock: { name: 'Relógio', price: 60, w: .45, d: .05, wall: 1, c: 1 }, neon: { name: 'Néon com o nome da empresa', price: 900, w: 2.2, d: .06, wall: 1, c: 5 },
 };
 export const FURN0 = [['desk', 11.1, -1.3, 3], ['sofa', 9, 4.95, 2], ['rug', 9, 3.4, 0], ['plant', 11.5, 4.9, 0], ['coffee', 7, -5.15, 0]];
+export const FURN1 = [['sofa', 8.2, 11, 1], ['bean', 9.6, 12.6, 2], ['arcade', 12.8, 6.3, 0], ['bike', 22.2, 16.2, 0]];
 export const WALLS = [['Branco', 0xe9ebe7], ['Areia', 0xe3d3b8], ['Salva', 0xb5c7b4], ['Terracota', 0xc98463], ['Azul noite', 0x37506b], ['Grafite', 0x4a5154]];
 export const FLOORS = [['Carvalho', 0xffffff], ['Nogueira', 0x8f6a4f], ['Cinza', 0xa9b0b2], ['Alcatifa verde', 0x54786a, 1], ['Alcatifa azul', 0x4d6785, 1]];
 export const PCS = [{ name: 'PC de escritório', price: 0, k: 1, desc: 'O que veio com a sala.' }, { name: 'PC de trabalho', price: 1200, k: 1.7, desc: 'Instalações e reposições 1,7× mais rápidas.' }, { name: 'Estação dupla', price: 3200, k: 2.6, desc: '2,6× mais rápido. Atualiza todas as máquinas com um clique.' }, { name: 'Posto de comando', price: 8000, k: 4, desc: 'Três ecrãs e luzes. 4× mais rápido.' }];

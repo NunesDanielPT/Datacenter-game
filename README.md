@@ -3,6 +3,8 @@
 A first-person game for Windows about building and running a data center. You start with one rack, one server and an empty room with a good view. The game itself is in European Portuguese.
 
 ![Back of a rack with individual ports and cables](docs/rack-ports.jpg)
+![Lounge with dance floor, bar and arcade machines](docs/lounge.jpg)
+![Character editor](docs/characters.jpg)
 ![Inside a server](docs/server-inside.jpg)
 ![Office with staff at work](docs/office-staff.jpg)
 ![Office with a view over the lake](docs/office-view.jpg)
@@ -12,6 +14,7 @@ A first-person game for Windows about building and running a data center. You st
 - Place 42U racks and mount switches, firewalls, servers, storage and UPS units.
 - Run every cable port to port: RJ45, SFP+, C13/C14 and industrial power feeds. Power and network only work if the wiring is right.
 - Serve clients who ask for VPSs, websites, databases, dedicated servers, storage or whole racks.
+- Publish a price list of plans that clients subscribe to on their own, and compete with three rival companies for them.
 - Launch your own services by filling in simple code templates. Mistakes are explained in plain language.
 - Use the office PC to configure and buy, and the tablet to see stats for whatever you point at.
 - Buy more floor space, including a second hall.
@@ -21,7 +24,12 @@ A first-person game for Windows about building and running a data center. You st
 - Write features for your services by putting lines of code in the right order.
 - Decorate and rearrange the office, and upgrade your PC.
 - Watch traffic move along the cables, and see on the PC or tablet which machine uses the network and what is wrong.
-- Play with friends in the same data center.
+- Look after yourself: hunger, thirst, toilet, energy and drinks. This can be turned off in the settings.
+- Take breaks in the lounge and on the terrace: three arcade games, a bar, a jukebox, dances, basketball and a timed bike track.
+- Follow a chain of goals, collect achievements and beat the office records.
+- Draw on the whiteboard, and keep notes and checklists that are shared or private.
+- Create your character from ready-made looks or part by part.
+- Play with friends in the same data center, with chat and pings.
 - Deal with failed disks, bad cables, power cuts, DDoS attacks and heat.
 
 ## Controls
@@ -38,7 +46,12 @@ A first-person game for Windows about building and running a data center. You st
 | B | Power a device on or off |
 | R | Open the server in front of you, or rotate furniture |
 | Q | Switch disk type |
-| 1 to 6 | Cable colour |
+| 1 to 6 | Cable colour, or an option of the object in front of you |
+| Z, then 1 to 9 | Dance |
+| J | Notes and checklists |
+| F or middle click | Ping what you are looking at |
+| Enter | Chat |
+| P | Third-person view |
 | T / G | Tablet / next tablet page |
 | V | Game speed |
 | M | Sell what you are carrying |
@@ -72,6 +85,7 @@ The executable is not code-signed, so Windows SmartScreen shows a warning the fi
 | --- | --- |
 | `src/data.js` | Equipment, prices, client requests, service templates |
 | `src/data2.js` | Coding exercises, staff roles, furniture, PC tiers |
+| `src/data3.js` | Food, needs, rivals, goals, achievements, dances |
 | `src/cmds.js` | Every action that changes the game, run by the host in multiplayer |
 | `src/sim.js` | Power, network, economy, incidents, tutorial |
 | `src/models.js` | Procedural 3D models for devices, racks and cables |
@@ -82,6 +96,12 @@ The executable is not code-signed, so Windows SmartScreen shows a warning the fi
 | `src/menu.js` | Main menu, saves and settings |
 | `src/furn.js` | Furniture models and placement rules |
 | `src/people.js` | Characters, pathfinding and staff behaviour |
+| `src/avatar.js` | Procedural skinned characters and their options |
+| `src/life.js` | Hunger, thirst, toilet, energy and drinks |
+| `src/lounge.js` | Lounge, WC and terrace |
+| `src/play.js` | Bicycle and basketball |
+| `src/arcade.js` | The three arcade games |
+| `src/notes.js` | Whiteboard, notes and checklists |
 | `src/net.js` | Multiplayer protocol |
 | `src/audio.js` | Synthesised sound |
 | `src/electron.js` | Electron window and the port 5123 server |

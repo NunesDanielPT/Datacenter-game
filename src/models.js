@@ -13,6 +13,7 @@ export class Build {
   cyl(x, y, z, r, len, axis, hex, seg = 12, r2 = r) { const m = new THREE.Matrix4(); if (axis === 'z') m.makeRotationX(Math.PI / 2); if (axis === 'x') m.makeRotationZ(Math.PI / 2); m.setPosition(x, y, z); return this.add(new THREE.CylinderGeometry(r, r2, len, seg), m, hex); }
   geo() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); if (this.l) { const n = this.p.length / 3; while (this.l.length < n) this.l.push(-1); g.setAttribute('aLen', new THREE.Float32BufferAttribute(this.l, 1)); } g.computeBoundingSphere(); return g; }
 }
+export const shade = h => { c3.setHex(h).multiplyScalar(.72); return c3.getHex(); };
 export const MAT = {
   dev: new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.35, roughness: 0.5 }),
   rack: new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.3, roughness: 0.55 }),

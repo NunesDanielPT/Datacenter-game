@@ -150,4 +150,5 @@ export function makeRequest(level, first) {
     return { k, who: f, n, tb, pay: n * 520 + tb * 8 + 500, subj: 'Um rack inteiro para a nossa plataforma', txt: `A ${f} está a crescer e quer um rack só para si: ${n} servidores de 32 núcleos ou mais, switch próprio${tb ? `, ${tb} TB de storage` : ''}, alimentação dupla (régua A e régua B) e UPS. Se a luz falhar não podemos parar.` }; }
   const f = R(BIG); return { k: 'ia', who: f, pay: 3400, subj: 'Treinar o nosso modelo de IA', txt: `A ${f} quer um servidor com GPUs só para si, com 512 GB de RAM, alimentação dupla e ligação de fibra a 10 Gb.` };
 }
+export const someone = firm => R(firm ? FIRMS : NAMES);
 export { R, ri };
