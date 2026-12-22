@@ -3,7 +3,7 @@ const fs = require('fs'), path = require('path'), es = require('esbuild'), { ver
 // uma só versão para tudo: a do package.json
 const ap = JSON.parse(fs.readFileSync('app/package.json', 'utf8')); if (ap.version !== version) { ap.version = version; fs.writeFileSync('app/package.json', JSON.stringify(ap)); }
 // todos os botões do computador têm de ter uma ação
-{ const u = fs.readFileSync('src/ui.js', 'utf8'), A = u.slice(u.indexOf('\nconst A = {')), used = new Set([...u.matchAll(/data-a=\\?"([a-z0-9]+)/g)].map(m => m[1]).concat([...u.matchAll(/'([a-z0-9]+):' \+ k/g)].map(m => m[1]), ['up'])), miss = [...used].filter(k => !new RegExp('[ ,{]' + k + '\\(').test(A)); if (miss.length) throw new Error('botões sem ação: ' + miss.join(', ')); }
+{ const u = fs.readFileSync('src/ui.js', 'utf8'), A = u.slice(u.indexOf('\nconst A = {')), used = new Set([...u.matchAll(/data-a=\\?"([a-z0-9]+)/g)].map(m => m[1]).concat(['buy', 'up'])), miss = [...used].filter(k => !new RegExp('[ ,{]' + k + '\\(').test(A)); if (miss.length) throw new Error('botões sem ação: ' + miss.join(', ')); }
 es.buildSync({ entryPoints: ['src/game.js'], bundle: true, minify: true, loader: { '.json': 'json' }, format: 'iife', charset: 'utf8', outfile: 'out/b.js', alias: { postprocessing: './src/stub/postprocessing.js' }, define: { __VERSION__: JSON.stringify(version) } });
 es.buildSync({ entryPoints: ['src/electron.js'], bundle: true, platform: 'node', external: ['electron', 'bufferutil', 'utf-8-validate'], outfile: 'app/main.js' });
 fs.writeFileSync('app/index.html', fs.readFileSync('src/index.src.html', 'utf8').replace('/*BUNDLE*/', () => fs.readFileSync('out/b.js', 'utf8')));
