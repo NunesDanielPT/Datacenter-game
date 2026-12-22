@@ -1,6 +1,6 @@
 {
   "name": "datacenter-game",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "private": true,
   "description": "Datahall, a first-person data center building game for Windows",
   "scripts": {

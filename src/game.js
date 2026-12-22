@@ -31,6 +31,8 @@ const { U } = D, V3 = THREE.Vector3, $ = s => document.querySelector(s);
 
 const ren = new THREE.WebGLRenderer({ canvas: $('#c'), antialias: true, powerPreference: 'high-performance' });
 ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFSoftShadowMap; ren.shadowMap.autoUpdate = false; ren.toneMapping = THREE.ACESFilmicToneMapping; ren.toneMappingExposure = .92;
+// se a placa gráfica se desligar (controlador, suspensão), guarda e volta a abrir sozinho
+let lostT = 0; ren.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); lostT = setTimeout(() => { save(); location.reload(); }, 4000); }); ren.domElement.addEventListener('webglcontextrestored', () => { clearTimeout(lostT); shadowDirty = true; });
 const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0xbfd4e0, 160, 1100);
 const cam = new THREE.PerspectiveCamera(70, 1, .03, 1200); cam.rotation.order = 'YXZ';
 const pm = new THREE.PMREMGenerator(ren); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .32;
