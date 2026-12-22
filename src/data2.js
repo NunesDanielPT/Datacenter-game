@@ -1,5 +1,5 @@
 // Conteúdo da 0.3: programação, equipa, decoração, perfis de sistema
-export const PORT = 5123, VERSION = '0.4.0';
+export const PORT = 5123, VERSION = '0.5.0';
 
 // Blocos de código pela ordem certa. O jogador recebe-os baralhados.
 export const FEATS = {
@@ -40,6 +40,8 @@ export const FURN = {
   bar: { name: 'Bar', price: 1900, w: 2.4, d: 1.5, c: 6, use: 'bar', desc: 'Sumos, cerveja, vinho e cocktails.' }, bed: { name: 'Cama', price: 650, w: 1.5, d: 2.1, c: 3, use: 'bed', desc: 'Para dormir a sério. A sós, o tempo passa mais depressa.' },
   arcade2: { name: 'Arcade Quebra-Firewall', price: 1400, w: .75, d: .85, c: 6, use: 'arcade2', desc: 'Parte os blocos todos.' }, arcade3: { name: 'Arcade Cobra de Cabos', price: 1400, w: .75, d: .85, c: 6, use: 'arcade3', desc: 'Cresce sem te enrolares.' },
   juke: { name: 'Jukebox', price: 1200, w: .9, d: .6, c: 5, use: 'juke', desc: 'Música para a sala toda.' }, dance: { name: 'Pista de dança', price: 1600, w: 3, d: 3, c: 6, flat: 1, desc: 'Luzes que mudam com a música.' }, bike: { name: 'Bicicleta', price: 280, w: .5, d: 1.7, c: 2, bike: 1, use: 'bike', desc: 'Dá voltas à pista do terraço.' }, tv: { name: 'Televisão grande', price: 990, w: 1.9, d: .45, c: 5 },
+  pool: { name: 'Mesa de bilhar', price: 2400, w: 2.6, d: 1.5, c: 8, use: 'pool', desc: 'A dois, ou contra o computador.' }, foos: { name: 'Matraquilhos', price: 1300, w: 1.5, d: .95, c: 6, use: 'foos', desc: 'Primeiro a chegar aos cinco golos.' }, dart: { name: 'Alvo de dardos', price: 180, w: .6, d: .06, wall: 1, c: 3, use: 'dart', desc: 'De 301 até zero, certo.' }, chair: { name: 'Cadeira de corrida', price: 150, w: .7, d: .7, c: 1, bike: 1, use: 'bike', desc: 'Cadeira de escritório com rodas a mais. Leva-a para a pista.' },
+  work: { name: 'Bancada de oficina', price: 420, w: 1.7, d: .75, c: 2, use: 'work', desc: 'Para limpar, soldar e ressuscitar computadores antigos.' }, show: { name: 'Vitrina de clássicos', price: 520, w: 1.8, d: .5, c: 3, use: 'show', desc: 'Mostra os computadores que restauraste.' }, bowl: { name: 'Taça do gato', price: 25, w: .4, d: .4, c: 1, use: 'bowl', desc: 'Sem comida na taça, o gato amua.' },
   board: { name: 'Quadro branco', price: 120, w: 2.1, d: .06, wall: 1, c: 2, use: 'board', desc: 'Desenha e escreve com a equipa.' },
   art1: { name: 'Quadro Marés', price: 180, w: 1.1, d: .05, wall: 1, c: 2 }, art2: { name: 'Quadro Circuito', price: 180, w: 1.1, d: .05, wall: 1, c: 2 }, clock: { name: 'Relógio', price: 60, w: .45, d: .05, wall: 1, c: 1 }, neon: { name: 'Néon com o nome da empresa', price: 900, w: 2.2, d: .06, wall: 1, c: 5 },
 };

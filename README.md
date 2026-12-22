@@ -4,6 +4,8 @@ A first-person game for Windows about building and running a data center. You st
 
 ![Back of a rack with individual ports and cables](docs/rack-ports.jpg)
 ![Lounge with dance floor, bar and arcade machines](docs/lounge.jpg)
+![Driving the company van through the city](docs/city.jpg)
+![Pool table in the lounge](docs/pool.jpg)
 ![Character editor](docs/characters.jpg)
 ![Inside a server](docs/server-inside.jpg)
 ![Office with staff at work](docs/office-staff.jpg)
@@ -15,6 +17,8 @@ A first-person game for Windows about building and running a data center. You st
 - Run every cable port to port: RJ45, SFP+, C13/C14 and industrial power feeds. Power and network only work if the wiring is right.
 - Serve clients who ask for VPSs, websites, databases, dedicated servers, storage or whole racks.
 - Publish a price list of plans that clients subscribe to on their own, and compete with three rival companies for them.
+- Configure IP addresses, masks, gateways and VLANs. Clients ask for fixed public IPs, a place in their own subnet, or a block split into right-sized networks.
+- Drive the van or a motorbike around the city and fix networks and computers at ten companies: test, find the fault, repair it by hand, and sign maintenance contracts.
 - Launch your own services by filling in simple code templates. Mistakes are explained in plain language.
 - Use the office PC to configure and buy, and the tablet to see stats for whatever you point at.
 - Buy more floor space, including a second hall.
@@ -26,6 +30,8 @@ A first-person game for Windows about building and running a data center. You st
 - Watch traffic move along the cables, and see on the PC or tablet which machine uses the network and what is wrong.
 - Look after yourself: hunger, thirst, toilet, energy and drinks. This can be turned off in the settings.
 - Take breaks in the lounge and on the terrace: three arcade games, a bar, a jukebox, dances, basketball and a timed bike track.
+- Play pool, darts and table football against a friend or the computer.
+- Adopt a cat, and restore old computers for the showcase.
 - Follow a chain of goals, collect achievements and beat the office records.
 - Draw on the whiteboard, and keep notes and checklists that are shared or private.
 - Create your character from ready-made looks or part by part.
@@ -51,6 +57,7 @@ A first-person game for Windows about building and running a data center. You st
 | J | Notes and checklists |
 | F or middle click | Ping what you are looking at |
 | Enter | Chat |
+| W A S D, Space, P, B | In a vehicle: drive, handbrake, change view, horn |
 | P | Third-person view |
 | T / G | Tablet / next tablet page |
 | V | Game speed |
@@ -102,6 +109,15 @@ The executable is not code-signed, so Windows SmartScreen shows a warning the fi
 | `src/play.js` | Bicycle and basketball |
 | `src/arcade.js` | The three arcade games |
 | `src/notes.js` | Whiteboard, notes and checklists |
+| `src/data4.js` | Companies, faults, parts, vehicles, old computers |
+| `src/cityplan.js` | Street plan and route finding |
+| `src/city.js` | City models, interiors, traffic, pedestrians, map |
+| `src/cars.js` | Vehicle models and driving |
+| `src/jobs.js` | Support jobs, contracts, vehicles, cat and table game rules |
+| `src/ipnet.js` | IP maths, client network demands, machine configuration |
+| `src/minis.js` | Hands-on repair tasks |
+| `src/tables.js` | Pool, darts and table football |
+| `src/cat.js`, `src/retro.js` | The cat and the old computers |
 | `src/net.js` | Multiplayer protocol |
 | `src/audio.js` | Synthesised sound |
 | `src/electron.js` | Electron window and the port 5123 server |
