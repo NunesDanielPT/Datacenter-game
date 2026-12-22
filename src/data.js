@@ -1,7 +1,18 @@
 // Catálogo, clientes e receitas do jogo
 export const U = 0.04445;
 export const SLOTS = []; // posições de rack na sala
-for (let r = 0; r < 2; r++) for (let i = 0; i < 8; i++) SLOTS.push({ row: r, i, x: -4.6 + i * 0.8, z: r ? 2.0 : -1.4, flip: !!r });
+for (let r = 0; r < 4; r++) for (let i = 0; i < 8; i++) SLOTS.push({ row: r, i, x: -4.6 + i * 0.8, z: [-1.4, 2.0, 8.7, 12.1][r], flip: r % 2 === 1 });
+// zonas de espaço que se compram; a primeira já vem com a sala
+const seq = (a, n) => Array.from({ length: n }, (_, i) => a + i);
+export const ZONES = [
+  { name: 'Fila A, primeira metade', slots: seq(0, 4), price: 0, rent: 20 },
+  { name: 'Fila A, segunda metade', slots: seq(4, 4), price: 1800, rent: 15 },
+  { name: 'Fila B, primeira metade', slots: seq(8, 4), price: 3500, rent: 20 },
+  { name: 'Fila B, segunda metade', slots: seq(12, 4), price: 5500, rent: 20 },
+  { name: 'Sala 2 com a fila C', slots: seq(16, 8), price: 18000, rent: 70 },
+  { name: 'Sala 2, fila D', slots: seq(24, 8), price: 24000, rent: 60, needs: 4 },
+];
+export const HALL2 = 4;
 
 const T = { rj: 'rj45', sf: 'sfp', in: 'c14', out: 'c13' };
 const p = (n, t, x, y, role = '') => ({ n, t, x, y, role });
@@ -23,7 +34,7 @@ export const DEV = {
     ports: [p('IPMI', T.rj, -0.195, 0.0222, 'mgmt'), p('ETH1', T.rj, -0.155, 0.0222), p('ETH2', T.rj, -0.137, 0.0222), p('PSU1', T.in, 0.185, 0.0222)] },
   s2: { k: 'server', name: 'Servidor Nortada R2', u: 2, price: 3600, w: 420, cpu: 32, ram: 128, ramMax: 768, bays: 12, desc: '32 núcleos, 128 GB RAM, 12 baias, 2 SFP+ de 10 Gb. 2 fontes.',
     ports: [p('IPMI', T.rj, -0.2, 0.018, 'mgmt'), ...row('ETH', T.rj, 4, -0.165, 0.0175, 0.018), ...row('SFP', T.sf, 2, -0.075, 0.02, 0.018), p('PSU1', T.in, 0.195, 0.024), p('PSU2', T.in, 0.195, 0.066)] },
-  gpu: { k: 'server', name: 'Servidor IA Trovoada G4', u: 4, price: 16500, w: 2400, cpu: 64, ram: 512, ramMax: 2048, bays: 8, gpu: 4, desc: '64 núcleos, 512 GB, 4 GPUs para inteligência artificial. Aquece muito.',
+  gpu: { k: 'server', name: 'Servidor IA Trovoada G4', u: 4, price: 16500, w: 2400, cpu: 64, ram: 512, ramMax: 1024, bays: 8, gpu: 4, desc: '64 núcleos, 512 GB, 4 GPUs para inteligência artificial. Aquece muito.',
     ports: [p('IPMI', T.rj, -0.2, 0.018, 'mgmt'), ...row('ETH', T.rj, 2, -0.165, 0.0175, 0.018), ...row('SFP', T.sf, 2, -0.11, 0.02, 0.018), p('PSU1', T.in, 0.13, 0.024), p('PSU2', T.in, 0.19, 0.024)] },
   st: { k: 'storage', name: 'Storage Arca 24', u: 4, price: 4800, w: 350, bays: 24, desc: '24 baias para discos, 2 SFP+. Para guardar muitos TB. 2 fontes.',
     ports: [p('IPMI', T.rj, -0.2, 0.03, 'mgmt'), ...row('ETH', T.rj, 2, -0.16, 0.0175, 0.03), ...row('SFP', T.sf, 2, -0.1, 0.02, 0.03), p('PSU1', T.in, 0.18, 0.04), p('PSU2', T.in, 0.18, 0.12)] },
@@ -34,7 +45,8 @@ export const RACK = { name: 'Rack 42U', price: 900, desc: 'Armário de 42U com d
 export const PARTS = {
   ssd: { name: 'SSD 1 TB', price: 95, tb: 1, desc: 'Rápido. Para servidores.' },
   hdd: { name: 'Disco 8 TB', price: 190, tb: 8, desc: 'Lento mas enorme. Para storage.' },
-  ram: { name: 'Módulo RAM 32 GB', price: 140, desc: 'Mete-se no servidor pela frente (tecla R).' },
+  ram: { name: 'Módulo RAM 32 GB', price: 140, desc: 'Abre-se o servidor (tecla R) e encaixa-se lá dentro.' },
+  cpu: { name: 'Processador Turbo', price: 450, desc: 'Troca-se dentro do servidor. Dá mais 50% de potência a esse processador.' },
 };
 export const UPG = {
   crac: { name: 'Ar condicionado (+7 kW de frio)', price: 2400, max: 4 },

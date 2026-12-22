@@ -54,12 +54,12 @@ export function bays(type) {
   return Array.from({ length: 24 }, (_, i) => ({ u: -.165 + (i % 4) * .11, v: .152 - Math.floor(i / 4) * .0268, w: .106, h: .025 }));
 }
 const cache = {};
-export function model(type) {
-  if (cache[type]) return cache[type];
+export function model(type, open) {
+  const key = type + (open ? '#' : ''); if (cache[key]) return cache[key];
   const sp = DEV[type], H = sp.u * U - .001, b = new Build(), F = face(b, false), B = face(b, true), leds = [], K = sp.k;
   const D = ZF - ZR, body = K === 'server' || K === 'storage' ? 0x34373b : K === 'fw' ? 0x5a1a16 : K === 'ups' ? 0x1b1c1e : 0x23303c;
-  b.box(0, H / 2, (ZF + ZR) / 2, .441, H - .001, D, body);
-  b.box(0, H - .0004, (ZF + ZR) / 2, .43, .0009, D - .03, 0x5d6166);
+  if (open) interior(b, type, H, body); else b.box(0, H / 2, (ZF + ZR) / 2, .441, H - .001, D, body);
+  if (!open) b.box(0, H - .0004, (ZF + ZR) / 2, .43, .0009, D - .03, 0x5d6166);
   // orelhas e parafusos
   for (const s of [-1, 1]) { F.box(s * .2315, H / 2, .001, .0195, H, .002, K === 'fw' ? 0x7a251f : 0x494d52); for (let i = 0; i < sp.u; i++) { F.cyl(s * .2335, i * U + .012, .003, .0036, .003, 0xbfc4c8, 10); F.box(s * .2335, i * U + .012, .0047, .0042, .0008, .0004, 0x222222); F.cyl(s * .2335, i * U + .033, .003, .0036, .003, 0xbfc4c8, 10); } }
   for (const s of [-1, 1]) B.box(s * .2315, H / 2, .001, .019, H, .002, 0x3c4045);
@@ -94,6 +94,7 @@ export function model(type) {
   const pbu = type === 'st' ? .2315 : .2125, pbv = type === 'st' ? .16 : H - .012; // botão de energia
   if (K === 'server' || K === 'storage') { F.cyl(pbu, pbv, .0085, .0045, .002, 0xc9cdd1, 14); leds.push({ u: pbu, v: pbv, w: .0098, s: .003, k: 'pwr' }, { u: pbu, v: pbv - .012, w: type === 'st' ? .003 : .0086, s: .003, k: 'fault' }); if (type !== 'st') F.box(-.2125, .012, .0085, .006, .011, .002, 0x2b5fb8);
     by.forEach((y, i) => { const V = y.h > y.w; leds.push({ u: V ? y.u - .004 : y.u + y.w / 2 - .005, v: V ? y.v + y.h / 2 - .005 : y.v + .005, w: .009, s: .0028, k: 'dact', i }, { u: V ? y.u + .004 : y.u + y.w / 2 - .005, v: V ? y.v + y.h / 2 - .005 : y.v - .004, w: .009, s: .0028, k: 'dok', i }); }); }
+  if (open) return cache[key] = { geo: b.geo(), H };
   // LEDs numa só malha
   const lp = [], q = l => { const hs = l.s / 2, hh = (l.h || l.s) / 2, x = l.r ? -l.u : l.u, z = l.r ? ZR - .0018 : ZF + (l.w || (l.lcd ? .0055 : K === 'ups' ? .0108 : .004)), s = l.r ? -1 : 1; for (const [a, c] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) lp.push(x + s * a * hs, l.v + c * hh, z); }; leds.forEach(q);
   const mkDecal = rear => { const w = 2048, h = Math.round(w * H / .4826), px = w / .4826; const t = canvasTex(w, h, g => {
@@ -109,16 +110,45 @@ export function model(type) {
       if (type === 'gpu') { tx('TROVOADA G4', -.12, .168, 8, '#d7dade', 'center', '700'); }
     } });
     const m = new THREE.Mesh(new THREE.PlaneGeometry(.4826, H), new THREE.MeshStandardMaterial({ map: t, transparent: true, depthWrite: false, roughness: .6, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.position.set(0, H / 2, rear ? ZR - .0022 : ZF + (K === 'ups' ? .0112 : K === 'switch' ? .0038 : .0022)); if (rear) m.rotation.y = Math.PI; return m; };
-  return cache[type] = { geo: b.geo(), leds, ledPos: new Float32Array(lp), front: mkDecal(false), rear: mkDecal(true), H };
+  return cache[key] = { geo: b.geo(), leds, ledPos: new Float32Array(lp), front: mkDecal(false), rear: mkDecal(true), H };
 }
-export function diskGeo(d) { // gavetas de disco: refeito quando se troca um disco
-  const b = new Build(), F = face(b, false); bays(d.type).forEach((y, i) => { const k = d.disks[i], V = y.h > y.w;
+export function diskGeo(d, only = -1) { // gavetas de disco: refeito quando se troca um disco
+  const b = new Build(), F = face(b, false); bays(d.type).forEach((y, i) => { if (only >= 0 && i !== only) return; const k = d.disks[i], V = y.h > y.w;
     if (!k) { F.box(y.u, y.v, .002, y.w * .94, y.h * .9, .0016, 0x1c1e20); for (let j = 0; j < 6; j++) V ? F.box(y.u, y.v - y.h * .36 + j * y.h * .13, .003, y.w * .6, .0014, .001, 0x060607) : F.box(y.u - y.w * .36 + j * y.w * .13, y.v, .003, .0014, y.h * .6, .001, 0x060607); return; }
     const ssd = k.t === 'ssd', col = ssd ? 0x6d747a : 0x4b4f54, acc = ssd ? 0x2f80c8 : 0xd07a2c;
     F.box(y.u, y.v, .0045, y.w * .97, y.h * .94, .007, col); 
     if (V) { F.box(y.u, y.v - .004, .0084, y.w * .7, y.h * .62, .001, 0x1c1e20); for (let j = 0; j < 9; j++) F.box(y.u, y.v - .022 + j * .0048, .0092, y.w * .5, .0016, .001, 0x50555a); F.box(y.u, y.v - y.h / 2 + .006, .0092, y.w * .7, .005, .003, acc); }
     else { F.box(y.u - .006, y.v, .0084, y.w * .7, y.h * .66, .001, 0x1c1e20); for (let j = 0; j < 14; j++) F.box(y.u - y.w * .36 + j * y.w * .043, y.v, .0092, .0014, y.h * .5, .001, 0x50555a); F.box(y.u - y.w / 2 + .005, y.v, .0092, .005, y.h * .7, .003, acc); } });
   return b.geo(); }
+
+// ---------- Interior dos servidores ----------
+export const CPUZ = .095;
+export const socketPos = t => t === 's1' ? [0] : [-.105, .105];
+export function dimmPos(t) { const [n, o, s] = { s1: [2, .054, .013], s2: [6, .045, .0085], gpu: [8, .042, .0075] }[t], a = []; for (const c of socketPos(t)) for (const q of [-1, 1]) for (let k = 0; k < n; k++) a.push(c + q * (o + k * s)); return a.sort((x, y) => Math.abs(Math.abs(x) - (t === 's1' ? 0 : .105)) - Math.abs(Math.abs(y) - (t === 's1' ? 0 : .105)) || x - y); }
+function interior(b, type, H, body) {
+  const zc = (ZF + ZR) / 2, D = ZF - ZR, bx = (x, y, z, w, h, d, c) => b.box(x, y, z, w, h, d, c), top = H - .003;
+  bx(0, .002, zc, .441, .003, D, 0x9aa0a5); for (const s of [-1, 1]) { bx(s * .2195, H / 2, zc, .002, H - .001, D, body); bx(s * .216, H - .002, zc, .008, .0012, D, 0x8b9196); }
+  bx(0, .0048, -.065, .424, .002, .47, 0x17573f); // placa-mãe
+  for (let i = 0; i < 46; i++) { const x = Math.sin(i * 12.9) * .195, z = -.27 + ((i * 37) % 46) / 46 * .29; if (x < -.14 && z < -.1) continue; i % 3 ? bx(x, .0068, z, .006 + (i % 4) * .002, .002, .005 + (i % 3) * .002, 0x141618) : b.cyl(x, .0085, z, .0028, .006, 'y', 0xb9bfc4, 10); }
+  for (let i = 0; i < 9; i++) bx(-.1 + i * .021, .00595, -.03, .0007, .0004, .1, 0x3f8f6a);
+  bx(.06, .0095, -.07, .03, .009, .03, 0x3a3e43); for (let i = 0; i < 6; i++) bx(.0475 + i * .005, .0165, -.07, .0018, .006, .03, 0x8f969c); // chipset
+  b.cyl(.12, .0075, -.06, .01, .003, 'y', 0xd5d9dc, 18);
+  // gaiola dos discos e parede de ventoinhas
+  const ch = type === 'gpu' ? .09 : H - .004; bx(0, ch / 2 + .002, .335, .43, ch, .16, 0x757b80); for (let i = 0; i < 9; i++) bx(-.19 + i * .0475, ch + .0024, .335, .034, .0006, .12, 0x4b5056);
+  bx(0, .012, .247, .43, .016, .004, 0x17573f); const fn = type === 's1' ? 7 : 6, fw = .42 / fn; for (let i = 0; i < fn; i++) { const x = -.21 + fw * (i + .5); bx(x, top / 2 + .002, .205, fw * .92, top - .004, .036, 0x1b1d20); bx(x, top, .205, fw * .6, .002, .012, 0xc9531d); for (let k = 0; k < 5; k++) bx(x - fw * .3 + k * fw * .15, top, .218, fw * .05, .0014, .008, 0x55595e); }
+  // fontes atrás (à esquerda de quem abre pela frente)
+  const psu = type === 'gpu' ? [-.13, -.19] : [-.188]; for (const x of psu) { const h = type === 'gpu' ? .042 : top - .004; bx(x, h / 2 + .004, -.21, .054, h, .2, 0xa4aaaf); bx(x, h + .0045, -.2, .04, .0006, .07, 0xf2f0e6); bx(x, h + .005, -.225, .03, .0005, .008, 0xc7281c); }
+  for (let i = 0; i < 5; i++) tube(b, roundPath([new THREE.Vector3(-.2 + i * .006, .02, -.11), new THREE.Vector3(-.2 + i * .006, .024, -.03), new THREE.Vector3(-.208 + i * .002, .024, .02), new THREE.Vector3(-.208 + i * .002, .02, .18)], .02), .0018, [0xd8392f, 0xf2c230, 0x151515, 0x151515, 0xf2c230][i], 6);
+  // sockets e encaixes de memória
+  for (const x of socketPos(type)) { bx(x, .008, CPUZ, .066, .004, .078, 0xc8cdd1); bx(x, .0103, CPUZ, .05, .001, .06, 0x24272a); for (const [q, w] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) b.cyl(x + q * .03, .012, CPUZ + w * .036, .0025, .008, 'y', 0xe0e3e6, 10); }
+  dimmPos(type).forEach((x, i) => { bx(x, .0085, CPUZ, .005, .006, .14, i % 2 ? 0x15171a : 0x2456a8); for (const q of [-1, 1]) bx(x, .0125, CPUZ + q * .0705, .0045, .012, .004, 0xe9ecee); });
+  if (type === 'gpu') { bx(0, .062, -.17, .43, .002, .29, 0x9aa0a5); for (let i = 0; i < 4; i++) { const x = -.165 + i * .11; bx(x, .108, -.17, .1, .088, .27, 0x202326); bx(x, .1525, -.17, .086, .001, .25, 0x33373b); bx(x, .1535, -.17, .012, .001, .22, 0xc9531d); for (let k = 0; k < 12; k++) bx(x + .028, .1535, -.28 + k * .02, .024, .001, .009, 0x0b0c0d); } }
+  else { bx(.12, top - .008, -.22, .11, .0016, .16, 0x1c6b4b); bx(.12, top - .004, -.2, .05, .008, .05, 0x8f969c); bx(.12, top - .0065, -.27, .07, .003, .02, 0x17191b); }
+}
+export function stickGeo() { const b = new Build(); b.box(0, .015, 0, .0013, .03, .133, 0x1b6b48); b.box(0, .0012, 0, .0014, .0024, .126, 0xe0b040); for (let i = 0; i < 9; i++) for (const s of [-1, 1]) b.box(s * .0012, .017, -.054 + i * .0135, .0012, .013, .0098, 0x141618); b.box(.0019, .0245, 0, .0003, .007, .06, 0xf2f0e6); return b.geo(); }
+export function sinkGeo(turbo) { const b = new Build(); b.box(0, .002, 0, .06, .004, .074, turbo ? 0xc77a45 : 0xaab0b5); for (let i = 0; i < 15; i++) b.box(-.028 + i * .004, .013, 0, .0014, .019, .072, turbo ? 0xd98a52 : 0xc3c9cd); for (const [q, w] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) b.cyl(q * .03, .013, w * .036, .004, .022, 'y', 0x24272a, 10); return b.geo(); }
+export function chipGeo(turbo) { const b = new Build(); b.box(0, .0008, 0, .046, .0016, .056, 0x1b6b48); b.box(0, .0026, 0, .036, .002, .044, turbo ? 0xe0b77a : 0xd3d7da); b.box(-.012, .0037, .012, .008, .0003, .008, 0x8b9196); return b.geo(); }
+export function lidMesh(type) { const H = DEV[type].u * U - .001, b = new Build(), D = ZF - ZR; b.box(0, 0, 0, .442, .0014, D - .006, 0x8f959a); for (const s of [-1, 1]) b.box(s * .2205, -.005, 0, .0012, .01, D - .006, 0x7d8388); b.box(0, .0012, .05, .09, .0016, .035, 0x2b2e32); b.box(0, .0024, .045, .06, .0014, .014, 0x2b5fb8); for (let i = 0; i < 2; i++) b.box(0, .0009, -.12 - i * .16, .38, .0006, .004, 0x7d8388); const m = new THREE.Mesh(b.geo(), MAT.dev), t = canvasTex(512, 256, (g, w, h) => { g.fillStyle = '#f2f0e6'; g.fillRect(0, 0, w, h); g.fillStyle = '#1b1d20'; g.font = '700 40px ' + FONT; g.fillText(DEV[type].name, 24, 56); g.font = '500 28px ' + FONT; g.fillText('1. Desligar  2. Puxar a patilha azul  3. Deslizar', 24, 104, 464); g.strokeStyle = '#1b1d20'; g.lineWidth = 4; g.strokeRect(24, 130, 464, 100); for (let i = 0; i < 12; i++) g.strokeRect(120 + i * 22 + (i > 5 ? 40 : 0), 146, 10, 68); }); const l = new THREE.Mesh(new THREE.PlaneGeometry(.2, .1).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: t, roughness: .6 })); l.position.set(.08, .0016, .2); m.add(l); m.userData.y = H - .0004; return m; }
 
 // ---------- Rack ----------
 let rackGeo; export function rackModel() {
