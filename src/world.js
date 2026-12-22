@@ -93,7 +93,7 @@ export function setTime(t, tm, cut) { // t em minutos
   // à noite a luz direta passa a ser a lua
   if (up || el > -.1) { sun.position.copy(d); sun.intensity = 5.0 * ss(el, .0, .2); sun.color.setRGB(1, LP(.58, .95, k2), LP(.28, .86, k2)); } else { sun.position.set(.5, .62, .6).normalize(); sun.intensity = .16 * ss(-el, .1, .25); sun.color.setRGB(.62, .75, 1); } sun.position.multiplyScalar(sun.shadow.camera.right === 42 ? 60 : 30).add(sun.target.position);
   const L = cut ? .12 : 1; hemi.intensity = (.85 + day * .45) * (cut ? .35 : 1) * (.12 + .88 * intro); lamps.forEach((l, i) => { l.intensity = 7.2 * L * Math.max(0, Math.min(1, intro * lamps.length - i)); }); lamps.mat.color.setScalar((cut ? .1 : 1.9) * (.06 + .94 * intro)); houseLit?.color.setRGB(...(day > .4 ? [.25, .32, .38] : [1.6, 1.1, .5])); return fogC; }
-export const envKey = t => Math.floor(t / 14);
+export const envKey = t => { const s = t > 560 && t < 960 ? 80 : 14; return s + ':' + Math.floor(t / s); };
 
 
 // na cidade a sombra acompanha o jogador, em passos para não tremer
