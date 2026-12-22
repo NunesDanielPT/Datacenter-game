@@ -3,14 +3,14 @@ import * as X from './sim.js';
 import * as D from './data.js';
 import * as V from './data3.js';
 import * as E from './data2.js';
-import { HQ, SPOT } from './cityplan.js';
+import { HQ, SPOT, OFF3 } from './cityplan.js';
 import { make } from './fix.js';
 const S = () => X.S, R = a => a[Math.floor(Math.random() * a.length)], ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), cl = (v, a, b) => Math.max(a, Math.min(b, v)), num = v => Number.isFinite(+v), clean = s => String(s ?? '').replace(/[<>&"'`]/g, '').trim().slice(0, 16);
 // ---------- sítios. Coordenadas da sala; off soma-se para dar o lugar na cidade ----------
 export const ST = {
   1: { name: 'Garagem de casa', lot: 'gar', off: [1030.5, 51], b: [-7, -5.5, -.4, 3.3], h: 2.85, front: 3.5, door: [-4.9, -1.9], slots: [0, 1], F: [-6.9, -5.4, -.45, 3.2], keep: [[-5.1, -2.6, -3.3, .3], [-1.8, -5.5, -.4, -2.9], [-7, -5.5, -2.6, -4.85], [-7, -.4, -6, 3.3], [-5, 2, -1.8, 3.4], [-1, 1.5, -.4, 3.1]], wc: [-1.02, -3.62], bench: [-6.55, .75, 1.9], shelf: [-4.45, -5.2], desk: [-.98, -.6, 3], spawn: [-3.3, 1.5], box: [-6.5, 2.8], drop: [-3.4, 2.6], rent: 0, kw: 1.7, crac: 0, staff: 0, park: [[1034.5, 59, Math.PI / 2], [1041, 59, Math.PI / 2]], desc: 'Escura, apertada e cheia de tralha. Mas é tua, e não paga renda.', has: ['2 lugares para racks', 'Sem ar condicionado', 'Quadro elétrico de 1,7 kW'] },
   2: { name: 'Armazém velho', lot: 'arm', off: [1079.5, 48.8], b: [-7, -5.5, 6, 5.5], h: 4.1, front: 5.7, door: [-3.6, .4], slots: [0, 1, 2, 3, 4, 5, 6, 7], F: [-6.9, -5.4, 5.95, 5.4], keep: [[-5.1, -2.6, 1.5, .3], [4.3, .2, 6, 3.3], [-7, -5.5, -2.6, -4.85], [-7, .9, -6, 4], [-3.7, 4.4, .5, 5.5], [1.9, 4.5, 6, 5.5]], wc: [5.35, 2.3], bench: [-6.55, 2.3, 2.8], shelf: [-4.45, -5.2], desk: [5.42, -2.4, 3], spawn: [-1.6, 3.4], box: [-6.5, 4.9], drop: [-1.6, 4.6], rent: 65, kw: 9, crac: 2, staff: 2, park: [[1077, 59, Math.PI / 2], [1084, 59, Math.PI / 2]], price: 6500, rep: 2.9, n: 6, desc: 'Zona industrial. Há ferrugem e humidade, mas cabe o dobro da ambição.', has: ['8 lugares para racks', 'Até 2 aparelhos de ar condicionado', 'Espaço para 2 empregados', 'Quadro elétrico de 9 kW'] },
-  3: { name: 'Edifício novo', park: HQ.park.map(p => [...p]), price: 32000, rep: 3.6, n: 18, desc: 'Tudo novo e luminoso, com zona de lazer, e espaço para crescer.', has: ['Até 32 racks, em duas salas', 'Escritório e zona de lazer', 'Armazém e oficina', 'Equipa grande'] },
+  3: { name: 'Edifício novo', off: [...OFF3], rise: .11, park: HQ.park.map(p => [...p]), price: 32000, rep: 3.6, n: 18, desc: 'Tudo novo e luminoso, com zona de lazer, e espaço para crescer.', has: ['Até 32 racks, em duas salas', 'Escritório e zona de lazer', 'Armazém e oficina', 'Equipa grande'] },
 };
 export const st = () => ST[S().stage] || ST[3], small = () => S().stage < 3, off = () => st().off || [0, 0];
 export const WAGE0 = 6, BAG = 8, MS = 1440;

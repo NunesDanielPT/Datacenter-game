@@ -5,7 +5,7 @@ A first-person game for Windows about building and running a data center. You st
 ![The garage where every career starts](docs/garage.jpg)
 ![The old warehouse, second stage](docs/warehouse.jpg)
 ![Back of a rack with individual ports and cables](docs/rack-ports.jpg)
-![Lounge with a slide, a climbing wall and a canteen](docs/lounge.jpg)
+![Terrace with the slide, in the middle of the city](docs/terrace.jpg)
 ![Driving the company van through the city](docs/city.jpg)
 ![Jobs and GPS on the tablet](docs/gps.jpg)
 ![A party nobody will talk about](docs/disco.jpg)
@@ -17,6 +17,7 @@ A first-person game for Windows about building and running a data center. You st
 ## Career
 
 - **Three places**: a home garage, an old warehouse and a new building. Each has its own size, power limit and problems. Racks, cables and clients move with you.
+- **One city**: every place stands on a real street. What you see from the window is what you walk into.
 - **Workdays**: clock in and out, sleep at night and read the day's summary. Clients only call while someone is on duty.
 - **Two kinds of money**: the company account, and what each player has in their pocket. Wages are paid when you clock out. The host decides which friends may use company money.
 - **Backpack**: buy food at the corner shop or order it from the tablet, and drop things for a friend to pick up.
@@ -47,7 +48,7 @@ A first-person game for Windows about building and running a data center. You st
 - Look after yourself: hunger, thirst, toilet, energy and drinks. This can be turned off in the settings.
 - Use a bathroom that needs aim, flushing, unclogging and mopping. Nearby colleagues hear everything.
 - Earn money your own way: rent out idle servers, mine coins, install solar panels, open the lounge as a coworking space, trade shares or deliver parcels around the city. You choose how many requests come in.
-- Take breaks in the lounge and on the terrace, with a slide, nap pods, a hot tub and a view over the city: three arcade games, a bar, a jukebox, dances, basketball and a timed bike track.
+- Take breaks in the lounge and on the terrace, with a slide, nap pods, a hot tub and a view of the street: three arcade games, a bar, a jukebox, dances, basketball and a timed bike track.
 - Play pool, darts and table football against a friend or the computer.
 - Adopt a cat, and restore old computers for the showcase.
 - Follow a chain of goals, collect achievements and beat the office records.

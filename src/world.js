@@ -10,7 +10,7 @@ export const ROOM = { x0: -7, x1: 6, z0: -5.5, z1: 5.5, h: 3.1, ox: 12 };
 export const SOLIDS = []; // colisões [x0,z0,x1,z1]
 const solid = (x, z, w, d) => SOLIDS.push([x - w / 2, z - d / 2, x + w / 2, z + d / 2]);
 const std = o => new THREE.MeshStandardMaterial(o);
-export let screenCv, screenTx, tvCv, tvTx, sun, hemi, lamps = [], sky, turb = [], houseLit, boxGroup, cracGroup, hall2, panel, scrMat, lining, floorM, furnGroup, zoneM = [], ispPos = new THREE.Vector3(-6.93, 0, -1.4);
+export let land; export let screenCv, screenTx, tvCv, tvTx, sun, hemi, lamps = [], sky, turb = [], houseLit, boxGroup, cracGroup, hall2, panel, scrMat, lining, floorM, furnGroup, zoneM = [], ispPos = new THREE.Vector3(-6.93, 0, -1.4);
 
 const outside = [], lounge = [];
 export function buildWorld(scene, ren) {
@@ -18,8 +18,8 @@ export function buildWorld(scene, ren) {
   const { x0, x1, z0, z1, h, ox } = ROOM;
   // --- céu e paisagem ---
   sky = GX.makeSky(); scene.add(sky);
-  OUT.build(scene);
-  for (let i = 0; i < 6; i++) { const [x, z] = OUT.xz(-330 - (i % 2) * 70, -420 + i * 170), y = OUT.H(x, z), t = new THREE.Group(), bw = new Build(); bw.cyl(0, 26, 0, .8, 52, 'y', 0xf3f3f1, 8, 1.5); t.add(new THREE.Mesh(bw.geo(), MAT.matte)); const rot = new THREE.Group(), br = new Build(); for (let k = 0; k < 3; k++) br.add(new THREE.BoxGeometry(1.1, 24, .3), new THREE.Matrix4().makeRotationZ(k * 2.094).multiply(new THREE.Matrix4().makeTranslation(0, 12, 0)), 0xf6f6f4); br.box(0, 0, 0, 2, 2, 2, 0xf6f6f4); rot.add(new THREE.Mesh(br.geo(), MAT.matte)); rot.position.set(0, 52, 2.4); t.add(rot); t.position.set(x, y, z); scene.add(t); turb.push(rot); }
+  const land0 = land = OUT.build(scene);
+  for (let i = 0; i < 6; i++) { const [x, z] = OUT.xz(-330 - (i % 2) * 70, -420 + i * 170), y = OUT.H(x, z), t = new THREE.Group(), bw = new Build(); bw.cyl(0, 26, 0, .8, 52, 'y', 0xf3f3f1, 8, 1.5); t.add(new THREE.Mesh(bw.geo(), MAT.matte)); const rot = new THREE.Group(), br = new Build(); for (let k = 0; k < 3; k++) br.add(new THREE.BoxGeometry(1.1, 24, .3), new THREE.Matrix4().makeRotationZ(k * 2.094).multiply(new THREE.Matrix4().makeTranslation(0, 12, 0)), 0xf6f6f4); br.box(0, 0, 0, 2, 2, 2, 0xf6f6f4); rot.add(new THREE.Mesh(br.geo(), MAT.matte)); rot.position.set(0, 52, 2.4); t.add(rot); t.position.set(x, y, z); land0.add(t); turb.push(rot); }
 
   // --- chão técnico ---
   const tile = canvasTex(512, 512, (g, w) => { g.fillStyle = '#c9cdca'; g.fillRect(0, 0, w, w); for (let i = 0; i < 5000; i++) { g.fillStyle = `rgba(${Math.random() < .5 ? '90,100,98' : '255,255,255'},.16)`; g.fillRect(Math.random() * w, Math.random() * w, 2, 2); } g.strokeStyle = '#7e8583'; g.lineWidth = 5; g.strokeRect(0, 0, w, w); g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 2; g.strokeRect(6, 6, w - 12, w - 12); for (const [a, b] of [[24, 24], [w - 24, 24], [24, w - 24], [w - 24, w - 24]]) { g.fillStyle = '#8d9492'; g.beginPath(); g.arc(a, b, 6, 0, 7); g.fill(); } });
