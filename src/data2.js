@@ -1,0 +1,45 @@
+// Conteúdo da 0.3: programação, equipa, decoração, perfis de sistema
+export const PORT = 5123, VERSION = '0.3.0';
+
+// Blocos de código pela ordem certa. O jogador recebe-os baralhados.
+export const FEATS = {
+  login: { name: 'Entrada segura', lines: ['pedir(email, password)', 'conta = procurar_conta(email)', 'se nao existe(conta): mostrar("Conta desconhecida") e parar', 'se cifrar(password) != conta.password: mostrar("Errado") e parar', 'abrir_sessao(conta)'], why: 'Só se abre a sessão no fim, depois de procurar a conta e confirmar a password.' },
+  cache: { name: 'Cache rápida', lines: ['pagina = memoria.procurar(endereco)', 'se existe(pagina): responder(pagina) e parar', 'pagina = base_de_dados.criar_pagina(endereco)', 'memoria.guardar(endereco, pagina)', 'responder(pagina)'], why: 'Primeiro vê-se se já está em memória. Só se não estiver é que se cria, guarda e responde.' },
+  pagar: { name: 'Pagamentos', lines: ['total = somar(carrinho)', 'recibo = banco.cobrar(cartao, total)', 'se recibo.falhou: mostrar("Pagamento recusado") e parar', 'encomenda = guardar_encomenda(carrinho, recibo)', 'enviar_email(cliente, encomenda)'], why: 'Soma-se, cobra-se, confirma-se, e só depois se guarda e avisa o cliente.' },
+  robos: { name: 'Travão a robôs', lines: ['ip = pedido.endereco', 'contador[ip] = contador[ip] + 1', 'se contador[ip] > 100: bloquear(ip) e parar', 'deixar_passar(pedido)'], why: 'É preciso saber quem é e contar antes de decidir se passa.' },
+  aviso: { name: 'Notificações', lines: ['novidades = procurar_novidades()', 'para cada pessoa em subscritores:', '    escolhidas = filtrar(novidades, pessoa.gostos)', '    se tem(escolhidas): enviar(pessoa, escolhidas)', 'marcar_como_enviadas(novidades)'], why: 'Dentro do ciclo filtra-se antes de enviar. Só no fim se marcam como enviadas.' },
+  busca: { name: 'Pesquisa', lines: ['texto = limpar(pedido.texto)', 'se vazio(texto): mostrar("Escreve algo") e parar', 'resultados = indice.procurar(texto)', 'ordenar(resultados, "mais parecido primeiro")', 'mostrar(resultados[1 ate 20])'], why: 'Limpa-se o texto, procura-se, ordena-se e só depois se mostra.' },
+  escala: { name: 'Crescer sozinho', lines: ['a_cada_minuto:', '    carga = medir_cpu()', '    se carga > 80: ligar(nova_copia)', '    se carga < 20 e copias > 1: desligar(uma_copia)', '    registar(carga, copias)'], why: 'Mede-se dentro do ciclo antes de decidir ligar ou desligar cópias.' },
+  copia: { name: 'Cópia inteligente', lines: ['mudancas = ficheiros_alterados_desde(ultima_copia)', 'pacote = comprimir(mudancas)', 'pacote = cifrar(pacote)', 'enviar(pacote, maquina_de_backups)', 'ultima_copia = agora()'], why: 'Comprime-se antes de cifrar, e a data só muda depois de enviar.' },
+};
+export const PROFILES = {
+  geral: { name: 'Geral', desc: 'Serve para tudo.' },
+  cont: { name: 'Contentores', desc: 'Sites e serviços gastam menos 30% de processador e memória.' },
+  seguro: { name: 'Reforçado', desc: 'Bloqueia três vezes menos.' },
+  rapido: { name: 'Desempenho', desc: 'Os clientes desta máquina ficam satisfeitos mais depressa.' },
+};
+export const INSTALL = ['A verificar os discos', 'A criar partições', 'A copiar o sistema', 'A configurar a rede', 'A instalar o hipervisor', 'A aplicar o perfil', 'A reiniciar'];
+
+export const ROLES = {
+  tec: { name: 'Técnico', wage: 45, color: 0xc9531d, desc: 'Anda pela sala e trata de cabos avariados, discos mortos e servidores bloqueados. Compra as peças que faltarem.' },
+  neg: { name: 'Negociador', wage: 60, color: 0x24425f, desc: 'Sai para visitar empresas e volta com contratos que pagam acima da tabela.' },
+  dev: { name: 'Programador', wage: 70, color: 0x5b7f3a, desc: 'Acrescenta funções aos teus serviços, uma de cada vez.' },
+  sup: { name: 'Apoio ao cliente', wage: 40, color: 0x8a4fc4, desc: 'Acalma os clientes: a satisfação sobe mais e desce menos.' },
+};
+export const PEOPLE = ['Marta Vilar', 'Diogo Sá', 'Beatriz Couto', 'Gonçalo Reis', 'Leonor Paz', 'Tomás Freire', 'Rita Salgado', 'André Mota', 'Catarina Luz', 'Hugo Varela', 'Sara Brito', 'Miguel Ramos', 'Iva Serrano', 'Paulo Neto', 'Clara Dias', 'Samuel Pires'];
+export const COMPANIES = ['Conservas do Cabo', 'Metro da Serra', 'Teatro Lanterna', 'Vinhos Alto Xisto', 'Aeroclube do Tejo', 'Laticínios Pasto', 'Museu do Papel', 'Cerâmica Rubra', 'Festival Maré', 'Seguros Âncora'];
+
+// w = largura, d = fundo, c = conforto, wall = vai na parede, flat = pode ter coisas em cima
+export const FURN = {
+  desk: { name: 'A tua secretária', w: 2.6, d: 1, seat: 1 },
+  ws: { name: 'Posto de trabalho', price: 950, w: 1.5, d: .8, seat: 1, c: 1, desc: 'Secretária com PC. Dá lugar a mais um empregado e a mais um amigo no computador.' },
+  sofa: { name: 'Sofá', price: 480, w: 2.2, d: .9, c: 4 }, rug: { name: 'Tapete', price: 160, w: 2.6, d: 1.8, c: 2, flat: 1 },
+  bean: { name: 'Pufe', price: 90, w: .85, d: .85, c: 2 }, plant: { name: 'Planta grande', price: 75, w: .6, d: .6, c: 2 }, cactus: { name: 'Cato', price: 45, w: .4, d: .4, c: 1 },
+  coffee: { name: 'Bancada de café', price: 390, w: 1.24, d: .6, c: 5 }, shelf: { name: 'Estante', price: 260, w: 1.1, d: .38, c: 2 }, lamp: { name: 'Candeeiro de pé', price: 120, w: .45, d: .45, c: 2 },
+  arcade: { name: 'Máquina arcade', price: 1400, w: .75, d: .85, c: 7 }, aqua: { name: 'Aquário', price: 1100, w: 1.3, d: .5, c: 7 }, meet: { name: 'Mesa de reuniões', price: 850, w: 2, d: 1.9, c: 4 },
+  art1: { name: 'Quadro Marés', price: 180, w: 1.1, d: .05, wall: 1, c: 2 }, art2: { name: 'Quadro Circuito', price: 180, w: 1.1, d: .05, wall: 1, c: 2 }, clock: { name: 'Relógio', price: 60, w: .45, d: .05, wall: 1, c: 1 }, neon: { name: 'Néon com o nome da empresa', price: 900, w: 2.2, d: .06, wall: 1, c: 5 },
+};
+export const FURN0 = [['desk', 11.1, -1.3, 3], ['sofa', 9, 4.95, 2], ['rug', 9, 3.4, 0], ['plant', 11.5, 4.9, 0], ['coffee', 7, -5.15, 0]];
+export const WALLS = [['Branco', 0xe9ebe7], ['Areia', 0xe3d3b8], ['Salva', 0xb5c7b4], ['Terracota', 0xc98463], ['Azul noite', 0x37506b], ['Grafite', 0x4a5154]];
+export const FLOORS = [['Carvalho', 0xffffff], ['Nogueira', 0x8f6a4f], ['Cinza', 0xa9b0b2], ['Alcatifa verde', 0x54786a, 1], ['Alcatifa azul', 0x4d6785, 1]];
+export const PCS = [{ name: 'PC de escritório', price: 0, k: 1, desc: 'O que veio com a sala.' }, { name: 'PC de trabalho', price: 1200, k: 1.7, desc: 'Instalações e reposições 1,7× mais rápidas.' }, { name: 'Estação dupla', price: 3200, k: 2.6, desc: '2,6× mais rápido. Atualiza todas as máquinas com um clique.' }, { name: 'Posto de comando', price: 8000, k: 4, desc: 'Três ecrãs e luzes. 4× mais rápido.' }];

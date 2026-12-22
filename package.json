@@ -1,6 +1,6 @@
 {
   "name": "datacenter-game",
-  "version":"0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Datahall, a first-person data center building game for Windows",
   "scripts": {
@@ -9,9 +9,10 @@
     "dist": "npm run build && electron-builder --win --x64 -c electron-builder.json"
   },
   "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
     "esbuild": "^0.28.2",
     "three": "^0.188.0",
-    "electron": "^45.8.2",
-    "electron-builder": "^26.18.0"
+    "ws": "^8.23.4"
   }
 }

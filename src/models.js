@@ -5,13 +5,13 @@ import { DEV, U } from './data.js';
 export const ZR = -0.32, ZF = 0.42, RACK_BASE = 0.09;
 const c3 = new THREE.Color();
 export class Build {
-  constructor() { this.p = []; this.n = []; this.c = []; }
+  constructor() { this.p = []; this.n = []; this.c = []; this.l = null; }
   add(geo, m, hex) { const g = geo.index ? geo.toNonIndexed() : geo, p = g.attributes.position, n = g.attributes.normal, v = new THREE.Vector3(), nm = new THREE.Matrix3().getNormalMatrix(m); c3.setHex(hex); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m); this.p.push(v.x, v.y, v.z); v.fromBufferAttribute(n, i).applyMatrix3(nm).normalize(); this.n.push(v.x, v.y, v.z); this.c.push(c3.r, c3.g, c3.b); } return this; }
   box(x, y, z, w, h, d, hex) { c3.setHex(hex); const { r, g, b } = c3, X = [x - w / 2, x + w / 2], Y = [y - h / 2, y + h / 2], Z = [z - d / 2, z + d / 2];
     const F = (n, a, b2, c, d2) => { for (const q of [a, b2, c, a, c, d2]) { this.p.push(X[q[0]], Y[q[1]], Z[q[2]]); this.n.push(...n); this.c.push(r, g, b); } };
     F([0, 0, 1], [0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]); F([0, 0, -1], [1, 0, 0], [0, 0, 0], [0, 1, 0], [1, 1, 0]); F([1, 0, 0], [1, 0, 1], [1, 0, 0], [1, 1, 0], [1, 1, 1]); F([-1, 0, 0], [0, 0, 0], [0, 0, 1], [0, 1, 1], [0, 1, 0]); F([0, 1, 0], [0, 1, 1], [1, 1, 1], [1, 1, 0], [0, 1, 0]); F([0, -1, 0], [0, 0, 0], [1, 0, 0], [1, 0, 1], [0, 0, 1]); return this; }
   cyl(x, y, z, r, len, axis, hex, seg = 12, r2 = r) { const m = new THREE.Matrix4(); if (axis === 'z') m.makeRotationX(Math.PI / 2); if (axis === 'x') m.makeRotationZ(Math.PI / 2); m.setPosition(x, y, z); return this.add(new THREE.CylinderGeometry(r, r2, len, seg), m, hex); }
-  geo() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); g.computeBoundingSphere(); return g; }
+  geo() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); if (this.l) { const n = this.p.length / 3; while (this.l.length < n) this.l.push(-1); g.setAttribute('aLen', new THREE.Float32BufferAttribute(this.l, 1)); } g.computeBoundingSphere(); return g; }
 }
 export const MAT = {
   dev: new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.35, roughness: 0.5 }),
@@ -50,14 +50,15 @@ export function bays(type) {
   const n = DEV[type].bays; if (!n) return [];
   if (type === 's1') return Array.from({ length: 4 }, (_, i) => ({ u: -.145 + i * .083, v: .0205, w: .079, h: .029 }));
   if (type === 's2') return Array.from({ length: 12 }, (_, i) => ({ u: -.15 + (i % 4) * .083, v: .015 + Math.floor(i / 4) * .0275, w: .079, h: .0255 })).sort((a, b) => b.v - a.v || a.u - b.u);
-  if (type === 'gpu') return Array.from({ length: 8 }, (_, i) => ({ u: -.1925 + i * .0215, v: .045, w: .0195, h: .07 }));
+  if (type === 'fl') return Array.from({ length: 24 }, (_, i) => ({ u: -.1955 + i * .017, v: .044, w: .0158, h: .078 }));
+  if (type === 'gpu' || type === 'r4') return Array.from({ length: 8 }, (_, i) => ({ u: -.1925 + i * .0215, v: .045, w: .0195, h: .07 }));
   return Array.from({ length: 24 }, (_, i) => ({ u: -.165 + (i % 4) * .11, v: .152 - Math.floor(i / 4) * .0268, w: .106, h: .025 }));
 }
 const cache = {};
 export function model(type, open) {
   const key = type + (open ? '#' : ''); if (cache[key]) return cache[key];
   const sp = DEV[type], H = sp.u * U - .001, b = new Build(), F = face(b, false), B = face(b, true), leds = [], K = sp.k;
-  const D = ZF - ZR, body = K === 'server' || K === 'storage' ? 0x34373b : K === 'fw' ? 0x5a1a16 : K === 'ups' ? 0x1b1c1e : 0x23303c;
+  const G4 = type === 'gpu' || type === 'r4', D = ZF - ZR, body = K === 'server' || K === 'storage' || K === 'tape' ? 0x34373b : K === 'fw' ? 0x5a1a16 : K === 'ups' ? 0x1b1c1e : 0x23303c;
   if (open) interior(b, type, H, body); else b.box(0, H / 2, (ZF + ZR) / 2, .441, H - .001, D, body);
   if (!open) b.box(0, H - .0004, (ZF + ZR) / 2, .43, .0009, D - .03, 0x5d6166);
   // orelhas e parafusos
@@ -70,10 +71,14 @@ export function model(type, open) {
   // --- traseira ---
   const psuCase = (u, v, w, h) => { B.box(u, v, .0012, w, h, .0016, 0x565b60); B.box(u, v + h / 2 - .0015, .008, w * .55, .002, .014, 0x2c2f32); B.box(u + w * .38, v, .004, .004, h * .4, .006, 0x2e7d46); };
   if (type === 's1') { psuCase(.185, .0222, .062, .04); vent(B, .06, .0222, .15, .03); B.box(-.085, .0222, .0012, .05, .034, .0012, 0x90969b); B.box(-.108, .0222, .004, .012, .005, .006, 0x2b5fb8); B.box(-.092, .0222, .004, .012, .005, .006, 0x2b5fb8); B.box(-.068, .0222, .003, .019, .009, .005, 0x223f8f); }
+  if (type === 'fl') { psuCase(.195, .024, .05, .038); psuCase(.195, .066, .05, .038); for (let i = 0; i < 4; i++) fan(B, -.18 + i * .042, .063, .0185); vent(B, .06, .045, .2, .06); }
+  if (type === 'r4') { psuCase(.13, .024, .054, .04); psuCase(.19, .024, .054, .04); for (let i = 0; i < 5; i++) fan(B, -.176 + i * .088, .115, .04); vent(B, .055, .02, .08, .026); }
+  if (type === 'tape') { psuCase(.18, .04, .07, .07); psuCase(.18, .12, .07, .07); vent(B, -.03, .125, .3, .05); B.box(.03, .035, .0014, .12, .04, .002, 0x90969b); }
   if (type === 's2') { psuCase(.195, .024, .05, .038); psuCase(.195, .066, .05, .038); for (let i = 0; i < 5; i++) { B.box(-.18 + i * .062, .062, .0012, .056, .034, .0012, 0x90969b); vent(B, -.18 + i * .062, .062, .046, .022); } vent(B, .08, .02, .12, .024); B.box(-.03, .018, .004, .012, .005, .006, 0x2b5fb8); B.box(-.012, .018, .004, .012, .005, .006, 0x2b5fb8); }
   if (type === 'gpu') { for (let i = 0; i < 4; i++) { B.box(-.165 + i * .11, .11, .0014, .1, .1, .002, 0x6b7075); vent(B, -.165 + i * .11, .125, .09, .06, .006, .006); for (let k = 0; k < 3; k++) B.box(-.195 + i * .11 + k * .024, .075, .004, .018, .007, .006, 0x101113); } psuCase(.13, .024, .054, .04); psuCase(.19, .024, .054, .04); vent(B, .02, .02, .13, .026); }
   if (type === 'st') { for (let i = 0; i < 3; i++) fan(B, -.13 + i * .095, .115, .04); psuCase(.18, .04, .07, .07); psuCase(.18, .12, .07, .07); vent(B, .04, .03, .14, .036); }
   if (type === 'ups') { vent(B, .175, .044, .07, .06); B.box(-.18, .067, .002, .03, .012, .004, 0xc93a2e); B.box(0, .083, .003, .3, .003, .004, 0x303336); fan(B, .175, .044, .028); }
+  if (type === 'ups2') { vent(B, .13, .06, .14, .05); vent(B, .13, .13, .14, .05); fan(B, .13, .095, .045); B.box(-.18, .11, .002, .03, .012, .004, 0xc93a2e); }
   if (K === 'switch') { vent(B, type === 'sw24' ? .14 : .19, .0405, type === 'sw24' ? .045 : .06, .004); B.box(0, .0436, .0015, .43, .0012, .002, 0x1f6fb5); }
   if (type === 'fw1') { vent(B, .115, .0222, .075, .03); B.box(-.18, .0222, .001, .0016, .036, .002, 0xe0563e); }
   if (type === 'fw2') { vent(B, -.03, .024, .2, .03); }
@@ -81,7 +86,7 @@ export function model(type, open) {
     if (p.t === 'rj45') { leds.push({ r: 1, u: p.x - .0048, v: p.y + (p.y > .025 || sp.u > 1 || K !== 'switch' ? .0073 : -.0073), s: .0021, k: 'link', i }, { r: 1, u: p.x + .0048, v: p.y + (p.y > .025 || sp.u > 1 || K !== 'switch' ? .0073 : -.0073), s: .0021, k: 'act', i }); }
     if (p.t === 'sfp') leds.push({ r: 1, u: p.x, v: p.y + (p.y > .025 || K !== 'switch' ? .0072 : -.0072), s: .0022, k: 'link', i });
     if (p.t === 'c14') leds.push({ r: 1, u: p.x - .018 + (type === 'sw48' ? .001 : 0), v: p.y + .013, s: .0028, k: 'psu', i }); });
-  if (K === 'server' || K === 'storage') leds.push({ r: 1, u: -.215, v: H - .008, s: .004, k: 'fault' });
+  if (K === 'server' || K === 'storage' || K === 'tape') leds.push({ r: 1, u: -.215, v: H - .008, s: .004, k: 'fault' });
   // --- frente ---
   F.box(0, H / 2, .0005, .444, H, .001, K === 'fw' ? 0x7a251f : K === 'switch' ? 0x2a3844 : 0x17181a);
   if (K === 'switch') { for (let i = 0; i < 4; i++) fan(F, -.15 + i * .062, .0222, .0185); vent(F, .125, .0222, .1, .032); F.box(.195, .0222, .002, .03, .03, .003, 0x1f6fb5); leds.push({ u: .195, v: .03, s: .004, k: 'pwr' }, { u: .195, v: .0145, s: .004, k: 'net' }); }
@@ -89,10 +94,11 @@ export function model(type, open) {
   if (K === 'ups') { F.box(0, H / 2, .004, .4, H * .8, .007, 0x222427); F.box(.0, H / 2, .009, .1, .05, .003, 0x0b0c0d); for (let i = 0; i < 9; i++) for (const s of [-1, 1]) F.box(s * .13, .018 + i * .0065, .009, .1, .0022, .003, 0x111214); for (let i = 0; i < 8; i++) leds.push({ u: -.0385 + i * .011, v: H / 2 - .005, s: .008, h: .016, k: 'batt', i }); leds.push({ u: -.036, v: H / 2 + .015, s: .005, k: 'pwr' }); }
   const by = bays(type);
   if (by.length) { for (const y of by) { F.box(y.u, y.v, .0011, y.w, y.h, .0006, 0x020203); } }
-  if (type === 'gpu') { for (let i = 0; i < 3; i++) fan(F, .04 + i * .068, .06, .031); vent(F, 0, .135, .42, .06, .007, .007); }
-  if (type === 's1' || type === 's2') { for (const s of [-1, 1]) F.box(s * .2125, H / 2, .004, .012, H * .94, .008, 0x2b2e31); }
+  if (type === 'tape') { F.box(-.03, H / 2, .003, .33, H * .84, .004, 0x0a0c0e); for (let r = 0; r < 4; r++) for (let i = 0; i < 18; i++) { if ((i * 7 + r * 5) % 11 === 3) continue; F.box(-.178 + i * .0174, .036 + r * .036, .0055, .013, .028, .002, [0x24425f, 0x2e4e52, 0x5a3a1c, 0x3a3e43][(i + r * 2) % 4]); F.box(-.178 + i * .0174, .044 + r * .036, .0068, .009, .006, .001, 0xe9e4d4); } F.box(.02, H / 2, .009, .012, H * .8, .004, 0xb9bfc4); F.box(.02, .1, .012, .034, .03, .006, 0xc9531d); F.box(.178, .1, .003, .055, .035, .004, 0x0c0d0e); leds.push({ lcd: 1, u: .178, v: .1, s: .048, h: .027, k: 'lcd' }); for (let i = 0; i < 2; i++) F.box(.178, .055 - i * .022, .003, .055, .014, .004, 0x2a2d30); }
+  if (G4) { for (let i = 0; i < 3; i++) fan(F, .04 + i * .068, .06, .031); vent(F, 0, .135, .42, .06, .007, .007); }
+  if (type === 's1' || type === 's2' || type === 'fl') { for (const s of [-1, 1]) F.box(s * .2125, H / 2, .004, .012, H * .94, .008, 0x2b2e31); }
   const pbu = type === 'st' ? .2315 : .2125, pbv = type === 'st' ? .16 : H - .012; // botão de energia
-  if (K === 'server' || K === 'storage') { F.cyl(pbu, pbv, .0085, .0045, .002, 0xc9cdd1, 14); leds.push({ u: pbu, v: pbv, w: .0098, s: .003, k: 'pwr' }, { u: pbu, v: pbv - .012, w: type === 'st' ? .003 : .0086, s: .003, k: 'fault' }); if (type !== 'st') F.box(-.2125, .012, .0085, .006, .011, .002, 0x2b5fb8);
+  if (K === 'server' || K === 'storage' || K === 'tape') { F.cyl(pbu, pbv, .0085, .0045, .002, 0xc9cdd1, 14); leds.push({ u: pbu, v: pbv, w: .0098, s: .003, k: 'pwr' }, { u: pbu, v: pbv - .012, w: type === 'st' ? .003 : .0086, s: .003, k: 'fault' }); if (type !== 'st') F.box(-.2125, .012, .0085, .006, .011, .002, 0x2b5fb8);
     by.forEach((y, i) => { const V = y.h > y.w; leds.push({ u: V ? y.u - .004 : y.u + y.w / 2 - .005, v: V ? y.v + y.h / 2 - .005 : y.v + .005, w: .009, s: .0028, k: 'dact', i }, { u: V ? y.u + .004 : y.u + y.w / 2 - .005, v: V ? y.v + y.h / 2 - .005 : y.v - .004, w: .009, s: .0028, k: 'dok', i }); }); }
   if (open) return cache[key] = { geo: b.geo(), H };
   // LEDs numa só malha
@@ -100,14 +106,14 @@ export function model(type, open) {
   const mkDecal = rear => { const w = 2048, h = Math.round(w * H / .4826), px = w / .4826; const t = canvasTex(w, h, g => {
     const X = u => (u + .2413) * px, Y = v => h - v * px, tx = (s, u, v, mm, col, al = 'center', wt = '600') => { g.font = `${wt} ${mm * px / 1000}px ${FONT}`; g.fillStyle = col; g.textAlign = al; g.textBaseline = 'middle'; g.fillText(s, X(u), Y(v)); };
     if (rear) {
-      const dk = '#f4f6f7'; sp.ports.forEach(p => { if (p.t === 'rj45' || p.t === 'sfp') { const up = K === 'switch' ? p.y > .025 : true, small = /^\d+$/.test(p.n); if (K === 'switch' && !small) tx(p.n.replace('SFP', 'X'), p.x, up ? p.y + .0098 : p.y - .0098, 2.4, dk); else if (small) tx(p.n, p.x, up ? p.y + .0075 : p.y - .0075, 2.6, dk); else tx(p.n, p.x, p.y - .0098, 3, dk); } if (p.t === 'c14' && type !== 'sw48') tx(p.n, p.x + .0005, p.y - .0155, 2.8, dk); if (p.t === 'plug') tx('ENTRADA', p.x, p.y - .029, 4, dk); if (p.t === 'feed') tx(p.n, p.x, p.y - .029, 4, dk); if (p.t === 'c13') tx(p.n, p.x, p.y - .0155, 3, dk); });
+      const dk = '#f4f6f7'; sp.ports.forEach(p => { if (p.t === 'rj45' || p.t === 'sfp') { const up = K === 'switch' ? p.y > .025 : true, small = /^\d+$/.test(p.n); if (K === 'switch' && !small) tx(p.n.replace('SFP', 'X'), p.x, up ? p.y + .0098 : p.y - .0098, 2.4, dk); else if (small) tx(p.n, p.x, up ? p.y + .0075 : p.y - .0075, 2.6, dk); else tx(p.n, p.x, p.y - .0098, 3, dk); } if (p.t === 'c14' && type !== 'sw48' && type !== 'sw32') tx(p.n, p.x + .0005, p.y - .0155, 2.8, dk); if (p.t === 'plug') tx('ENTRADA', p.x, p.y - .029, 4, dk); if (p.t === 'feed') tx(p.n, p.x, p.y - .029, 4, dk); if (p.t === 'c13') tx(p.n, p.x, p.y - .0155, 3, dk); });
       if (type === 'st') tx('ARCA 24  ·  controlador', -.14, .06, 4, dk); if (type === 'gpu') ['GPU 0', 'GPU 1', 'GPU 2', 'GPU 3'].forEach((s, i) => tx(s, -.165 + i * .11, .163, 5, dk));
-      if (K === 'server') { g.fillStyle = '#e8e4d2'; const lv = type === 'gpu' ? .044 : type === 's2' ? .038 : .036; if (type !== 's1') { g.fillRect(X(-.215), Y(lv + .003), .04 * px, .006 * px); tx('S/N 26-' + (type.length * 7919), -.195, lv, 3, '#222'); } }
+      if (K === 'server') { g.fillStyle = '#e8e4d2'; const lv = G4 ? .044 : type === 's2' ? .038 : .036; if (type !== 's1') { g.fillRect(X(-.215), Y(lv + .003), .04 * px, .006 * px); tx('S/N 26-' + (type.length * 7919), -.195, lv, 3, '#222'); } }
     } else {
-      if (K === 'switch') { tx(type === 'sw24' ? 'NX-24G' : 'NX-48X', .195, .0225, 5, '#fff', 'center', '700'); }
+      if (K === 'switch') { tx({ sw24: 'NX-24G', sw48: 'NX-48X', sw32: 'NX-32F' }[type], .195, .0225, 5, '#fff', 'center', '700'); }
       if (K === 'fw') { tx('MURALHA', .19, H / 2 + .006, 6.4, '#ffe9e2', 'center', '700'); tx(type === 'fw1' ? '100' : '900', .19, H / 2 - .006, 6, '#ffb09f', 'center', '700'); }
-      if (K === 'ups') { tx('PILAR 3000', .13, H / 2 + .032, 6, '#cfd3d6'); tx('BATERIA', .012, H / 2 + .015, 4.5, '#9fa5aa'); }
-      if (type === 'gpu') { tx('TROVOADA G4', -.12, .168, 8, '#d7dade', 'center', '700'); }
+      if (K === 'ups') { tx(type === 'ups' ? 'PILAR 3000' : 'PILAR 12000', .13, H / 2 + .032, 6, '#cfd3d6'); tx('BATERIA', .012, H / 2 + .015, 4.5, '#9fa5aa'); }
+      if (G4) tx(type === 'gpu' ? 'TROVOADA G4' : 'VENDAVAL R4', -.12, .168, 8, '#d7dade', 'center', '700'); if (type === 'tape') tx('ARQUIVO', .178, .15, 8, '#d7dade', 'center', '700');
     } });
     const m = new THREE.Mesh(new THREE.PlaneGeometry(.4826, H), new THREE.MeshStandardMaterial({ map: t, transparent: true, depthWrite: false, roughness: .6, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.position.set(0, H / 2, rear ? ZR - .0022 : ZF + (K === 'ups' ? .0112 : K === 'switch' ? .0038 : .0022)); if (rear) m.rotation.y = Math.PI; return m; };
   return cache[key] = { geo: b.geo(), leds, ledPos: new Float32Array(lp), front: mkDecal(false), rear: mkDecal(true), H };
@@ -124,9 +130,9 @@ export function diskGeo(d, only = -1) { // gavetas de disco: refeito quando se t
 // ---------- Interior dos servidores ----------
 export const CPUZ = .095;
 export const socketPos = t => t === 's1' ? [0] : [-.105, .105];
-export function dimmPos(t) { const [n, o, s] = { s1: [2, .054, .013], s2: [6, .045, .0085], gpu: [8, .042, .0075] }[t], a = []; for (const c of socketPos(t)) for (const q of [-1, 1]) for (let k = 0; k < n; k++) a.push(c + q * (o + k * s)); return a.sort((x, y) => Math.abs(Math.abs(x) - (t === 's1' ? 0 : .105)) - Math.abs(Math.abs(y) - (t === 's1' ? 0 : .105)) || x - y); }
+export function dimmPos(t) { const [n, o, s] = { s1: [2, .054, .013], s2: [6, .045, .0085], gpu: [8, .042, .0075], r4: [8, .042, .0075] }[t], a = []; for (const c of socketPos(t)) for (const q of [-1, 1]) for (let k = 0; k < n; k++) a.push(c + q * (o + k * s)); return a.sort((x, y) => Math.abs(Math.abs(x) - (t === 's1' ? 0 : .105)) - Math.abs(Math.abs(y) - (t === 's1' ? 0 : .105)) || x - y); }
 function interior(b, type, H, body) {
-  const zc = (ZF + ZR) / 2, D = ZF - ZR, bx = (x, y, z, w, h, d, c) => b.box(x, y, z, w, h, d, c), top = H - .003;
+  const G4 = type === 'gpu' || type === 'r4', zc = (ZF + ZR) / 2, D = ZF - ZR, bx = (x, y, z, w, h, d, c) => b.box(x, y, z, w, h, d, c), top = H - .003;
   bx(0, .002, zc, .441, .003, D, 0x9aa0a5); for (const s of [-1, 1]) { bx(s * .2195, H / 2, zc, .002, H - .001, D, body); bx(s * .216, H - .002, zc, .008, .0012, D, 0x8b9196); }
   bx(0, .0048, -.065, .424, .002, .47, 0x17573f); // placa-mãe
   for (let i = 0; i < 46; i++) { const x = Math.sin(i * 12.9) * .195, z = -.27 + ((i * 37) % 46) / 46 * .29; if (x < -.14 && z < -.1) continue; i % 3 ? bx(x, .0068, z, .006 + (i % 4) * .002, .002, .005 + (i % 3) * .002, 0x141618) : b.cyl(x, .0085, z, .0028, .006, 'y', 0xb9bfc4, 10); }
@@ -134,15 +140,16 @@ function interior(b, type, H, body) {
   bx(.06, .0095, -.07, .03, .009, .03, 0x3a3e43); for (let i = 0; i < 6; i++) bx(.0475 + i * .005, .0165, -.07, .0018, .006, .03, 0x8f969c); // chipset
   b.cyl(.12, .0075, -.06, .01, .003, 'y', 0xd5d9dc, 18);
   // gaiola dos discos e parede de ventoinhas
-  const ch = type === 'gpu' ? .09 : H - .004; bx(0, ch / 2 + .002, .335, .43, ch, .16, 0x757b80); for (let i = 0; i < 9; i++) bx(-.19 + i * .0475, ch + .0024, .335, .034, .0006, .12, 0x4b5056);
+  const ch = G4 ? .09 : H - .004; bx(0, ch / 2 + .002, .335, .43, ch, .16, 0x757b80); for (let i = 0; i < 9; i++) bx(-.19 + i * .0475, ch + .0024, .335, .034, .0006, .12, 0x4b5056);
   bx(0, .012, .247, .43, .016, .004, 0x17573f); const fn = type === 's1' ? 7 : 6, fw = .42 / fn; for (let i = 0; i < fn; i++) { const x = -.21 + fw * (i + .5); bx(x, top / 2 + .002, .205, fw * .92, top - .004, .036, 0x1b1d20); bx(x, top, .205, fw * .6, .002, .012, 0xc9531d); for (let k = 0; k < 5; k++) bx(x - fw * .3 + k * fw * .15, top, .218, fw * .05, .0014, .008, 0x55595e); }
   // fontes atrás (à esquerda de quem abre pela frente)
-  const psu = type === 'gpu' ? [-.13, -.19] : [-.188]; for (const x of psu) { const h = type === 'gpu' ? .042 : top - .004; bx(x, h / 2 + .004, -.21, .054, h, .2, 0xa4aaaf); bx(x, h + .0045, -.2, .04, .0006, .07, 0xf2f0e6); bx(x, h + .005, -.225, .03, .0005, .008, 0xc7281c); }
+  const psu = G4 ? [-.13, -.19] : [-.188]; for (const x of psu) { const h = G4 ? .042 : top - .004; bx(x, h / 2 + .004, -.21, .054, h, .2, 0xa4aaaf); bx(x, h + .0045, -.2, .04, .0006, .07, 0xf2f0e6); bx(x, h + .005, -.225, .03, .0005, .008, 0xc7281c); }
   for (let i = 0; i < 5; i++) tube(b, roundPath([new THREE.Vector3(-.2 + i * .006, .02, -.11), new THREE.Vector3(-.2 + i * .006, .024, -.03), new THREE.Vector3(-.208 + i * .002, .024, .02), new THREE.Vector3(-.208 + i * .002, .02, .18)], .02), .0018, [0xd8392f, 0xf2c230, 0x151515, 0x151515, 0xf2c230][i], 6);
   // sockets e encaixes de memória
   for (const x of socketPos(type)) { bx(x, .008, CPUZ, .066, .004, .078, 0xc8cdd1); bx(x, .0103, CPUZ, .05, .001, .06, 0x24272a); for (const [q, w] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) b.cyl(x + q * .03, .012, CPUZ + w * .036, .0025, .008, 'y', 0xe0e3e6, 10); }
   dimmPos(type).forEach((x, i) => { bx(x, .0085, CPUZ, .005, .006, .14, i % 2 ? 0x15171a : 0x2456a8); for (const q of [-1, 1]) bx(x, .0125, CPUZ + q * .0705, .0045, .012, .004, 0xe9ecee); });
   if (type === 'gpu') { bx(0, .062, -.17, .43, .002, .29, 0x9aa0a5); for (let i = 0; i < 4; i++) { const x = -.165 + i * .11; bx(x, .108, -.17, .1, .088, .27, 0x202326); bx(x, .1525, -.17, .086, .001, .25, 0x33373b); bx(x, .1535, -.17, .012, .001, .22, 0xc9531d); for (let k = 0; k < 12; k++) bx(x + .028, .1535, -.28 + k * .02, .024, .001, .009, 0x0b0c0d); } }
+  else if (type === 'r4') { for (let i = 0; i < 4; i++) { bx(-.09 + i * .07, .05, -.2, .004, .08, .2, 0x1c6b4b); bx(-.084 + i * .07, .06, -.18, .008, .04, .06, 0x8f969c); } }
   else { bx(.12, top - .008, -.22, .11, .0016, .16, 0x1c6b4b); bx(.12, top - .004, -.2, .05, .008, .05, 0x8f969c); bx(.12, top - .0065, -.27, .07, .003, .02, 0x17191b); }
 }
 export function stickGeo() { const b = new Build(); b.box(0, .015, 0, .0013, .03, .133, 0x1b6b48); b.box(0, .0012, 0, .0014, .0024, .126, 0xe0b040); for (let i = 0; i < 9; i++) for (const s of [-1, 1]) b.box(s * .0012, .017, -.054 + i * .0135, .0012, .013, .0098, 0x141618); b.box(.0019, .0245, 0, .0003, .007, .06, 0xf2f0e6); return b.geo(); }
@@ -173,9 +180,9 @@ let rackGeo; export function rackModel() {
 
 // ---------- Cabos ----------
 export function roundPath(pts, r = .05) { const o = [pts[0].clone()]; for (let i = 1; i < pts.length - 1; i++) { const a = pts[i - 1], p = pts[i], c = pts[i + 1], d1 = a.clone().sub(p), d2 = c.clone().sub(p), l1 = d1.length(), l2 = d2.length(); if (l1 < 1e-4 || l2 < 1e-4) continue; const q = Math.min(r, l1 / 2, l2 / 2), A = p.clone().addScaledVector(d1, q / l1), C = p.clone().addScaledVector(d2, q / l2); for (let k = 0; k <= 5; k++) { const t = k / 5; o.push(A.clone().multiplyScalar((1 - t) * (1 - t)).addScaledVector(p, 2 * t * (1 - t)).addScaledVector(C, t * t)); } } o.push(pts[pts.length - 1].clone()); return o; }
-export function tube(b, pts, rad, hex, seg = 7) { const T = i => pts[Math.min(i + 1, pts.length - 1)].clone().sub(pts[Math.max(i - 1, 0)]).normalize(); let t = T(0), n = new THREE.Vector3(0, 1, 0).cross(t); if (n.lengthSq() < .01) n.set(1, 0, 0).cross(t); n.normalize(); c3.setHex(hex); const { r, g, b: bl } = c3; let prev = null;
-  for (let i = 0; i < pts.length; i++) { t = T(i); n.addScaledVector(t, -n.dot(t)); if (n.lengthSq() < 1e-6) n.set(t.y, t.z, t.x).cross(t); n.normalize(); const bn = t.clone().cross(n), ring = []; for (let k = 0; k < seg; k++) { const a = k / seg * 6.2832, d = n.clone().multiplyScalar(Math.cos(a)).addScaledVector(bn, Math.sin(a)); ring.push([pts[i].clone().addScaledVector(d, rad), d]); }
-    if (prev) for (let k = 0; k < seg; k++) { const j = (k + 1) % seg; for (const v of [prev[k], prev[j], ring[j], prev[k], ring[j], ring[k]]) { b.p.push(v[0].x, v[0].y, v[0].z); b.n.push(v[1].x, v[1].y, v[1].z); b.c.push(r, g, bl); } } prev = ring; } }
+export function tube(b, pts, rad, hex, seg = 7) { const T = i => pts[Math.min(i + 1, pts.length - 1)].clone().sub(pts[Math.max(i - 1, 0)]).normalize(); let t = T(0), n = new THREE.Vector3(0, 1, 0).cross(t); if (n.lengthSq() < .01) n.set(1, 0, 0).cross(t); n.normalize(); c3.setHex(hex); const { r, g, b: bl } = c3; let prev = null, len = 0, pl = 0; if (b.l) while (b.l.length < b.p.length / 3) b.l.push(-1);
+  for (let i = 0; i < pts.length; i++) { pl = len; if (i) len += pts[i].distanceTo(pts[i - 1]); t = T(i); n.addScaledVector(t, -n.dot(t)); if (n.lengthSq() < 1e-6) n.set(t.y, t.z, t.x).cross(t); n.normalize(); const bn = t.clone().cross(n), ring = []; for (let k = 0; k < seg; k++) { const a = k / seg * 6.2832, d = n.clone().multiplyScalar(Math.cos(a)).addScaledVector(bn, Math.sin(a)); ring.push([pts[i].clone().addScaledVector(d, rad), d]); }
+    if (prev) for (let k = 0; k < seg; k++) { const j = (k + 1) % seg; for (const v of [prev[k], prev[j], ring[j], prev[k], ring[j], ring[k]]) { b.p.push(v[0].x, v[0].y, v[0].z); b.n.push(v[1].x, v[1].y, v[1].z); b.c.push(r, g, bl); } b.l?.push(pl, pl, len, pl, len, len); } prev = ring; } }
 export function connector(b, pos, nrm, type, hex) { // ficha encaixada na porta; +z local aponta para fora
   const m = new THREE.Matrix4().lookAt(nrm, new THREE.Vector3(), new THREE.Vector3(0, 1, 0)).setPosition(pos), q = (x, y, z, w, h, d, c) => b.add(new THREE.BoxGeometry(w, h, d), m.clone().multiply(new THREE.Matrix4().makeTranslation(x, y, z)), c);
   if (type === 'rj45') { q(0, 0, .006, .0112, .0078, .014, 0xcfd8dc); q(0, -.0052, .008, .0035, .0012, .012, 0xe8eef0); q(0, 0, .019, .0118, .0092, .014, hex); q(0, -.0055, .02, .005, .0022, .013, hex); q(0, 0, .03, .008, .007, .009, hex); return .034; }
