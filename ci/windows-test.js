@@ -23,7 +23,11 @@ const run = exe => spawn(exe, [`--remote-debugging-port=${PORT}`, '--enable-unsa
   await wait(2500); await p.ev('window.dh.update()'); p.ws.on('error', () => { });
   const pkg = () => { const s = fs.readFileSync(path.join(res, 'app.asar')).toString('latin1'); return s.includes(`"version":"${want}"`); };
   await until('the new version to be installed', pkg, 180); console.log('updated to', want); if (!fs.readFileSync(path.join(res, 'app-update.yml'), 'utf8').includes('Datacenter-game')) die('the updated game lost its update address');
-  await wait(6000); spawnSync('taskkill', ['/F', '/IM', 'Datahall.exe']); await wait(3000); run(exe); p = await page(); await until('the updated game to load', () => p.ev('!!window.G'));
+  // the updater reopens the game by itself, at its own pace and without the debug port: close that one before opening ours
+  const list = () => spawnSync('tasklist', ['/FI', 'IMAGENAME eq Datahall.exe', '/FO', 'CSV', '/NH']).stdout.toString().split('\n').filter(l => /Datahall/.test(l)).length, up = async () => { try { return (await (await fetch(`http://127.0.0.1:${PORT}/json`)).json()).some(t => t.type === 'page'); } catch { return false; } };
+  for (let i = 0; i < 40 && !list(); i++) await wait(1000); console.log('reopened by the updater:', list() > 0); await wait(5000);
+  for (let k = 1; k <= 4 && !await up(); k++) { spawnSync('taskkill', ['/F', '/IM', 'Datahall.exe']); await wait(4000); run(exe); for (let i = 0; i < 40 && !await up(); i++) await wait(1000); console.log('open attempt', k, await up(), 'processes', list()); }
+  p = await page(); await until('the updated game to load', () => p.ev('!!window.G'));
   const v = await p.ev(`document.querySelector('#mver').textContent`), k = await p.ev(`localStorage.getItem('dh-ci')`); console.log(v, '| saves', k); if (!v.includes(want)) die('menu shows ' + v); if (k !== 'kept') die('saves were lost');
   spawnSync('taskkill', ['/F', '/IM', 'Datahall.exe']); console.log('ALL GOOD'); process.exit(0);
 })().catch(e => die(e.stack));
