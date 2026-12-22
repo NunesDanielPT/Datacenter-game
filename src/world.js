@@ -77,7 +77,8 @@ export function buildWorld(scene, ren) {
   solid((x0 + ox) / 2, z0 - .1, ox - x0, .2); solid((x0 + DOOR2[0]) / 2, z1 + .1, DOOR2[0] - x0, .2); solid((DOOR2[1] + 6.7) / 2, z1 + .1, 6.7 - DOOR2[1], .2); solid((7.8 + ox) / 2, z1 + .1, ox - 7.8 + .2, .2); solid((x0 + x1) / 2, HALL2Z + .1, x1 - x0, .2); solid(x0 - .1, 10.4, .2, 9.8); solid(x1 + .1, 10.4, .2, 9.6); solid(x0 - .1, (z0 + WS.GATE[0]) / 2, .2, WS.GATE[0] - z0); solid(x0 - .1, (z1 + WS.GATE[1]) / 2 + .1, .2, z1 - WS.GATE[1] + .2); solid(ox + .1, 0, .2, 11);
 }
 export const TRAYZ = [-1.95, 2.55, 8.15, 12.65], CROSSX = -5.6, DOOR2 = [-6.75, -4.85], HALL2Z = 15.2;
-export const cracPos = i => [-3.95 + (i % 4) * 1.42, i > 3 ? 14.75 : 5.05];
+import { S as XS } from './sim.js';
+export const cracPos = i => XS?.stage < 3 ? [2.75 + i * 1.45, 5.0] : [-3.95 + (i % 4) * 1.42, i > 3 ? 14.75 : 5.05];
 export function crac() { const b = new Build(); b.box(0, 1, 0, 1.3, 2, .8, 0xe4e7e6); b.box(0, 1.6, -.405, 1.1, .6, .01, 0x2b3032); for (let i = 0; i < 16; i++) b.box(0, 1.33 + i * .036, -.415, 1.1, .008, .02, 0x9aa1a5); b.box(.4, 1.12, -.405, .3, .16, .012, 0x0e1a1f); b.box(.4, 1.12, -.413, .2, .08, .004, 0x3fd0c0); b.box(0, .5, -.403, 1.22, .9, .006, 0xd6dad9); b.box(-.5, .6, -.415, .02, .2, .02, 0x3c4649); b.box(0, .03, 0, 1.24, .06, .76, 0x2b3032); b.box(0, 2.5, .1, .7, 1, .45, 0xb9bfc1); const m = new THREE.Mesh(b.geo(), MAT.matte); m.castShadow = m.receiveShadow = true; return m; }
 
 export function area(n) { const c = sun.shadow.camera, q = n ? [22, 26, 21] : [2, 17, 14]; if (sun.target.position.x === q[0] && sun.shadow.camera.right === q[1]) return false; sun.target.position.set(q[0], 0, n ? 14 : 4); Object.assign(c, { left: -q[1], right: q[1], top: q[2], bottom: -q[2], near: 5, far: 62 }); c.updateProjectionMatrix(); return true; }

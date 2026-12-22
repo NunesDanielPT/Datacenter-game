@@ -3,20 +3,21 @@ import * as J from './jobs.js';
 import * as ISP from './isp.js';
 import * as BZ from './biz.js';
 import * as FX from './fix.js';
+import * as SG from './stage.js';
 import * as D from './data.js';
 import * as E from './data2.js';
 import * as V from './data3.js';
-export let S, RT = {};
+export let S, RT = {}; export const LV = { np: 1, bell: 0 }; export { SG };
 const cbs = { say() {}, toast() {}, rebuild() {}, sound() {} };
 export const hook = o => Object.assign(cbs, o);
-const DAY = 1440, MIN_PER_S = 6; // 1 dia = 240 s
+const DAY = 1440, MIN_PER_S = 2; // 9 horas de trabalho são 4 minutos e meio; a noite passa a dormir
 export const newState = () => ({ v: 1, money: 4000, day: 1, t: 8 * 60, rep: 2.5, done: 0, lost: 0, seq: 1, racks: [], devs: [], cables: [], boxes: [], stock: { ssd: 1, r32: 1 }, zones: [0], bk: { host: null, day: 0 }, svcs: [], reqs: [], fw: { 443: false, 22: false }, cracs: 1, gen: false, isp: 0, temp: 21, ev: { cut: 0, cutT: 0, trip: null, ddos: null, heat: 0 }, nextEv: 1500, nextReq: 200, name: 'Datahall', speed: 1, pcl: 0, wall: 0, floor: 0, furn: null, staff: [], cands: [], plans: [], rivals: null, mk: { promo: 0, boom: 0, lure: 0 }, gi: 0, g5: 1, gx: 0, ach: {}, st: {}, hi: {}, mess: [], juke: false, tut: 0, log: [], hist: [], today: { in: 0, out: 0 }, seenTablet: false, pc: 0 });
 export function setState(s) { S = s; for (const k in D.PARTS) s.stock[k] ||= 0; if (s.stock.ram) s.stock.r32 += s.stock.ram; if (s.stock.cpu) s.stock.z32 += s.stock.cpu; delete s.stock.ram; delete s.stock.cpu; for (const d of [...s.devs, ...s.boxes.map(b => b.dev).filter(Boolean)]) { if (d.dimm) d.dimm = d.dimm.map(v => v === 1 ? 'r32' : v); if (d.cpux) d.cpux = d.cpux.map((v, i) => v === 1 ? { s1: 'z16', s2: 'z32', gpu: 'e64', r4: 'e96' }[d.type] || 'z16' : v || D.DEV[d.type].cp[i]); } s.bk ||= { host: null, day: 0 };
   s.zones ||= D.ZONES.map((_, i) => i).filter(i => !i || s.racks.some(r => D.ZONES[i].slots.includes(r.slot)) || (i === D.HALL2 && s.racks.some(r => r.slot >= 16)));
   s.name ||= 'Datahall'; s.speed ||= 1; s.pcl ||= 0; s.wall ||= 0; s.floor ||= 0; s.staff ||= []; s.cands ||= []; s.furn ||= E.FURN0.map(([type, x, z, r], i) => ({ id: 'm' + i, type, x, z, r }));
-  s.plans ||= []; s.rivals ||= V.RIVALS.map(r => ({ id: r.id, price: r.price, q: r.q, war: 0 })); BZ.migrate(s); FX.migrate(s); s.mk ||= { promo: 0, boom: 0, lure: 0 }; s.gi ||= 0; s.gx ||= 0; s.ach ||= {}; s.st ||= {}; s.hi ||= {}; s.mess ||= []; s.juke ||= false; if (!s.lng) { s.lng = 1; s.furn.push(...E.FURN1.map(([type, x, z, r]) => ({ id: nid('m'), type, x, z, r }))); } s.board ||= []; s.notes ||= []; if (s.lng < 2) { s.lng = 2; s.furn.push({ id: nid('m'), type: 'board', x: 6.26, z: 8.4, r: 1 }); } if (s.tut >= 10) gifts(); J.migrate(s); IP.migrate(s); ISP.migrate(s); s.wcs ||= [0, 1].map(() => ({ c: 0, p: 0, k: 0, n: 0 })); s.disco ||= false; if (!s.g5) { s.g5 = 1; if (s.gi >= 10) s.gi += 3; else if (s.gi >= 5) s.gi += 2; } for (const f of s.furn) delete f.by;
+  s.plans ||= []; s.rivals ||= V.RIVALS.map(r => ({ id: r.id, price: r.price, q: r.q, war: 0 })); BZ.migrate(s); FX.migrate(s); SG.migrate(s); s.mk ||= { promo: 0, boom: 0, lure: 0 }; s.gi ||= 0; s.gx ||= 0; s.ach ||= {}; s.st ||= {}; s.hi ||= {}; s.mess ||= []; s.juke ||= false; if (!s.lng) { s.lng = 1; s.furn.push(...E.FURN1.map(([type, x, z, r]) => ({ id: nid('m'), type, x, z, r }))); } s.board ||= []; s.notes ||= []; if (s.lng < 2) { s.lng = 2; s.furn.push({ id: nid('m'), type: 'board', x: 6.26, z: 8.4, r: 1 }); } if (s.tut >= 10 && s.stage !== 1 && s.stage !== 2) gifts(); J.migrate(s); IP.migrate(s); ISP.migrate(s); s.wcs ||= [0, 1].map(() => ({ c: 0, p: 0, k: 0, n: 0 })); s.disco ||= false; if (!s.g5) { s.g5 = 1; if (s.gi >= 10) s.gi += 3; else if (s.gi >= 5) s.gi += 2; } for (const f of s.furn) delete f.by;
   for (const d of s.devs) { delete d.svc; if (d.os === 1) d.upd ||= s.day; } if (!s.cands.length) newCands(); dirty = true; recompute(); }
-export const hall2 = () => S.zones.includes(D.HALL2), slotOpen = i => S.zones.some(z => D.ZONES[z].slots.includes(i)), rent = () => S.zones.reduce((a, z) => a + D.ZONES[z].rent, 0), cracMax = () => hall2() ? 8 : 4;
+export const hall2 = () => S.stage > 2 && S.zones.includes(D.HALL2), slotOpen = i => S.stage < 3 ? SG.st().slots.includes(i) : S.zones.some(z => D.ZONES[z].slots.includes(i)), rent = () => S.stage < 3 ? SG.st().rent : S.zones.reduce((a, z) => a + D.ZONES[z].rent, 0), cracMax = () => S.stage < 3 ? SG.st().crac : hall2() ? 8 : 4;
 export function buyZone(i) { const z = D.ZONES[i]; if (S.zones.includes(i)) return; if (z.needs && !S.zones.includes(z.needs)) return say('Primeiro tens de comprar a Sala 2.', 'bad'); if (S.money < z.price) return say(`Este espaço custa ${z.price} €. Ainda não chega.`, 'bad'); pay(-z.price); S.zones.push(i); cbs.sound('cash'); cbs.rebuild(); say(`${z.name}: tens mais ${z.slots.length} lugares para racks.`, 'good'); }
 export const nid = p => p + S.seq++;
 export const level = () => { let l = 0; D.LEVEL_AT.forEach((n, i) => { if (S.done >= n) l = i; }); return l; };
@@ -147,7 +148,7 @@ function checks0(q, id, cfg = {}) {
 }
 export function deliver(q, host, extra = {}) {
   if (q.k === 'code') { S.reqs = S.reqs.filter(x => x !== q); S.done++; S.rep = Math.min(5, S.rep + .1); pay(q.once); dirty = true; say(`${q.who} recebeu o código e pagou ${q.once} €.`, 'good'); cbs.sound('cash'); return; }
-  const s = { id: nid('v'), k: q.k, client: q.who, name: extra.name || q.subj, host, pay: q.pay, sat: 80, up: 0, tot: 0, mbps: { vps: 15, app: 30, ded: 120, stor: 250, rack: 900, ia: 600, lan: 60 }[q.k], tb: q.k === 'ded' ? q.tb : 0, ...extra };
+  const s = { id: nid('v'), k: q.k, client: q.who, name: extra.name || q.subj, host, pay: q.pay, sat: 80, up: 0, tot: 0, mbps: { vps: 15, app: 30, ded: 120, stor: 250, rack: 900, ia: 600, lan: 60 }[q.k], tb: q.k === 'ded' ? q.tb : 0, till: S.day + 5 + Math.floor(Math.random() * 5), ...extra };
   S.svcs.push(s); S.reqs = S.reqs.filter(x => x !== q); S.done++; S.rep = Math.min(5, S.rep + .12); pay(q.pay); const before = level(); dirty = true; recompute();
   say(`${q.who} está online. Recebeste ${q.pay} € de instalação.`, 'good'); cbs.sound('cash');
   if (D.LEVEL_AT.includes(S.done) && S.done) say(`Subiste de nível: ${D.LEVEL_NAME[level()]}. Há novos pedidos e serviços.`, 'good');
@@ -158,7 +159,7 @@ export function endSvc(s) { IP.release(s); S.svcs = S.svcs.filter(x => x !== s);
 
 // ---------- Compras e montagem ----------
 export function buy(t, n = 1) { const it = t === 'rack' ? D.RACK : D.DEV[t] || D.PARTS[t]; const c = it.price * n; if (S.money < c) { say('Não tens dinheiro que chegue.', 'bad'); return; } pay(-c); if (D.PARTS[t]) S.stock[t] += n; else for (let i = 0; i < n; i++) S.boxes.push({ id: nid('b'), type: t }); cbs.sound('cash'); cbs.rebuild(); say(D.PARTS[t] ? `${n}× ${it.name} no teu cinto de ferramentas.` : `${it.name} chegou à zona de entregas.`, 'good'); }
-export function buyUp(k) { const cost = D.UPG[k].price; if (cost == null || S.money < cost) return say('Não tens dinheiro que chegue.', 'bad'); pay(-cost); if (k === 'crac' && S.cracs < cracMax()) S.cracs++; if (k === 'gen') S.gen = true; dirty = true; cbs.sound('cash'); cbs.rebuild(); say('Melhoria instalada.', 'good'); }
+export function buyUp(k) { if (k === 'crac' && S.cracs >= cracMax()) return say('Aqui não cabe mais ar condicionado.', 'bad'); const cost = D.UPG[k].price; if (cost == null || S.money < cost) return say('Não tens dinheiro que chegue.', 'bad'); pay(-cost); if (k === 'crac' && S.cracs < cracMax()) S.cracs++; if (k === 'gen') S.gen = true; dirty = true; cbs.sound('cash'); cbs.rebuild(); say('Melhoria instalada.', 'good'); }
 export function newDev(type) { const sp = D.DEV[type], pre = { tape: 'BKP', switch: 'SW', fw: 'FW', server: 'SRV', storage: 'STO', ups: 'UPS' }[sp.k]; let n = 1; while (S.devs.some(d => d.name === pre + '-' + n)) n++; const d = { id: nid('d'), type, name: pre + '-' + n }; if (sp.bays) { d.disks = Array(sp.bays).fill(null); if (sp.k === 'server') { d.disks[0] = { t: 'ssd', ok: true }; d.disks[1] = { t: 'ssd', ok: true }; } } if (sp.k === 'storage') d.raid = 6; if (sp.big) for (let i = 0; i < 8; i++) d.disks[i] = { t: sp.big, ok: true }; if (type === 'fl') d.raid = 5; if (sp.wh) d.batt = 1; return d; }
 export const freeU = (rack, u, n) => u >= 1 && u + n - 1 <= 42 && !S.devs.some(d => d.rack === rack && u < d.u + spec(d).u && d.u < u + n);
 
@@ -166,18 +167,18 @@ export const freeU = (rack, u, n) => u >= 1 && u + n - 1 <= 42 && !S.devs.some(d
 export function reboot(d) { d.off = false; d.crash = false; d.bootT = 3; dirty = true; }
 let acc = 0, hourAcc = 0;
 export function step(dt) {
-  const m = dt * MIN_PER_S; S.t += m; acc += dt; hourAcc += m;
-  if (S.t >= DAY) { S.t -= DAY; S.day++; S.hist.push({ d: S.day - 1, i: Math.round(S.today.in), o: Math.round(S.today.out), n: S.svcs.length }); if (S.hist.length > 14) S.hist.shift(); say(`Dia ${S.day - 1} fechado: +${Math.round(S.today.in)} € / −${Math.round(S.today.out)} €`); S.today = { in: 0, out: 0 }; J.newJunk(6); if (S.day % 2) newCands(); rivalDay(); J.daily(); }
+  const m = dt * MIN_PER_S, t0 = S.t; S.t += m; acc += dt; hourAcc += m;
+  if (S.t >= DAY) { S.t -= DAY; S.day++; S.hist.push({ d: S.day - 1, i: Math.round(S.today.in), o: Math.round(S.today.out), n: S.svcs.length }); if (S.hist.length > 14) S.hist.shift(); S.today = { in: 0, out: 0 }; SG.newDay(); J.newJunk(6); if (S.day % 2) newCands(); rivalDay(); J.daily(); }
   for (const d of S.devs) { if (d.osT > 0) { d.osT -= dt * E.PCS[S.pcl].k; if (d.osT <= 0) { const u = d.updg; delete d.updg; d.os = 1; d.osT = 0; d.upd = S.day; dirty = true; say(u ? `${d.name} atualizado.` : `Sistema instalado no ${d.name}.`, 'good'); } }
     if (spec(d).k === 'ups' && RT.d[d.id]) { const r = RT.d[d.id]; if (r.inp) d.batt = Math.min(1, d.batt + m / 600); else if (d.batt > 0) { d.batt = Math.max(0, d.batt - upsLoad(d) * m / 60 / spec(d).wh); if (!d.batt) { dirty = true; say(`A bateria do ${d.name} acabou.`, 'bad'); } } } }
   for (const s of S.svcs) if (s.rst > 0) { s.rst -= dt * E.PCS[S.pcl].k; if (s.rst <= 0) { s.rst = 0; s.lost = false; stat('rest'); s.sat = Math.min(100, s.sat + 12); dirty = true; say(`${s.client || s.name}: dados repostos com a cópia do dia ${s.bkD}.`, 'good'); } }
   if (S.t >= 180 && S.bk.day !== S.day) { S.bk.day = S.day; if (S.bk.host) backup(); }
   if (S.ev.cut) { const g = gridOn(); S.ev.cut -= m; S.ev.cutT += m; if (S.svcs.some(s => s.why)) S.ev.lost = 1; if (S.ev.cut <= 0) { S.ev.cut = 0; if (!S.ev.lost && S.svcs.length > 2) stat('dark'); S.ev.lost = 0; say('A luz voltou.', 'good'); dirty = true; } else if (g !== gridOn()) { dirty = true; say('O gerador arrancou.', 'good'); } }
-  J.tick(m); ISP.tick(m); if (acc > .5) { acc = 0; dirty = true; }
+  SG.tick(m, t0 > S.t ? -1 : t0); J.tick(m, SG.open() ? m * 3 : 0); ISP.tick(m); if (acc > .5) { acc = 0; dirty = true; }
   if (dirty) recompute();
   const heat = RT.w / 1000, cool = gridOn() ? S.cracs * 7 : 0; const tgt = 20 + 5 * Math.min(1, heat / Math.max(cool, .1)) + Math.max(0, heat - cool) * 4 + (S.ev.heat > 0 ? 3 : 0); S.temp += (tgt - S.temp) * Math.min(1, m / 120); RT.heat = heat; RT.cool = cool; if (S.ev.heat > 0) S.ev.heat -= m;
   while (hourAcc >= 60) { hourAcc -= 60; hour(); }
-  S.nextReq -= m * (S.svcs.some(s => s.tpl === 'site' && s.k === 'own' && !s.why) ? 1.35 : 1) * (.6 + S.rep / 6); if (S.nextReq <= 0 && S.tut >= 7) { const pc = BZ.KW[S.biz.pace]; S.nextReq = (220 + Math.random() * 260) / Math.max(.2, pc); if (pc && S.reqs.length < [0, 3, 5, 7][S.biz.pace]) addReq(); }
+  if (SG.open()) S.nextReq -= m * 3 * (S.svcs.some(s => s.tpl === 'site' && s.k === 'own' && !s.why) ? 1.35 : 1) * (.6 + S.rep / 6); if (S.nextReq <= 0 && S.tut >= 7) { const pc = BZ.KW[S.biz.pace]; S.nextReq = (220 + Math.random() * 260) / Math.max(.2, pc); if (pc && S.reqs.length < [0, 3, 5, 7][S.biz.pace]) addReq(); }
   if (S.tut >= 10 || S.done >= 3) { S.nextEv -= m; if (S.nextEv <= 0) { S.nextEv = 900 + Math.random() * 1100; event(); } }
 }
 const upsLoad = d => { let w = 0; const seen = new Set(); const walk = id => { for (const i of (RT.upsLoad[id] || [])) { if (seen.has(i)) continue; seen.add(i); const x = dev(i); if (x) { w += watts(x) / Math.max(1, RT.d[i].psu.filter(Boolean).length); } } };
@@ -186,7 +187,7 @@ const upsLoad = d => { let w = 0; const seen = new Set(); const walk = id => { f
   for (const c of S.cables) for (const [e, o] of [[c.a, c.b], [c.b, c.a]]) if (e[0] === d.id && o[0].includes(':')) for (const c2 of S.cables) for (const [e2, o2] of [[c2.a, c2.b], [c2.b, c2.a]]) if (e2[0] === o[0] && !o2[0].includes(':') && o2[0] !== d.id) { const x = dev(o2[0]); if (x && RT.d[x.id].pw && !seen.has(x.id)) { seen.add(x.id); w += watts(x) / Math.max(1, RT.d[x.id].psu.filter(Boolean).length); } } return Math.max(w, 30); };
 export { upsLoad };
 // ---------- Equipa ----------
-export const comfort = () => Math.max(0, Math.min(60, S.furn.reduce((a, f) => a + (E.FURN[f.type].c || 0), 0) + (S.cat?.st && S.cat.food > 0 ? 6 : 0) + 2 * (S.retro || []).filter(o => o.st > 2).length) - 4 * Math.min(12, S.mess.reduce((a, m) => a + (m.s ?? 1), 0))), staffMax = () => 2 + S.furn.filter(f => f.type === 'ws').length, supp = () => S.staff.filter(p => p.role === 'sup').reduce((a, p) => a + p.sk, 0), pace = p => (.7 + .15 * p.sk) * (1 + comfort() / 100);
+export const comfort = () => Math.max(0, Math.min(60, S.furn.reduce((a, f) => a + (E.FURN[f.type].c || 0), 0) + (S.cat?.st && S.cat.food > 0 ? 6 : 0) + 2 * (S.retro || []).filter(o => o.st > 2).length) - 4 * Math.min(12, S.mess.reduce((a, m) => a + (m.s ?? 1), 0))), staffMax = () => S.stage < 3 ? SG.st().staff : 2 + S.furn.filter(f => f.type === 'ws').length, supp = () => S.staff.filter(p => p.role === 'sup').reduce((a, p) => a + p.sk, 0), pace = p => (.7 + .15 * p.sk) * (1 + comfort() / 100);
 export function newCands() { const used = S.staff.map(p => p.name), pool = E.PEOPLE.filter(n => !used.includes(n)).sort(() => Math.random() - .5); S.cands = Object.keys(E.ROLES).concat(D.R(Object.keys(E.ROLES))).map((role, i) => { const sk = 1 + Math.floor(Math.random() * Math.min(5, 3 + level() * .5)); return { id: nid('e'), role, sk, xp: 0, name: pool[i] || 'Alex Prado', wage: Math.round(E.ROLES[role].wage * (.7 + .3 * sk)), look: Math.floor(Math.random() * 1e6) }; }); }
 export function staffXp(p) { p.xp++; if (p.sk < 5 && p.xp >= p.sk * 6) { p.xp = 0; p.sk++; say(`${p.name} ganhou experiência: nível ${p.sk}.`, 'good'); } }
 // proposta trazida pelo negociador
@@ -248,19 +249,19 @@ export function alerts() {
 // ---------- Tutorial ----------
 const has = k => S.devs.some(d => spec(d).k === k), pw = k => S.devs.some(d => spec(d).k === k && RT.d[d.id]?.pw), net = k => S.devs.some(d => spec(d).k === k && RT.d[d.id]?.net);
 export const TUT = [
-  ['Monta o primeiro rack', 'Entra no Armazém e Oficina, ao lado da sala, aponta à caixa alta e carrega em E. Depois escolhe um lugar no chão da sala e E outra vez.', () => S.racks.length, 'box'],
+  ['Monta o primeiro rack', 'Segue a seta até à caixa alta e carrega em E. Depois escolhe um lugar marcado no chão e E outra vez.', () => S.racks.length, 'box'],
   ['Monta a firewall, o switch e o servidor', 'Pega em cada caixa e aponta para a frente ou traseira do rack. A sombra verde mostra onde vai ficar.', () => has('fw') && has('switch') && has('server'), 'box'],
-  ['Dá energia ao rack', 'As portas estão ATRÁS do rack, do lado das janelas. Clica na ficha no topo da régua A e depois numa tomada do quadro por cima do rack.', () => S.cables.some(c => [c.a, c.b].some(e => e[0].endsWith(':F'))), 'rear'],
+  ['Dá energia ao rack', 'As portas estão ATRÁS do rack. Clica na ficha no topo da régua A e depois numa tomada do quadro por cima do rack.', () => S.cables.some(c => [c.a, c.b].some(e => e[0].endsWith(':F'))), 'rear'],
   ['Liga os equipamentos à régua', 'Clica na entrada de energia (PSU1) de cada máquina e depois numa tomada da régua. Roda do rato = zoom. C = agachar.', () => pw('fw') && pw('switch') && pw('server'), 'rear'],
-  ['Traz a internet', 'Caixa "Internet" na parede do fundo → WAN1 da firewall. LAN1 da firewall → porta 1 do switch. Porta 2 do switch → ETH1 do servidor.', () => net('server'), 'isp'],
-  ['Instala o sistema no servidor', 'Vai ao escritório de vidro, senta-te ao PC (E) e abre "Servidores".', () => S.devs.some(d => d.os === 1), 'pc'],
+  ['Traz a internet', 'Caixa "Internet" na parede → WAN1 da firewall. LAN1 da firewall → porta 1 do switch. Porta 2 do switch → ETH1 do servidor.', () => net('server'), 'isp'],
+  ['Instala o sistema no servidor', 'Senta-te ao PC (E) e abre "Servidores".', () => S.devs.some(d => d.os === 1), 'pc'],
   ['Lê o primeiro pedido', 'Chegou um e-mail. No PC, abre "Pedidos".', () => S.reqSeen, 'pc'],
   ['Cria a VPS do cliente', 'Escolhe o servidor, põe os valores pedidos e carrega em Entregar.', () => S.done >= 1, 'pc'],
   ['Usa o tablet', 'Sai do PC (Esc) e carrega em T. Aponta para uma máquina para veres os dados dela. G muda para a vista geral.', () => S.seenTablet, null],
   ['Lança o teu próprio serviço', 'No PC, em "Os meus serviços", preenche o código do Site da empresa e lança-o.', () => S.svcs.some(s => s.k === 'own'), 'pc'],
 ];
 function gifts() { if (S.lng >= 3) return; S.lng = 3; for (const t of ['work', 'bowl']) S.boxes.push({ id: nid('b'), type: 'furn', furn: { type: t } }); }
-export function tutTick() { const t = TUT[S.tut]; if (t && t[2]()) { S.tut++; cbs.sound('good'); if (S.tut === 6 && !S.reqs.length) addReq(true); if (S.tut === TUT.length) { say('Já sabes o essencial. Agora faz crescer o data center.', 'good'); say('Chegou uma bancada de oficina e uma taça para um gato. Na cidade percebes porquê.'); gifts(); S.nextJob = 60; } return true; } }
+export function tutTick() { if (S.stage === 1 && S.g1 < SG.G1.length) { const k = SG.g1tick(); if (k) cbs.sound('good'); return k; } const t = TUT[S.tut]; if (t && t[2]()) { S.tut++; cbs.sound('good'); if (S.tut === 6 && !S.reqs.length) addReq(true); if (S.tut === TUT.length) { say('Já sabes o essencial. Agora faz crescer o data center.', 'good'); if (S.stage < 3) return true; say('Chegou uma bancada de oficina e uma taça para um gato. Na cidade percebes porquê.'); gifts(); S.nextJob = 60; } return true; } }
 export const fits = (h, r) => { const d = dev(h); if (!d) return [ck(false, 'Escolher o servidor')]; const c = capacity(d), w = hostWhy(d), q = d.prof === 'cont' ? .7 : 1; return [ck(!w, w || d.name + ' pronto'), ck(c.cpu >= r.cpu * q && c.ram >= r.ram * q && c.disk >= r.disk, `Cabe: ${r.cpu} vCPU, ${r.ram} GB RAM, ${r.disk >= 1000 ? r.disk / 1000 + ' TB' : r.disk + ' GB'}`), ...(r.gpu ? [ck(spec(d).gpu, 'Servidor com GPUs')] : [])]; };
 let lastW = ''; export function dirtyWorld() { const s = S.devs.map(d => d.disks ? d.disks.map(k => k ? k.ok ? 1 : 0 : 2).join('') : '').join('|') + S.cables.length + S.boxes.length; if (s === lastW) return false; lastW = s; return true; }
 

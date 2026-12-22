@@ -1,7 +1,9 @@
 # Datahall
 
-A first-person game for Windows about building and running a data center. You start with one rack, one server and an empty room with a good view. The game itself is in European Portuguese.
+A first-person game for Windows about building and running a data center. You start in a dusty home garage fixing the neighbours' computers, and work your way up to a data center. The game itself is in European Portuguese.
 
+![The garage where every career starts](docs/garage.jpg)
+![The old warehouse, second stage](docs/warehouse.jpg)
 ![Back of a rack with individual ports and cables](docs/rack-ports.jpg)
 ![Lounge with a slide, a climbing wall and a canteen](docs/lounge.jpg)
 ![Driving the company van through the city](docs/city.jpg)
@@ -11,6 +13,16 @@ A first-person game for Windows about building and running a data center. You st
 ![Character editor](docs/characters.jpg)
 ![Inside a server](docs/server-inside.jpg)
 ![Office with staff at work](docs/office-staff.jpg)
+
+## Career
+
+- **Three places**: a home garage, an old warehouse and a new building. Each has its own size, power limit and problems. Racks, cables and clients move with you.
+- **Workdays**: clock in and out, sleep at night and read the day's summary. Clients only call while someone is on duty.
+- **Two kinds of money**: the company account, and what each player has in their pocket. Wages are paid when you clock out. The host decides which friends may use company money.
+- **Backpack**: buy food at the corner shop or order it from the tablet, and drop things for a friend to pick up.
+- **Neighbours' computers**: diagnose, solder or clean them at the bench before the owner loses patience.
+- **Contracts end**: clients renew, haggle, ask for a bigger machine or leave, depending on how happy they are.
+- **Bank loans**, noise complaints, burglaries and floods.
 
 ## What you do
 
