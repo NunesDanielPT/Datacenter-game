@@ -25,6 +25,7 @@ function reward(j, st, by) { const s = S(), si = site(j.s), r = rel(j.s), p = Ma
 function techDone(j) { const s = S(), p = s.staff.find(q => q.id === j.tec); if (!p) { delete j.tec; return; } let cost = 0; for (const t of j.tasks) { const k = FAULTS[t.k].p; if (k) s.kit[k] > 0 ? s.kit[k]-- : cost += Math.round(KIT[k].price * 1.2); } if (cost) X.pay(-cost); X.staffXp(p); reward(j, Math.max(2, Math.min(5, Math.round(1.8 + p.sk * .6 + Math.random() * .8))), p.name); }
 // há uma viatura perto? a mota só traz peças pequenas
 export function carNear(x, z, k) { return S().cars.some(c => Math.hypot(c.x - x, c.z - z) < 55 && (c.type === 'van' || c.type === 'old' || !k || KIT[k].s)); }
+export const worth = c => c.type === 'bici' ? 30 : c.type === 'old' ? 450 : Math.round(CARS[c.type].price * .6);
 export const C5 = {
   jobTake(id) { const j = job(id); if (!j || j.on) return; if (S().jobs.filter(q => q.on && !q.tec).length >= 3) return { e: 'Já tens três assistências aceites.' }; j.on = 1; S().gps = j.id; return { t: `${site(j.s).name} está à tua espera. O GPS já tem o caminho. K abre o tablet dos trabalhos.` }; },
   jobDrop(id) { const j = job(id); if (!j || j.tec) return; S().jobs = S().jobs.filter(q => q !== j); if (j.on) { rel(j.s).r = Math.max(0, rel(j.s).r - .5); return { t: 'Avisaste que afinal não vais.' }; } },
@@ -42,7 +43,9 @@ export const C5 = {
   carAt(id, x, z, a, f) { const c = S().cars.find(c => c.id === id); if (!c || !num(x) || !num(z) || !num(a)) return; c.x = +x; c.z = +z; c.a = +a; },
   carOut(id, x, z, a, f) { C5.carAt(id, x, z, a, f); const c = S().cars.find(c => c.id === id); if (c) delete c.by; },
   carBuy(t) { const p = CARS[t]; if (!p?.price || S().cars.some(c => c.type === t)) return; if (S().money < p.price) return { e: 'Não tens dinheiro que chegue.' }; X.pay(-p.price); const [x, z, a] = parkAt(S().cars.length); S().cars.push({ id: X.nid('v'), type: t, x, z, a }); return { t: `${p.name} à tua porta.`, s: 'cash' }; },
-  carHome(id) { const c = S().cars.find(c => c.id === id); if (!c || c.by) return; if (S().money < 40) return { e: 'O reboque custa 40 €.' }; X.pay(-40); [c.x, c.z, c.a] = parkAt(S().cars.indexOf(c)); return { t: 'O reboque trouxe-a de volta por 40 €.' }; },
+  carHome(id) { const c = S().cars.find(c => c.id === id); if (!c || c.by) return; [c.x, c.z, c.a] = parkAt(S().cars.indexOf(c)); return { t: 'Está outra vez à porta.' }; },
+  carsHome() { const L = S().cars.filter(c => !c.by); L.forEach(c => { [c.x, c.z, c.a] = parkAt(S().cars.indexOf(c)); }); return { t: 'As viaturas estão todas à porta.' }; },
+  carSell(id) { const c = S().cars.find(c => c.id === id); if (!c || c.by) return { e: 'Está alguém a usá-la.' }; if (S().cars.length < 2) return { e: 'É a única que tens. Compra outra primeiro.' }; const v = worth(c); S().cars = S().cars.filter(q => q !== c); X.pay(v); return { ok: 1, t: `${CARS[c.type].name}: vendida por ${v} €.`, s: 'cash' }; },
   fine(v) { v = int(v, 0, 200); X.pay(-60); X.stat('fine'); X.say(`Apanhado pelo radar a ${v} km/h. Multa de 60 €.`, 'bad'); },
   // clássicos
   junk(i) { const J = S().junk, k = J.at.find(q => q.i === i); if (!k) return { e: 'Já alguém passou por aqui.' }; J.at = J.at.filter(q => q !== k); S().retro.push({ id: X.nid('w'), k: k.k, st: 0 }); X.stat('junk'); return { t: `Encontraste um ${RETRO[k.k].name}, de ${RETRO[k.k].y}. Leva-o à bancada de oficina.`, s: 'win' }; },

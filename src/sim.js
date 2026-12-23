@@ -6,6 +6,7 @@ import * as CL from './clients.js';
 import * as FX from './fix.js';
 import * as SG from './stage.js';
 import * as HS from './homesrv.js';
+import * as RP from './fixer.js';
 import * as D from './data.js';
 import * as E from './data2.js';
 import * as V from './data3.js';
@@ -18,7 +19,7 @@ export function setState(s) { S = s; for (const k in D.PARTS) s.stock[k] ||= 0; 
   s.zones ||= D.ZONES.map((_, i) => i).filter(i => !i || s.racks.some(r => D.ZONES[i].slots.includes(r.slot)) || (i === D.HALL2 && s.racks.some(r => r.slot >= 16)));
   s.name ||= 'A minha empresa'; s.speed ||= 1; s.pcl ||= 0; s.wall ||= 0; s.floor ||= 0; s.staff ||= []; s.cands ||= []; s.furn ||= E.FURN0.map(([type, x, z, r], i) => ({ id: 'm' + i, type, x, z, r }));
   s.plans ||= []; s.rivals ||= V.RIVALS.map(r => ({ id: r.id, price: r.price, q: r.q, war: 0 })); BZ.migrate(s); FX.migrate(s); SG.migrate(s); CL.migrate(s); s.mk ||= { promo: 0, boom: 0, lure: 0 }; s.gi ||= 0; s.gx ||= 0; s.ach ||= {}; s.st ||= {}; s.hi ||= {}; s.mess ||= []; s.juke ||= false; if (!s.lng) { s.lng = 1; s.furn.push(...E.FURN1.map(([type, x, z, r]) => ({ id: nid('m'), type, x, z, r }))); } s.board ||= []; s.notes ||= []; if (s.lng < 2) { s.lng = 2; s.furn.push({ id: nid('m'), type: 'board', x: 6.26, z: 8.4, r: 1 }); } if (s.tut >= 10 && s.stage !== 1 && s.stage !== 2) gifts(); J.migrate(s); IP.migrate(s); ISP.migrate(s); s.wcs ||= [0, 1].map(() => ({ c: 0, p: 0, k: 0, n: 0 })); s.disco ||= false; if (!s.g5) { s.g5 = 1; if (s.gi >= 10) s.gi += 3; else if (s.gi >= 5) s.gi += 2; } for (const f of s.furn) delete f.by;
-  for (const d of s.devs) { delete d.svc; if (d.os === 1) d.upd ||= s.day; } if (!s.cands.length) newCands(); CL.fill(); dirty = true; recompute(); }
+  for (const d of s.devs) { delete d.svc; if (d.os === 1) d.upd ||= s.day; } if (!s.cands.length || !s.cands.some(c => c.role === 'rep')) newCands(); CL.fill(); dirty = true; recompute(); }
 export const hall2 = () => S.stage > 2 && S.zones.includes(D.HALL2), slotOpen = i => S.stage < 3 ? !SG.prim() && SG.st().slots.includes(i) : S.zones.some(z => D.ZONES[z].slots.includes(i)), rent = () => S.stage < 3 ? SG.st().rent : S.zones.reduce((a, z) => a + D.ZONES[z].rent, 0), cracMax = () => S.stage < 3 ? SG.st().crac : hall2() ? 8 : 4;
 export function buyZone(i) { const z = D.ZONES[i]; if (S.zones.includes(i)) return; if (z.needs && !S.zones.includes(z.needs)) return say('Primeiro tens de comprar a Sala 2.', 'bad'); if (S.money < z.price) return say(`Este espaço custa ${z.price} €. Ainda não chega.`, 'bad'); pay(-z.price); S.zones.push(i); cbs.sound('cash'); cbs.rebuild(); say(`${z.name}: tens mais ${z.slots.length} lugares para racks.`, 'good'); }
 export const nid = p => p + S.seq++;
@@ -190,7 +191,7 @@ const upsLoad = d => { let w = 0; const seen = new Set(); const walk = id => { f
 export { upsLoad };
 // ---------- Equipa ----------
 export const comfort = () => Math.max(0, Math.min(60, S.furn.reduce((a, f) => a + (E.FURN[f.type].c || 0), 0) + (S.cat?.st && S.cat.food > 0 ? 6 : 0) + 2 * (S.retro || []).filter(o => o.st > 2).length) - 4 * Math.min(12, S.mess.reduce((a, m) => a + (m.s ?? 1), 0))), staffMax = () => S.stage < 3 ? SG.st().staff : 2 + S.furn.filter(f => f.type === 'ws').length, supp = () => S.staff.filter(p => p.role === 'sup').reduce((a, p) => a + p.sk, 0), pace = p => (.7 + .15 * p.sk) * (1 + comfort() / 100);
-export function newCands() { const used = S.staff.map(p => p.name), pool = E.PEOPLE.filter(n => !used.includes(n)).sort(() => Math.random() - .5); S.cands = Object.keys(E.ROLES).concat(D.R(Object.keys(E.ROLES))).map((role, i) => { const sk = 1 + Math.floor(Math.random() * Math.min(5, 3 + level() * .5)); return { id: nid('e'), role, sk, xp: 0, name: pool[i] || 'Alex Prado', wage: Math.round(E.ROLES[role].wage * (.7 + .3 * sk)), look: Math.floor(Math.random() * 1e6) }; }); }
+export function newCands() { const used = S.staff.map(p => p.name), pool = E.PEOPLE.filter(n => !used.includes(n)).sort(() => Math.random() - .5); S.cands = Object.keys(E.ROLES).concat(D.R(['tec', 'neg', 'dev', 'sup'])).map((role, i) => { const sk = 1 + Math.floor(Math.random() * Math.min(5, 3 + level() * .5)); return { id: nid('e'), role, sk, xp: 0, name: pool[i] || 'Alex Prado', wage: Math.round(E.ROLES[role].wage * (.7 + .3 * sk)), look: Math.floor(Math.random() * 1e6) }; }); }
 export function staffXp(p) { p.xp++; if (p.sk < 5 && p.xp >= p.sk * 6) { p.xp = 0; p.sk++; say(`${p.name} ganhou experiência: nível ${p.sk}.`, 'good'); } }
 // proposta trazida pelo negociador
 export function salesBack(p) { const co = D.R(E.COMPANIES); staffXp(p); if (Math.random() > .4 + .09 * p.sk + S.rep * .03) return say(`${p.name} visitou ${co}, mas não fecharam negócio.`); let q; do q = D.makeRequest(level()); while (q.k === 'code'); const old = q.who; q.who = co; q.txt = q.txt.split(old).join(co); q.subj = q.subj.split(old).join(co); CL.assign(q, { fixed: 1 }); q.pay = Math.round(q.pay * (1.12 + .06 * p.sk)); q.via = p.name; q.exp = 3600; q.id = nid('q'); IP.require(q); S.reqs.push(q); say(`${p.name} fechou com ${co}: ${q.subj}, a ${q.pay} € por dia.`, 'good'); cbs.sound('mail'); }

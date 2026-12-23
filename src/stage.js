@@ -7,12 +7,13 @@ import { HQ, SPOT, OFF3 } from './cityplan.js';
 import * as CL from './clients.js';
 import * as OC from './oldcar.js';
 import * as HS from './homesrv.js';
+import * as RP from './fixer.js';
 import { make } from './fix.js';
 const S = () => X.S, R = a => a[Math.floor(Math.random() * a.length)], ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), cl = (v, a, b) => Math.max(a, Math.min(b, v)), num = v => Number.isFinite(+v), clean = s => String(s ?? '').replace(/[<>&"'`]/g, '').trim().slice(0, 16);
 // ---------- sítios. Coordenadas da sala; off soma-se para dar o lugar na cidade ----------
 export const ST = {
   1: { name: 'Garagem de casa', lot: 'gar', off: [1030.5, 51], b: [-7, -5.5, -.4, 3.3], h: 2.85, front: 3.5, door: [-4.9, -1.9], slots: [0, 1], F: [-6.9, -5.4, -.45, 3.2], keep: [[-5.1, -2.6, -3.3, .3], [-1.8, -5.5, -.4, -2.9], [-7, -5.5, -2.6, -4.85], [-7, -.4, -6, 3.3], [-5, 2, -1.8, 3.4], [-1, 1.5, -.4, 3.1]], wc: [-1.02, -3.62], bench: [-6.55, .75, 1.9], shelf: [-4.45, -5.2], desk: [-.98, -.6, 3], spawn: [-3.3, 1.5], box: [-6.5, 2.8], drop: [-3.4, 2.6], rent: 0, kw: 1.7, crac: 0, staff: 0, park: [[1034.5, 59, Math.PI / 2], [1041, 59, Math.PI / 2]], desc: 'Escura, apertada e cheia de tralha. Mas é tua, e não paga renda.', has: ['Um PC velho e uma bancada', 'Computadores e impressoras dos vizinhos', 'Assistências em lojas do bairro', 'O teu primeiro servidor, numa mesa'] },
-  2: { name: 'Armazém velho', lot: 'arm', off: [1079.5, 48.8], b: [-7, -5.5, 6, 5.5], h: 4.1, front: 5.7, door: [-3.6, .4], slots: [0, 1, 2, 3, 4, 5, 6, 7], F: [-6.9, -5.4, 5.95, 5.4], keep: [[-5.1, -2.6, 1.5, .3], [4.3, .2, 6, 3.3], [-7, -5.5, -2.6, -4.85], [-7, .9, -6, 4], [-3.7, 4.4, .5, 5.5], [1.9, 4.5, 6, 5.5]], wc: [5.35, 2.3], bench: [-6.55, 2.3, 2.8], shelf: [-4.45, -5.2], desk: [5.42, -2.4, 3], spawn: [-1.6, 3.4], box: [-6.5, 4.9], drop: [-1.6, 4.6], rent: 65, kw: 9, crac: 2, staff: 2, park: [[1077, 59, Math.PI / 2], [1084, 59, Math.PI / 2]], price: 3500, rep: 2.9, n: 10, desc: 'Zona industrial. Há ferrugem e humidade, mas cabe o dobro da ambição.', has: ['O teu primeiro rack a sério', '8 lugares para racks', 'Até 2 aparelhos de ar condicionado', 'Espaço para 2 empregados', 'Quadro elétrico de 9 kW'] },
+  2: { name: 'Armazém velho', lot: 'arm', off: [1079.5, 48.8], b: [-7, -5.5, 6, 5.5], h: 4.1, front: 5.7, door: [-3.6, .4], slots: [0, 1, 2, 3, 4, 5, 6, 7], F: [-6.9, -5.4, 5.95, 5.4], keep: [[-5.1, -2.6, 1.5, .3], [3.0, .8, 6, 3.6], [-7, -5.5, -2.6, -4.85], [-7, .9, -6, 4], [-3.7, 4.4, .5, 5.5], [1.9, 4.5, 6, 5.5]], wc: [5.42, 1.58], wcr: [3.9, .9, 3.5, 2.32, 3.2], bench: [-6.55, 2.3, 2.8], shelf: [-4.45, -5.2], desk: [5.42, -2.4, 3], spawn: [-1.6, 3.4], box: [-6.5, 4.9], drop: [-1.6, 4.6], rent: 65, kw: 9, crac: 2, staff: 2, park: [[1077, 59, Math.PI / 2], [1084, 59, Math.PI / 2]], price: 3500, rep: 2.9, n: 10, desc: 'Zona industrial. Há ferrugem e humidade, mas cabe o dobro da ambição.', has: ['O teu primeiro rack a sério', '8 lugares para racks', 'Até 2 aparelhos de ar condicionado', 'Espaço para 2 empregados', 'Quadro elétrico de 9 kW'] },
   3: { name: 'Edifício novo', off: [...OFF3], rise: .11, park: HQ.park.map(p => [...p]), price: 32000, rep: 3.6, n: 18, desc: 'Tudo novo e luminoso, com zona de lazer, e espaço para crescer.', has: ['Até 32 racks, em duas salas', 'Escritório e zona de lazer', 'Armazém e oficina', 'Equipa grande'] },
 };
 export const st = () => ST[S().stage] || ST[3], small = () => S().stage < 3, off = () => st().off || [0, 0];
@@ -47,7 +48,7 @@ export const open = () => { const h = S().t / 60; return h >= 8 && h < 20; };
 export const night = () => { const h = S().t / 60; return h >= 18 || h < 6; };
 export function sleeping() { const s = S(); return s.bed.length > 0 && s.bed.length >= (X.LV.np || 1); }
 // chamado a cada passo, com os minutos que passaram
-export function tick(m, t0) { const s = S(), t = s.t; if (t0 >= 0 && t0 < 1200 && t >= 1200) X.say('São 20 horas. Os clientes já foram para casa: quando quiseres, vai dormir.', 'info'); OC.tick(m); HS.tick(m);
+export function tick(m, t0) { const s = S(), t = s.t; if (t0 >= 0 && t0 < 1200 && t >= 1200) X.say('São 20 horas. Os clientes já foram para casa: quando quiseres, vai dormir.', 'info'); OC.tick(m); HS.tick(m); RP.tick(m);
   if (t0 < 480 && t >= 480 && s.bed.length) { s.bed = []; s.wake++; }
   if (s.ord && (s.ord.t -= m) <= 0) { const o = s.ord; s.ord = null; if (byCar()) { s.dq.push({ food: o.in }); X.say('A comida vem a chegar de carrinha.', 'good'); return; } const p = drop0(); s.drops.push({ id: X.nid('k'), k: 'saco', in: o.in, x: p[0], z: p[1] }); X.say('Chegou a comida. O saco está à entrada.', 'good'); X.LV.bell = 1; }
   // um passo que precisa de um computador na bancada nunca pode ficar sem nenhum

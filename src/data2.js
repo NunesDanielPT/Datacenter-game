@@ -21,6 +21,7 @@ export const PROFILES = {
 export const INSTALL = ['A verificar os discos', 'A criar partições', 'A copiar o sistema', 'A configurar a rede', 'A instalar o hipervisor', 'A aplicar o perfil', 'A reiniciar'];
 
 export const ROLES = {
+  rep: { name: 'Reparações', wage: 35, color: 0x2f8f86, desc: 'Fica só na bancada: computadores dos clientes, máquinas avariadas e discos. Vês o progresso na bancada e no PC.' },
   tec: { name: 'Técnico', wage: 45, color: 0xc9531d, desc: 'Anda pela sala e trata de cabos avariados, discos mortos e servidores bloqueados. Compra as peças que faltarem.' },
   neg: { name: 'Negociador', wage: 60, color: 0x24425f, desc: 'Sai para visitar empresas e volta com contratos que pagam acima da tabela.' },
   dev: { name: 'Programador', wage: 70, color: 0x5b7f3a, desc: 'Acrescenta funções aos teus serviços, uma de cada vez.' },
@@ -35,7 +36,7 @@ export const FURN = {
   ws: { name: 'Posto de trabalho', price: 950, w: 1.5, d: .8, seat: 1, c: 1, desc: 'Secretária com PC. Dá lugar a mais um empregado e a mais um amigo no computador.' },
   sofa: { name: 'Sofá', price: 480, w: 2.2, d: .9, c: 4, use: 'sofa' }, rug: { name: 'Tapete', price: 160, w: 2.6, d: 1.8, c: 2, flat: 1 },
   bean: { name: 'Pufe', price: 90, w: .85, d: .85, c: 2, use: 'sofa' }, plant: { name: 'Planta grande', price: 75, w: .6, d: .6, c: 2 }, cactus: { name: 'Cato', price: 45, w: .4, d: .4, c: 1 },
-  coffee: { name: 'Bancada de café', price: 390, w: 1.24, d: .6, c: 5, use: 'coffee' }, shelf: { name: 'Estante', price: 260, w: 1.1, d: .38, c: 2 }, lamp: { name: 'Candeeiro de pé', price: 120, w: .45, d: .45, c: 2 },
+  frig: { name: 'Frigorífico', price: 320, w: .72, d: .7, c: 3, use: 'fridge', desc: 'Sandes, sopa, pizza e fruta sem saíres.' }, vendm: { name: 'Máquina de vendas', price: 780, w: .8, d: .8, c: 3, use: 'vend', desc: 'Chocolates e bebidas frescas.' }, water: { name: 'Bebedouro', price: 95, w: .4, d: .4, c: 2, use: 'cooler', desc: 'Água à borla, sempre.' }, coffee: { name: 'Bancada de café', price: 390, w: 1.24, d: .6, c: 5, use: 'coffee' }, shelf: { name: 'Estante', price: 260, w: 1.1, d: .38, c: 2 }, lamp: { name: 'Candeeiro de pé', price: 120, w: .45, d: .45, c: 2 },
   arcade: { name: 'Arcade Chuva de Pacotes', price: 1400, w: .75, d: .85, c: 6, use: 'arcade', desc: 'Apanha os pacotes bons e foge dos vírus.' }, aqua: { name: 'Aquário', price: 1100, w: 1.3, d: .5, c: 7 }, meet: { name: 'Mesa de reuniões', price: 850, w: 2, d: 1.9, c: 4 },
   bar: { name: 'Bar', price: 1900, w: 2.4, d: 1.5, c: 6, use: 'bar', desc: 'Sumos, cerveja, vinho e cocktails.' }, bed: { name: 'Cama', price: 650, w: 1.5, d: 2.1, c: 3, use: 'bed', desc: 'Para dormir a sério. A sós, o tempo passa mais depressa.' },
   arcade2: { name: 'Arcade Quebra-Firewall', price: 1400, w: .75, d: .85, c: 6, use: 'arcade2', desc: 'Parte os blocos todos.' }, arcade3: { name: 'Arcade Cobra de Cabos', price: 1400, w: .75, d: .85, c: 6, use: 'arcade3', desc: 'Cresce sem te enrolares.' },

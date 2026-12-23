@@ -41,6 +41,9 @@ A first-person game for Windows about building and running a data center. You st
 - **Neighbours' computers**: diagnose, solder or clean them at the bench before the owner loses patience.
 - **Clients with faces and memories**: every client is a person with a portrait and a history. Good work brings them back and makes them recommend you; outages make them complain, sometimes in person at your door, or warn others about you. You may also meet them in the street.
 - **Contracts end**: clients renew, haggle, ask for a bigger machine or leave, depending on how happy they are.
+- **A repair hand**: hire someone who works only at the bench. You see what they are fixing and how far along they are, above the bench and on the PC.
+- **Make the warehouse yours**: furniture, plants, a fridge, vending machine and coffee, plus a proper bathroom with a door.
+- **Vehicles**: sell the ones you do not need, and bring any of them home for free.
 - **Bank loans**, noise complaints, burglaries and floods.
 
 ## What you do
@@ -63,7 +66,7 @@ A first-person game for Windows about building and running a data center. You st
 - Write features for your services by putting lines of code in the right order.
 - Decorate and rearrange the office, and upgrade your PC.
 - Watch traffic move along the cables, and see on the PC or tablet which machine uses the network and what is wrong.
-- Look after yourself: hunger, thirst, toilet, energy and drinks. This can be turned off in the settings.
+- Look after yourself: hunger, thirst, toilet, energy and drinks. By default they drop slowly and only show up when needed; a realistic mode and an off switch are in the settings.
 - Use a bathroom that needs aim, flushing, unclogging and mopping. Nearby colleagues hear everything.
 - Earn money your own way: rent out idle servers, mine coins, install solar panels, open the lounge as a coworking space, trade shares or deliver parcels around the city. You choose how many requests come in.
 - Take breaks in the lounge and on the terrace, with a slide, nap pods, a hot tub and a view of the street: three arcade games, a bar, a jukebox, dances, basketball and a timed bike track.

@@ -10,6 +10,7 @@ import { C6 } from './ipnet.js';
 import { C7 } from './isp.js';
 import { C8 } from './biz.js';
 import * as CL from './clients.js';
+import * as RP from './fixer.js';
 import { C12 } from './oldcar.js';
 import { C13 } from './homesrv.js';
 import { C14 } from './admin.js';
@@ -65,7 +66,7 @@ export const C = {
   block(ip) { const d = S().ev.ddos; if (!d) return; if (ip === d.ip) { d.blocked = true; X.stat('ddos'); return { t: 'Ataque bloqueado.', s: 'good' }; } S().rep = Math.max(0, S().rep - .05); return { e: 'Esse era um cliente normal!' }; },
   bkHost(id) { if (!id || X.bkHosts().some(d => d.id === id)) X.setBk(id); }, bkOne(id) { const s = svc(id); if (!s) return; s.bkOn = !s.bkOn; if (!s.bkOn) s.bkD = 0; }, bkAll() { const v = S().svcs.filter(X.canBk), on = !v.every(s => s.bkOn); v.forEach(s => { s.bkOn = on; if (!on) s.bkD = 0; }); }, bkNow() { X.backup(); },
   restore(id, host) { const s = svc(id); if (!s?.lost || !X.dev(host)) return; const e = X.restore(s, host); return e ? { e } : {}; }, scratch(id) { const s = svc(id); if (s?.lost) X.scratch(s); },
-  hire(id) { const p = S().cands.find(c => c.id === id); if (!p) return { e: 'Essa pessoa já não está disponível.' }; if (S().staff.length >= X.staffMax()) return { e: 'Não há lugar. Compra mais um posto de trabalho em Decoração.' }; if (S().money < p.wage) return { e: 'Não tens dinheiro para o primeiro dia.' }; X.pay(-p.wage); S().cands = S().cands.filter(c => c !== p); S().staff.push(p); X.say(`${p.name} começou a trabalhar contigo.`, 'good'); return {}; },
+  hire(id) { const p = S().cands.find(c => c.id === id); if (!p) return { e: 'Essa pessoa já não está disponível.' }; if (p.role === 'rep') { if (RP.team().length >= RP.max()) return { e: 'A bancada já tem quem a trate.' }; if (!RP.ready()) return { e: 'Trata tu dos primeiros computadores. Depois já dá para pagar a alguém.' }; } else if (S().staff.filter(q => q.role !== 'rep').length >= X.staffMax()) return { e: 'Não há lugar. Compra mais um posto de trabalho em Decoração.' }; if (S().money < p.wage) return { e: 'Não tens dinheiro para o primeiro dia.' }; X.pay(-p.wage); S().cands = S().cands.filter(c => c !== p); S().staff.push(p); X.say(`${p.name} começou a trabalhar contigo.`, 'good'); return {}; },
   fire(id) { const p = S().staff.find(c => c.id === id); if (!p) return; S().staff = S().staff.filter(c => c !== p); X.pay(-p.wage); return { t: `${p.name} saiu da empresa.` }; },
   // catálogo e mercado
   plan(id, p) { const s = S(); p ||= {}; const k = p.k === 'site' ? 'site' : 'vps', o = { k, name: clean(p.name, 16) || 'Plano', cpu: [1, 2, 4, 8, 16].includes(+p.cpu) ? +p.cpu : 2, ram: [1, 2, 4, 8, 16, 32, 64].includes(+p.ram) ? +p.ram : 4, disk: [20, 40, 80, 120, 250, 500].includes(+p.disk) ? +p.disk : 40, os: D.OSES.includes(p.os) ? p.os : D.OSES[0], price: int(p.price, 1, 999) }; const e = s.plans.find(q => q.id === id); if (e) { e.name = o.name; e.price = o.price; return { t: 'Plano atualizado.' }; } if (s.plans.length >= 6) return { e: 'O catálogo leva 6 planos.' }; s.plans.push({ id: X.nid('l'), on: true, ...o }); return { t: `${o.name} está à venda.`, s: 'good', ok: 1 }; },
@@ -86,7 +87,7 @@ export const C = {
   unclog(i) { const t = S().wcs[i]; if (!t?.k) return; t.k = 0; t.c = Math.min(t.c, 2); X.stat('unclog'); return { t: 'Desentupida. Agora puxa o autoclismo.', s: 'plop' }; },
   disco() { S().disco = !S().disco; if (S().disco) X.stat('disco'); return { ok: 1 }; },
   juke() { S().juke = !S().juke; }, ride(id, w) { const f = S().furn.find(f => f.id === id && E.FURN[f.type].bike); if (!f || f.by) return { e: 'Alguém já vai nessa bicicleta.' }; f.by = clean(w, 16) || '?'; return { ok: 1 }; }, park(id, x, z, a) { const f = S().furn.find(f => f.id === id); if (!f) return; delete f.by; if (Number.isFinite(+x + +z + +a)) { f.x = Math.max(-6.5, Math.min(TER.x1, +x)); f.z = Math.max(-5, Math.min(TER.z1, +z)); f.a = +a; } },
-  speed() { S().speed = { 1: 2, 2: 4, 4: 1 }[S().speed] || 1; X.say('Velocidade ×' + S().speed); }, company(n) { S().name = clean(n, 16) || 'A minha empresa'; },
+  wcDoor() { S().wcd = S().wcd ? 0 : 1; return { s: 'slide' }; }, speed() { S().speed = { 1: 2, 2: 4, 4: 1 }[S().speed] || 1; X.say('Velocidade ×' + S().speed); }, company(n) { S().name = clean(n, 16) || 'A minha empresa'; },
   ...C5, ...C6, ...C7, ...C8, ...C9, ...C10, ...CL.C11, ...C12, ...C13, ...C14,
 };
 export function exec(op, args) { const f = Object.hasOwn(C, op) && C[op]; if (!f) return { e: 'Ação desconhecida.' }; let r; try { r = f(...(Array.isArray(args) ? args : [])) || {}; } catch (e) { console.error('cmd', op, e); r = { e: 'Não resultou.' }; } X.touch(); X.recompute(); return r; }
