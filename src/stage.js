@@ -52,9 +52,12 @@ export function sleeping() { const s = S(); return s.bed.length > 0 && s.bed.len
 export function tick(m, t0) { const s = S(), t = s.t; if (t0 < 540 && t >= 540 && !open()) X.say('São 9 horas. Está na hora de entrar ao serviço.', 'info'); if (t0 < 1080 && t >= 1080 && open()) X.say('São 18 horas. Já podes sair, ou ficar a fazer horas.', 'info');
   if (t0 < 480 && t >= 480 && s.bed.length) { s.bed = []; s.wake++; }
   if (s.ord && (s.ord.t -= m) <= 0) { const o = s.ord; s.ord = null; if (byCar()) { s.dq.push({ food: o.in }); X.say('A comida vem a chegar de carrinha.', 'good'); return; } const p = drop0(); s.drops.push({ id: X.nid('k'), k: 'saco', in: o.in, x: p[0], z: p[1] }); X.say('Chegou a comida. O saco está à entrada.', 'good'); X.LV.bell = 1; }
+  // um passo que precisa de um computador na bancada nunca pode ficar sem nenhum
+  if (lacks()) { s.wt = (s.wt || 0) + m; const h = s.t / 60; if (s.wt > 8 && (open() || h >= 8 && h < 20)) { s.wt = 0; ticket(s.g1 === 7 ? 'build' : s.g1 === 1 ? 'hw' : undefined); } } else s.wt = 0;
   if (open() && s.stage < 3 && s.g1 > 1) { s.nextTik -= m * 3 * (s.ad > s.day ? 1.9 : 1); if (prim() && s.g1 === 7 && !s.tik.some(q => q.k === 'build')) ticket('build'); if (s.nextTik <= 0) { s.nextTik = (s.stage === 1 ? 210 : 640) + Math.random() * 380; if (s.tik.filter(q => !q.out).length < 4) ticket(); } }
   for (const q of [...s.tik]) if ((q.exp -= m) <= 0) { s.tik = s.tik.filter(k => k !== q); s.rep = Math.max(0, s.rep - .06); X.say(`${q.who} fartou-se de esperar e levou ${art(q)} ${q.pc}.`, 'bad'); }
   if (s.stage < 3 && X.RT.w / 1000 > st().kw && !s.ev.cut) { s.ev.cut = 45; s.ev.cutT = 0; X.touch(); X.say(`Disparou o quadro: este sítio só aguenta ${String(st().kw).replace('.', ',')} kW. Desliga máquinas ou muda de instalações.`, 'bad'); } }
+export const lacks = () => { const s = S(); return s.stage === 1 && (s.g1 === 7 ? !s.tik.some(q => q.k === 'build') : (s.g1 === 1 || s.g1 === 6) && !s.tik.length); };
 export const drop0 = () => st().drop || [9.4, 15.1];
 export function newDay() { const s = S(); s.sum = { d: s.day - 1, i: s.hist.at(-1)?.i || 0, o: s.hist.at(-1)?.o || 0, p: s.td || {} }; s.td = {}; for (const w of Object.keys(s.duty)) { const m = leave(w, 1); if (m) X.note(m); }
   if (s.debt > 0) { const c = Math.min(s.debt, Math.ceil(s.loan / 20)); X.pay(-c); s.debt = Math.max(0, s.debt - c); X.note(`Prestação do banco: ${c} €.`); if (!s.debt) X.say('Acabaste de pagar o empréstimo.', 'good'); }
@@ -122,7 +125,7 @@ export const C10 = {
 // ---------- primeiros passos na garagem ----------
 export const G1 = [
   ['Entra ao serviço', 'O relógio de ponto está ao lado da porta de casa. Aponta e carrega em E. Enquanto estás ao serviço, os clientes procuram-te e ganhas ordenado.', () => open(), 'clock'],
-  ['O primeiro computador', 'Deixaram-te um computador avariado. Vai à bancada, carrega em E e repara-o.', () => (S().st.pcfix || 0) > 0, 'bench'],
+  ['O primeiro computador', 'Deixaram-te um computador avariado. Vai à bancada, carrega em E e repara-o. Se falhares, podes tentar outra vez.', () => (S().st.pcfix || 0) > 0, 'bench'],
   ['Arruma a garagem', 'Pega em três coisas velhas (E) e leva-as aos contentores, lá fora à direita. Com a garagem limpa, os vizinhos dão mais gorjetas.', () => (S().st.trash || 0) > 2, 'gate'],
   ['Come qualquer coisa', 'Sai pelo portão: o Mini Mercado é a porta ao lado, à direita. B abre a mochila. Também podes encomendar com K.', () => (S().st.food || 0) > 0, 'gate'],
   ['Vai a casa de um cliente', 'Carrega em K, aceita uma assistência e leva a carrinha, que está à porta.', () => (S().st.job || 0) > 0, 'gate'],
@@ -131,5 +134,5 @@ export const G1 = [
   ['Monta um computador de raiz', 'Um vizinho trouxe as peças numa caixa. Monta-as na bancada, pela ordem certa.', () => (S().st.built || 0) > 0, 'bench'],
 ];
 export function g1tick() { const s = S(); if (s.stage !== 1 || s.g1 >= G1.length || !G1[s.g1][2]()) return false; s.g1++; X.stat('g1'); if (s.g1 === 1 && !s.tik.length) ticket('hw'); if (s.g1 === 4) s.nextJob = 0; if (s.g1 === G1.length) X.say('Já te conhecem no bairro. Junta dinheiro para o armazém: é lá que vais ter os primeiros servidores.', 'good'); return true; }
-export const tut = () => { const s = S(); return s.stage === 1 && s.g1 < G1.length ? { t: G1[s.g1], n: s.g1 + 1, of: G1.length } : prim() ? { t: ['Junta para o armazém', `Tens ${Math.max(0, Math.floor(s.money))} de ${ST[2].price} €, reputação ${s.rep.toFixed(1).replace('.', ',')} de ${String(ST[2].rep).replace('.', ',')} e ${Math.min(works(), ST[2].n)} de ${ST[2].n} trabalhos. No PC: Empresa, Instalações.`], n: G1.length + 1, of: G1.length + 1 } : X.TUT[s.tut] ? { t: X.TUT[s.tut], n: s.tut + 1, of: X.TUT.length } : null; };
+export const tut = () => { const s = S(); return s.stage === 1 && s.g1 < G1.length ? { t: lacks() ? [G1[s.g1][0], 'O cliente levou o que cá tinha. Vem já outro a caminho: espera um pouco e volta à bancada.', G1[s.g1][2], G1[s.g1][3]] : G1[s.g1], n: s.g1 + 1, of: G1.length } : prim() ? { t: ['Junta para o armazém', `Tens ${Math.max(0, Math.floor(s.money))} de ${ST[2].price} €, reputação ${s.rep.toFixed(1).replace('.', ',')} de ${String(ST[2].rep).replace('.', ',')} e ${Math.min(works(), ST[2].n)} de ${ST[2].n} trabalhos. No PC: Empresa, Instalações.`], n: G1.length + 1, of: G1.length + 1 } : X.TUT[s.tut] ? { t: X.TUT[s.tut], n: s.tut + 1, of: X.TUT.length } : null; };
 void SPOT;
