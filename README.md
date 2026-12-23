@@ -88,7 +88,8 @@ A first-person game for Windows about building and running a data center. You st
 - Look after yourself: hunger, thirst, toilet, energy and drinks. By default they drop slowly and only show up when needed; a realistic mode and an off switch are in the settings.
 - Use a bathroom that needs aim, flushing, unclogging and mopping. Nearby colleagues hear everything.
 - Earn money your own way: rent out idle servers, mine coins, install solar panels, open the lounge as a coworking space, trade shares or deliver parcels around the city. You choose how many requests come in.
-- Take breaks in the lounge and on the terrace, and fill them with a slide, nap pods, a hot tub, three arcade games, a bar, a jukebox, dances, basketball and a timed bike track.
+- Hire a receptionist who greets visitors, calms down unhappy clients and picks up the phone.
+- Take breaks in the lounge and on the terrace, and fill them with a slide, nap pods, a hot tub you can use in swimwear, three arcade games, a bar, a jukebox, dances, basketball and a timed bike track.
 - Play pool, darts and table football against a friend or the computer.
 - Adopt a cat, and restore old computers for the showcase.
 - Follow a chain of goals, collect achievements and beat the office records.

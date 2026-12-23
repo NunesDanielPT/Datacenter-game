@@ -190,6 +190,19 @@ pt=garment(p,'pants',lambda c,M:c[1]<wa+.035 and arm(M)<.2 and c[1]>.09,lambda V
 for o,h in hems.items(): Fp=[q for q in pt[1] if pt[0][q][:,1].mean()<h+.016]; u=np.array(sorted({i for q in Fp for i in q})); m={v:i for i,v in enumerate(u)}; hems[o]=(pt[0][u],[[m[i] for i in q] for q in Fp],pt[2][u])
 hi=max(hems,key=lambda o:hems[o][0][:,1].max()); part('pants',*hems[hi][:2],'pants',hems[hi][2],out=1,rough=.88); PARTS[-1]['cut']={int(o):float(v[0][:,1].max()) for o,v in hems.items()}
 trims('pants',pt,'pants',lambda c:.022 if c[1]<.4 else 0,.85,out=.001,thick=.005)
+# Fato de banho: calções para ele, fato inteiro para ela; a pele que fica tapada não existe no modelo
+leg=lambda M:M[3:7].sum(); cy=min(p.lj[0][0][1],p.lj[1][0][1])-.075; shx=abs(p.nj[0][0][0])
+if f:
+  ct=nky-.165; keep=lambda c,M:c[1]>cy-.045 and ((arm(M)<.25 and c[1]<ct) or (arm(M)<.7 and c[1]>=ct-.02 and shx*.34<abs(c[0])<shx*.74 and c[1]<nky+.05))
+  sw=garment(p,'banho',keep,lambda V:np.full(len(V),.004),-.02,lambda V:np.clip((V[:,1]-(ct-.03))/.03,0,1)*.9,frames=FR,stiff=12)
+else: sw=garment(p,'banho',lambda c,M:cy-.17<c[1]<wa+.055 and arm(M)<.2,lambda V:.008+.016*(1-sm(cy-.17,cy+.05,V[:,1])),.03,lambda V:np.clip((V[:,1]-(wa-.06))/.04,0,1),frames=FR)
+part('o5',sw[0],sw[1],'shirt',sw[2],out=1,rough=.6); trims('o5',sw,'shirt',lambda c:.012 if f else (.018 if c[1]<cy else .026),.8,out=.001,thick=.003)
+used=set(map(tuple,Hf+Hn+Hs)); bs=BVHTree.FromPolygons([tuple(q) for q in sw[0]],sw[1]); NB=normals(P[:13380],BF); hid=np.zeros(13380,bool)
+for i in range(13380):
+  if PB[i][1]<nky+.03: h=bs.ray_cast(Vector(PB[i]-NB[i]*.004),Vector(NB[i]),.07); hid[i]=h[0] is not None
+Fb=[q for q in BF if tuple(q) not in used and not all(hid[i] for i in q)]; adj={}
+u=np.array(sorted({i for q in Fb for i in q})); m={v:i for i,v in enumerate(u)}; Fb=[[m[i] for i in q] for q in Fb]; Xb=P[u]; Xs=smooth_attr(Fb,len(u),Xb,8); w=(sm(wa+.02,wa+.08,Xb[:,1])*(1-sm(nky-.09,nky-.05,Xb[:,1]))*(p.M[u][:,7:].sum(1)<.1))[:,None]; bd=cKDTree(Xb[sorted({i for l in border(Fb) for i in l})]).query(Xb)[0]; w=w*sm(.004,.05,bd)[:,None]; Xb=Xb*(1-w)+Xs*w
+part('o5',Xb,Fb,'skin',p.M[u],sh[u],u,False,.55,.4,1); print('banho',len(Fb),hid.sum())
 for i in(0,1):
   a,b,ls=shoe(p,i,P,0); part('shoes',*a,'sole',rig(len(a[0]),f'll{i}'),keys=False,rough=.7); part('shoes',*b,'shoe',rig(len(b[0]),f'll{i}'),keys=False,rough=.55)
   for q in ls: part('shoes',*q,'white',rig(len(q[0]),f'll{i}'),np.full((len(q[0]),3),.95),keys=False,lod=.0)
