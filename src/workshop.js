@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { Build, MAT, canvasTex } from './models.js';
 import * as GX from './gfx.js';
+import * as KT from './kit.js';
 import * as X from './sim.js';
 import * as D from './data.js';
 import * as FX from './fix.js';
@@ -19,18 +20,11 @@ export function build(scene, solid, lampMat) { const { x0, x1, z0, z1, h } = BOX
   // luz
   const lb = new Build(); for (const x of [-12, -10.3, -8.6]) lb.box(x, h - .012, 2.2, .2, .02, 3.6, 0xffffff); lb.box(BENCH[0] - .2, 2.02, BENCH[1], .06, .03, 2.2, 0xffffff); scene.add(new THREE.Mesh(lb.geo(), lampMat)); g.box(BENCH[0] - .2, 2.05, BENCH[1], .1, .03, 2.3, IR); lamp = new THREE.PointLight(0xf4f8ff, 7, 9, 1.7); lamp.position.set(-10.4, 2.45, 2.4); scene.add(lamp);
   // estantes: cima e baixo, com caixas
-  const [sx, sz] = SHELF; for (const cx of [sx - 1.45, sx + .75]) { for (const y of [.12, .68, 1.24, 1.8]) { w.m = T.oak; w.box(cx, y, sz, 2, .035, .5, 0xb88a56); w.m = 0; g.box(cx, y - .03, sz - .245, 2.04, .05, .02, 0xd8622b); } for (const e of [-1, 1]) for (const q of [-.22, .22]) g.box(cx + e * 1.0, 1.05, sz + q, .045, 2.1, .045, 0x35506b); }
+  const [sx, sz] = SHELF; const Q = (n, col, x, y, z, ry = 0) => { const m = KT.piece(n, col); m.position.set(x, y, z); m.rotation.y = ry; scene.add(m); return m; }; for (const cx of [sx - 1.45, sx + .75]) Q('rack', 0x2f5f8f, cx, 0, sz, Math.PI); Q('goodB', 0xffffff, sx + .75, 0, sz, Math.PI);
   const lab = (t, c, x, y) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.7, .2), new THREE.MeshStandardMaterial({ map: canvasTex(768, 90, (q, W, H) => { q.fillStyle = c; q.fillRect(0, 0, W, H); q.fillStyle = '#fff'; q.font = '700 52px Bahnschrift,Arial'; q.textAlign = 'center'; q.fillText(t, W / 2, 63); }), roughness: .7 })); m.position.set(x, y, sz - .2); m.rotation.y = Math.PI; scene.add(m); }; lab('AVARIADOS', '#a8321f', sx - 1.45, 2.24); lab('PEÇAS E COMPONENTES', '#1f7a4a', sx + .75, 2.24);
-  const BC = [0x2f6fde, 0xd8392f, 0xf2c230, 0x2fa35a, 0x8d9498, 0xf08a2c]; for (let r = 0; r < 2; r++) for (let i = 0; i < 8; i++) { const x = sx - .13 + i * .25, y = 1.26 + r * .56; g.box(x, y + .09, sz - .05, .22, .16, .34, BC[(i + r * 3) % 6]); g.box(x, y + .12, sz - .225, .15, .05, .006, 0xffffff); }
   // bancada de reparação
-  const [bx, bz] = BENCH; w.m = T.oak; w.box(bx, .9, bz, .85, .06, 3, OAK); w.m = 0; w.m = T.leather; w.box(bx + .05, .935, bz - .2, .62, .008, 1.5, 0x2a5fa0); w.m = 0; for (const e of [-1.42, 1.42]) for (const q of [-.36, .36]) g.box(bx + q, .44, bz + e, .06, .88, .06, 0x4a5154); g.box(bx - .02, .22, bz, .74, .03, 2.8, 0x4a5154); g.box(bx, .62, bz + 1.05, .74, .5, .7, 0x35506b); for (let i = 0; i < 4; i++) { g.box(bx + .375, .8 - i * .12, bz + 1.05, .012, .1, .64, 0x4a6f8f); g.box(bx + .39, .8 - i * .12, bz + 1.05, .02, .015, .2, 0xc9cdd1); }
-  // painel de ferramentas
-  g.box(x0 + .02, 1.55, bz, .03, .82, 2.8, 0x3c4a50); for (let i = 0; i < 9; i++) { const z = bz - 1.2 + i * .2; g.cyl(x0 + .06, 1.72, z, .016, .16, 'y', BC[i % 6], 10); g.cyl(x0 + .06, 1.57, z, .006, .18, 'y', 0xc9cdd1, 8); } for (const [z, c] of [[.75, 0xd8392f], [.95, 0x2f6fde], [1.15, 0xf2c230]]) for (const e of [-.025, .025]) g.add(new THREE.BoxGeometry(.02, .22, .022), new M4().makeRotationX(e * 6).setPosition(x0 + .06, 1.62, bz + z + e), c);
-  // estação de solda, multímetro, osciloscópio e lupa
-  g.box(bx - .2, 1.02, bz - 1.15, .3, .17, .26, 0x24425f); g.box(bx - .045, 1.04, bz - 1.15, .01, .07, .14, 0x0b1a10); g.box(bx - .038, 1.04, bz - 1.15, .004, .035, .09, 0x4adf7a); g.cyl(bx + .08, .97, bz - 1.2, .05, .05, 'y', IR, 16); g.add(new THREE.CylinderGeometry(.011, .015, .2, 10).rotateZ(.7), new M4().makeTranslation(bx + .07, 1.06, bz - 1.2), 0xf08a2c); g.cyl(bx + .15, .95, bz - 1, .035, .03, 'y', 0xc9cdd1, 16);
-  g.box(bx - .22, 1.06, bz + .72, .2, .24, .36, 0xdfe2e0); g.box(bx - .115, 1.09, bz + .67, .01, .14, .2, 0x07141a); for (let i = 0; i < 14; i++) g.box(bx - .108, 1.09 + Math.sin(i * .9) * .045, bz + .585 + i * .013, .004, .012, .012, 0x4adf7a); g.box(bx + .12, .955, bz + .75, .1, .035, .17, 0xf2c230); g.box(bx + .12, .975, bz + .71, .07, .006, .06, 0x9fb7a4); g.cyl(bx + .12, .976, bz + .79, .02, .008, 'y', IR, 14);
-  g.cyl(bx - .32, 1.25, bz - .7, .014, .64, 'y', 0xc9cdd1, 8); g.add(new THREE.CylinderGeometry(.012, .012, .5, 8).rotateZ(1.2), new M4().makeTranslation(bx - .1, 1.6, bz - .55), 0xc9cdd1); g.add(new THREE.TorusGeometry(.1, .018, 10, 26).rotateX(Math.PI / 2), new M4().makeTranslation(bx + .13, 1.5, bz - .5), 0xf4f4f0); { const l = new THREE.Mesh(new THREE.CircleGeometry(.095, 24).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xdcefee, transparent: true, opacity: .25, roughness: .02 })); l.position.set(bx + .13, 1.5, bz - .5); scene.add(l); }
-  { const b = new Build(); b.box(bx + .1, .955, bz - .25, .24, .014, .34, 0x1f5a34); for (let i = 0; i < 10; i++) b.box(bx + .02 + (i % 4) * .05, .97, bz - .37 + Math.floor(i / 4) * .1, .025 + (i % 3) * .01, .018, .03, [0x15181a, 0x8d9498, 0x3a4a8a][i % 3]); b.cyl(bx - .3 + .75, .45, bz + .1, .19, .05, 'y', 0x24272a, 22); b.cyl(bx + .45, .22, bz + .1, .03, .44, 'y', 0x8d9498); add(new THREE.Mesh(b.geo(), MAT.matte)); }
+  const [bx, bz] = BENCH; Q('bigb3', 0xffffff, bx, 0, bz, Math.PI / 2); Q('stoolw', 0xc9442f, bx + .78, 0, bz + .1); Q('extg', 0xffffff, x0 + .13, .5, z0 + 1.2, Math.PI / 2);
+  { const b = new Build(); b.box(bx + .1, .955, bz - .25, .24, .014, .34, 0x1f5a34); for (let i = 0; i < 10; i++) b.box(bx + .02 + (i % 4) * .05, .97, bz - .37 + Math.floor(i / 4) * .1, .025 + (i % 3) * .01, .018, .03, [0x15181a, 0x8d9498, 0x3a4a8a][i % 3]); add(new THREE.Mesh(b.geo(), MAT.matte)); }
   // carrinho e extintor
   g.box(-7.75, .28, -.6, .02, .02, .02, IR); add(new THREE.Mesh(w.geo(), MAT.matte)); add(new THREE.Mesh(g.geo(), MAT.rack)); 
   // fachada por fora

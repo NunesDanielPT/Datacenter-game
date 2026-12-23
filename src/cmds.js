@@ -9,6 +9,7 @@ import { C5 } from './jobs.js';
 import { C6 } from './ipnet.js';
 import { C7 } from './isp.js';
 import { C8 } from './biz.js';
+import * as CL from './clients.js';
 import { C10, deny, buyFood, st as stg, small, arrive, byCar } from './stage.js';
 import { C9, shelve, lose } from './fix.js';
 const S = () => X.S, clean = (s, n = 18) => String(s ?? '').replace(/[<>&"'`]/g, '').trim().slice(0, n), int = (v, a, b) => Math.max(a, Math.min(b, Math.round(+v) || 0));
@@ -54,7 +55,7 @@ export const C = {
   refuse(id) { S().reqs = S().reqs.filter(r => r.id !== id || r.exp > 5000); }, nego(id, up) { const q = req(id); if (!q || q.exp > 5000 || ![.1, .25].includes(up)) return; const e = X.nego(q, up); return e ? { e } : {}; },
   launch(tpl, host, f) { const o = D.OWN[tpl]; if (!o || o.lvl > X.level() || S().svcs.some(s => s.k === 'own' && s.tpl === tpl)) return; if (!o.lines.every((l, i) => String(f['l' + i]) === String(l[2]))) return { e: 'O código tem erros. Vê as linhas a vermelho.' }; if (!X.fits(host, o).every(k => k.ok)) return { e: 'Não cabe nesse servidor.' }; if (f.open !== false) S().fw[o.port] = true; X.launchOwn(tpl, host); return {}; },
   feat(id, k, order) { const s = svc(id); if (s?.k !== 'own' || !E.FEATS[k]) return; if (!E.FEATS[k].lines.every((_, i) => order?.[i] === i)) return { e: 'O código ainda não funciona.' }; return X.addFeat(s, k) ? { ok: 1, s: 'good' } : {}; },
-  end(id) { const s = svc(id); if (s) X.endSvc(s); }, price(id, v) { const s = svc(id); if (s?.k === 'own') s.price = Math.max(.1, Math.min(50, +v || 1)); },
+  end(id) { const s = svc(id); if (s) { CL.left(s, 'end'); X.endSvc(s); } }, price(id, v) { const s = svc(id); if (s?.k === 'own') s.price = Math.max(.1, Math.min(50, +v || 1)); },
   os(id, prof) { const d = X.dev(id); if (!d || d.os === 1 || d.osT > 0 || !X.RT.d[id].pw) return; d.prof = E.PROFILES[prof] ? prof : 'geral'; d.osT = 9; }, boot(id) { const d = X.dev(id); if (!d || !X.RT.d[id].mgmt || d.svc) return; X.reboot(d); return { t: d.name + ' a reiniciar.' }; },
   update(id) { const all = id === '*'; if (all && S().pcl < 2) return; for (const d of S().devs) if ((all ? X.needUpd(d) : d.id === id) && d.os === 1 && !(d.osT > 0) && !d.svc && X.RT.d[d.id].pw) { d.updg = 1; d.osT = 4; } },
   raid(id, v) { const d = X.dev(id); if (d?.raid && [5, 6, 10].includes(+v) && !X.exclusive(d)) d.raid = +v; }, port(p) { if (D.PORTS[p]) S().fw[p] = !S().fw[p]; },
@@ -83,6 +84,6 @@ export const C = {
   disco() { S().disco = !S().disco; if (S().disco) X.stat('disco'); return { ok: 1 }; },
   juke() { S().juke = !S().juke; }, ride(id, w) { const f = S().furn.find(f => f.id === id && E.FURN[f.type].bike); if (!f || f.by) return { e: 'Alguém já vai nessa bicicleta.' }; f.by = clean(w, 16) || '?'; return { ok: 1 }; }, park(id, x, z, a) { const f = S().furn.find(f => f.id === id); if (!f) return; delete f.by; if (Number.isFinite(+x + +z + +a)) { f.x = Math.max(-6.5, Math.min(TER.x1, +x)); f.z = Math.max(-5, Math.min(TER.z1, +z)); f.a = +a; } },
   speed() { S().speed = { 1: 2, 2: 4, 4: 1 }[S().speed] || 1; X.say('Velocidade ×' + S().speed); }, company(n) { S().name = clean(n, 16) || 'Datahall'; },
-  ...C5, ...C6, ...C7, ...C8, ...C9, ...C10,
+  ...C5, ...C6, ...C7, ...C8, ...C9, ...C10, ...CL.C11,
 };
 export function exec(op, args) { const f = Object.hasOwn(C, op) && C[op]; if (!f) return { e: 'Ação desconhecida.' }; { const e = deny(op); if (e) return { e }; } let r; try { r = f(...(Array.isArray(args) ? args : [])) || {}; } catch (e) { console.error('cmd', op, e); r = { e: 'Não resultou.' }; } X.touch(); X.recompute(); return r; }

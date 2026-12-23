@@ -92,7 +92,7 @@ class Builder:
     d=r[1]*dep; loft([ring(1.13,-.09),ring(1.13,.002),ring(1.10,.012),ring(1.03,.014),ring(.99,.004)],mr); loft([ring(1.,.004)]+[ring(math.cos(t),.004+d*math.sin(t)) for t in(.25,.5,.8,1.1,1.35)],ml,np.array(c)+n*(.004+d))
   def lathe(s,m,prof,c,ax='x',n=40,mir=False,close=False):
     n=dn(n*.8,6)
-    a=np.linspace(0,2*np.pi,n+1)[:-1]; V=np.array([[h,r*math.cos(t),r*math.sin(t)] for h,r in prof for t in a]); k=len(prof); F=[[j*n+i,j*n+(i+1)%n,(j+1)*n+(i+1)%n,(j+1)*n+i] for j in range(k-1) for i in range(n)]; V=V if ax=='x' else V[:,[1,0,2]] if ax=='y' else V[:,[1,2,0]]; V=V+np.array(c); F=[f for f in F if V[f][:,1].min()>-.005] if m=='dark' else F; (s.mirror if mir else s.add)(m,V,F)
+    a=np.linspace(0,2*np.pi,n+1)[:-1]; V=np.array([[h,r*math.cos(t),r*math.sin(t)] for h,r in prof for t in a]); k=len(prof); F=[[j*n+i,j*n+(i+1)%n,(j+1)*n+(i+1)%n,(j+1)*n+i] for j in range(k-1) for i in range(n)]; V=V if ax=='x' else V[:,[1,0,2]] if ax=='y' else V[:,[1,2,0]]; V=V+np.array(c); F=[f for f in F if V[f][:,1].min()>-.005] if m=='dark' else F; F=[f[::-1] for f in F] if ax=='y' else F; (s.mirror if mir else s.add)(m,V,F)
   def rbox(s,m,c,d,r=.02,rot=None,seg=3,mir=False):
     seg=max(1,int(seg*DET+.3)-(0 if DET>.7 else 1)); 
     if DET<.5 and max(d)<.13: return

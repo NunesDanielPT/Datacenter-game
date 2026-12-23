@@ -4,6 +4,9 @@ A first-person game for Windows about building and running a data center. You st
 
 ![The garage where every career starts](docs/garage.jpg)
 
+![A client dropping by to talk about an outage](docs/client-visit.jpg)
+![The office, with your own furniture](docs/office.jpg)
+![A corner building in the city](docs/corner.jpg)
 ![Home street, with your house and garage](docs/street.jpg)
 ![Fire crew at work on a normal afternoon](docs/fire.jpg)
 ![Star visiting the pedestrian street](docs/star.jpg)
@@ -29,6 +32,7 @@ A first-person game for Windows about building and running a data center. You st
 - **Two kinds of money**: the company account, and what each player has in their pocket. Wages are paid when you clock out. The host decides which friends may use company money.
 - **Backpack**: buy food at the corner shop or order it from the tablet, and drop things for a friend to pick up.
 - **Neighbours' computers**: diagnose, solder or clean them at the bench before the owner loses patience.
+- **Clients with faces and memories**: every client is a person with a portrait and a history. Good work brings them back and makes them recommend you; outages make them complain, sometimes in person at your door, or warn others about you. You may also meet them in the street.
 - **Contracts end**: clients renew, haggle, ask for a bigger machine or leave, depending on how happy they are.
 - **Bank loans**, noise complaints, burglaries and floods.
 

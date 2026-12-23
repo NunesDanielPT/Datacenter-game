@@ -85,7 +85,7 @@ export const LEVEL_NAME = ['Garagem', 'Alojamento', 'Profissional', 'Colocation'
 
 const NAMES = ['Mariana Lopes', 'Rui Figueira', 'Inês Prata', 'Tiago Queirós', 'Helena Moura', 'Vasco Teles', 'Carla Simões', 'Nuno Barreto', 'Sofia Rebelo', 'Artur Pinhal', 'Joana Castelo', 'Bruno Sequeira'];
 const FIRMS = ['Padaria Forno Novo', 'Clínica Vale Verde', 'Oficina Três Rodas', 'Editora Farol', 'Surf da Ria', 'Contas Certas Lda', 'Rádio Planalto', 'Hotel Penedo', 'Quinta da Lousa', 'Ginásio Tração'];
-const BIG = ['NuvemMar', 'BancoFicha', 'VideoTeia', 'Saúde Norte', 'Transportes Lince', 'Arquivo Nacional do Som', 'Observatório do Céu'];
+export const BIG = ['NuvemMar', 'BancoFicha', 'VideoTeia', 'Saúde Norte', 'Transportes Lince', 'Arquivo Nacional do Som', 'Observatório do Céu'];
 const R = a => a[Math.floor(Math.random() * a.length)];
 const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 
