@@ -1,9 +1,9 @@
 // Planta da cidade: ruas, lotes e sítios especiais. Sem 3D, para as regras também a poderem usar.
 import { CX, SITES } from './data4.js';
-export const ROADS = [-62, 0, 62], HALF = 4.5, WALK = 3, EDGE = 112, BL = [[-112, -66.5], [-57.5, -4.5], [4.5, 57.5], [66.5, 112]];
+export const ROADS = [-124, -62, 0, 62, 136], HALF = 4.5, WALK = 3, EDGE = 186, BL = [[-174, -128.5], [-119.5, -66.5], [-57.5, -4.5], [4.5, 57.5], [66.5, 131.5], [140.5, 186]], NB = BL.length;
 // cada quarteirão tem lotes virados a norte (d=-1) e a sul (d=1)
-export const LOTS = []; for (let bx = 0; bx < 4; bx++) for (let bz = 0; bz < 4; bz++) { const [a, b] = BL[bx], n = bx % 3 ? 3 : 2, w = (b - a - 2 * WALK) / n; for (const d of [-1, 1]) { if ((bz === 0 && d < 0) || (bz === 3 && d > 0)) continue; if (bx === 2 && bz === 1 || bx === 3 && bz === 3) continue; for (let i = 0; i < n; i++) LOTS.push({ bx, bz, d, i, x: CX + a + WALK + w * (i + .5), z: d < 0 ? BL[bz][0] + WALK + 6.5 : BL[bz][1] - WALK - 6.5, w: w - .8, dp: 13 }); } }
-const at = (bx, bz, d, i) => LOTS.find(l => l.bx === bx && l.bz === bz && l.d === d && l.i === i);
+export const LOTS = []; for (let bx = 0; bx < NB; bx++) for (let bz = 0; bz < NB; bz++) { const [a, b] = BL[bx], n = bx % 5 ? 3 : 2, w = (b - a - 2 * WALK) / n; for (const d of [-1, 1]) { if ((bz === 0 && d < 0) || (bz === NB - 1 && d > 0)) continue; if (bx === 3 && bz === 2 || bx === 4 && bz === 4) continue; for (let i = 0; i < n; i++) LOTS.push({ bx, bz, d, i, x: CX + a + WALK + w * (i + .5), z: d < 0 ? BL[bz][0] + WALK + 6.5 : BL[bz][1] - WALK - 6.5, w: w - .8, dp: 13 }); } }
+const at = (bx, bz, d, i) => LOTS.find(l => l.bx === bx + 1 && l.bz === bz + 1 && l.d === d && l.i === i);
 const S = { gar: at(2, 2, 1, 1), conv: at(2, 2, 1, 0), arm: at(3, 2, 1, 0), hq: { x: 1092, z: 82, w: 34, d: -1 }, shop: at(1, 1, 1, 0), junk: at(3, 2, -1, 1), cafe: at(1, 1, 1, 2), fuel: at(2, 2, -1, 2), pad: at(2, 2, -1, 0), cli: at(0, 1, 1, 0), esc: at(0, 2, -1, 1), gin: at(1, 0, 1, 1), hot: at(2, 0, 1, 1), mus: at(3, 0, 1, 0), ofi: at(0, 3, -1, 1), seg: at(1, 3, -1, 1), sup: at(2, 3, -1, 1), tea: at(3, 1, 1, 0) }; for (const k in S) S[k].k = k;
 export const SPOT = S; export const OFF3 = [1083.5, 75.7], inHQ = (x, z, m = 0) => { const a = x - OFF3[0], b = z - OFF3[1]; return a > -14.2 - m && a < 19.4 + m && b > -6.3 - m && b < 17.3 + m || a > 18.9 - m && a < 43.3 + m && b > 5 - m && b < 30.2 + m; };
 export const doorOf = k => k === 'hq' ? [1076, 99] : [S[k].x, S[k].z + S[k].d * (6.5 + 1.2)];

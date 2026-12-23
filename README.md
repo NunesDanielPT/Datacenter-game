@@ -4,6 +4,9 @@ A first-person game for Windows about building and running a data center. You st
 
 ![The garage where every career starts](docs/garage.jpg)
 
+![Home street, with your house and garage](docs/street.jpg)
+![The park and the city around it](docs/park.jpg)
+![Inside the supermarket](docs/supermarket.jpg)
 ![The delivery van drops your order outside](docs/delivery.jpg)
 ![The old warehouse, second stage](docs/warehouse.jpg)
 ![Back of a rack with individual ports and cables](docs/rack-ports.jpg)
@@ -73,6 +76,7 @@ A doorway in the west wall of the server room leads to a separate room:
 | Key | Action |
 | --- | --- |
 | WASD, Shift | Walk, run |
+| Space | Jump |
 | C | Crouch |
 | Mouse wheel | Zoom |
 | E or left click | Use, pick up, connect a cable |
@@ -96,6 +100,8 @@ A doorway in the west wall of the server room leads to a separate room:
 | M | Sell what you are carrying |
 | H | Help |
 | F11 | Full screen |
+
+Every key can be changed in Settings, Keys. Settings also cover graphics, view distance, traffic and people, frame limit, sound, mouse, crosshair, and game options.
 
 ## Multiplayer
 
