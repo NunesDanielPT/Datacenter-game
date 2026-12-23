@@ -61,4 +61,4 @@ for i in range(9):
   t=i/8
   for j in range(13): u=j/6-1; w=.115*(1-.35*t**2); V.append((u*w,1.08+.25*t,.625-.13*t-.055*u*u))
 F=[[i*13+j,i*13+j+1,i*13+j+14,i*13+j+13] for i in range(8) for j in range(12)]; b.add('wind',np.array(V),F); b.add('wind',np.array(V)-[0,0,.004],[f[::-1] for f in F])
-b.rbox('dark',(.155,.32,-.16),(.10,.022,.05),.01,mir=True); tube('dark',[(-.13,.30,-.10),(-.24,.03,-.16)],.011,8); b.rbox('dark',(-.245,.018,-.165),(.07,.012,.05),.005)
+b.rbox('dark',(.155,.32,-.16),(.10,.022,.05),.01,mir=True); 

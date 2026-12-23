@@ -92,6 +92,9 @@ class Person:
       q=np.linalg.norm((X-c)[:,:2]/[1.10,1],axis=1); ring=sm(r*1.02,r*1.22,q)*(1-sm(r*1.9,r*2.5,q))*(X[:,2]>c[2]-r*3)*hm*(~ear_)*(1-ml>.9)
       for _ in range(14): Z=Z+(lap(Z,.6)-Z)*ring[:,None]
       d_=Z-c; l_=np.linalg.norm(d_,axis=1); bad=(l_<r*1.045)&(q>r*.98)&(d_[:,2]>-.2*r)&hm; Z[bad]=c+d_[bad]/l_[bad][:,None]*r*1.045
+    nc=O+np.array(D_['nariz'][0])*hk; dn=np.linalg.norm((X-X[np.argmin(np.linalg.norm(X-np.array([0,.55*ey0+.45*lc[1],X[hm][:,2].max()]),axis=1))])/np.array([1.15,1,1.4]),axis=1); nz_=sm(.040*hk,.024*hk,dn)*hm*(rw<.6)*(X[:,1]>lc[1]+.011*hk)
+    for _ in range(16):  # nariz liso: alisa e volta a assentar na forma desenhada
+      Z=Z+(lap(Z,.7)-Z)*nz_[:,None]; g_=nz_>.02; d_=Z[g_]-c0; d_/=np.linalg.norm(d_,axis=1)[:,None]; t_=c0+d_*(Rn(d_)-np.where(outer[g_],0,.0016*hk))[:,None]; Z[g_]+=(t_-Z[g_])*nz_[g_][:,None]
     s.toon=np.zeros_like(V); s.toon[:n0]=Z-X
     for gn,vv in (('helper-r-eye',0),('helper-l-eye',1)):
       pass

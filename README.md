@@ -34,6 +34,7 @@ A first-person game for Windows about building and running a data center. You st
 - **One city**: every place stands on a real street. What you see from the window is what you walk into.
 - **Days**: clients call between 8 am and 8 pm. Sleep at night and read the day's summary.
 - **One account**: everyone in the game spends the company's money.
+- **Music and sounds of the place**: every place has its own background music and ambience, with separate volumes in the settings.
 - **Throw things**: anything in your hands can be thrown, including rubbish into the bins.
 - **A character for each game**: you choose it when you start or join one.
 - **Backpack**: buy food at the corner shop or order it from the tablet, and drop things for a friend to pick up.

@@ -1,0 +1,20 @@
+// Música de fundo e ambiente: cada sítio tem as suas faixas, com pausas pelo meio, e os seus sons
+import { ctxOf, buf, play3 } from './audio.js';
+import { bytes } from './gfx.js';
+export const LIST = { menu: ['passeio', 'edificio'], garagem: ['garagem', 'noite'], rua: ['rua', 'passeio'], loja: ['loja'], armazem: ['armazem', 'garagem'], edificio: ['edificio', 'loja', 'rua'], noite: ['noite', 'garagem'], carro: ['radio1', 'armazem', 'radio2', 'rua'] };
+const VOL = { menu: .8, garagem: .62, rua: .42, loja: .5, armazem: .55, edificio: .5, noite: .5, carro: .62 }, PAUSE = { menu: 2, carro: 1.5 };
+let el = null, node = null, g = null, cur = null, place = '', cand = '', ct = 0, gap = 0, fade = 0, url = '', duck = 1; const last = {};
+export const now = () => ({ place, track: cur, fade });
+function load(t) { const { ac, mus } = ctxOf(); if (!el) { el = new Audio(); el.preload = 'auto'; g = ac.createGain(); g.gain.value = 0; node = ac.createMediaElementSource(el); node.connect(g).connect(mus); el.addEventListener('ended', () => { cur = null; fade = 0; gap = PAUSE[place] ?? 14 + Math.random() * 26; }); } const b = bytes(`snd/m_${t}.ogg`); if (!b) return false; if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(new Blob([b], { type: 'audio/ogg' })); el.src = url; el.play().catch(() => { }); cur = t; return true; }
+// where: onde estás; o.duck: 0 a 1, quando há outra música a tocar; o.on: ligada nas definições
+export function tick(dt, where, o) { const { ac } = ctxOf(); if (!ac || ac.state !== 'running') return; if (where !== cand) { cand = where; ct = 0; } else ct += dt; const quick = where === 'carro' || place === 'carro' || !place;
+  if (cand !== place && ct > (quick ? .4 : 4)) { const keep = cur && LIST[cand]?.includes(cur) && cand !== 'carro'; place = cand; if (!keep && cur) fade = -1; gap = Math.min(gap, 1.5); }
+  duck += ((o.duck ?? 1) - duck) * Math.min(1, dt * 2.5); if (!o.on || !LIST[place]) { if (cur) fade = -1; gap = Math.max(gap, .5); }
+  if (cur) { if (fade < 0) { g.gain.setTargetAtTime(0, ac.currentTime, .5); fade -= dt; if (fade < -3) { el.pause(); cur = null; fade = 0; } } else { fade = Math.min(1, fade + dt / 2.5); g.gain.setTargetAtTime((VOL[place] || .5) * fade * duck, ac.currentTime, .1); } } else if (o.on && LIST[place] && (gap -= dt) <= 0) { const L = LIST[place], i = last[place] = ((last[place] ?? Math.floor(Math.random() * L.length)) + 1) % L.length; if (!load(L[i])) gap = 20; } }
+// ---------- ambiente ----------
+const BED = {}; function bed(k, vol, cut) { const { ac, env } = ctxOf(); let b = BED[k]; if (!b) { if (vol < .004 || !buf(k)) return; const s = ac.createBufferSource(), f = ac.createBiquadFilter(), q = ac.createGain(); s.buffer = buf(k); s.loop = true; f.type = 'lowpass'; q.gain.value = 0; s.connect(f).connect(q).connect(env); s.start(0, Math.random() * s.buffer.duration); b = BED[k] = { s, f, q, off: 0 }; } b.q.gain.setTargetAtTime(vol, ac.currentTime, .5); b.f.frequency.setTargetAtTime(cut, ac.currentTime, .25); b.off = vol < .004 ? b.off + 1 : 0; if (b.off > 400) { b.s.stop(); b.q.disconnect(); delete BED[k]; } }
+let hr = -1, strikes = 0, nx = 0; // o: { out: 0..1 quanto se ouve a rua, day: 0..1, shop: 0..1, staff, hour, near }
+export function ambient(dt, o) { const { ac } = ctxOf(); if (!ac || ac.state !== 'running') return; const cut = 260 + o.out ** 2 * 9000; bed('a_rua', o.out * (.3 + o.day * .5) * .6 * o.busy, cut); bed('a_aves', o.out * o.day * .55, cut + 400); bed('a_noite', o.out * (1 - o.day) * .5, cut + 600); bed('crowd', o.shop * .1, 1500); bed('teclas', o.staff ? .1 : 0, 2600);
+  // a torre dá as horas
+  if (hr < 0) hr = o.hour; if (o.hour !== hr) { hr = o.hour; if (o.hour > 6 && o.hour < 23) strikes = Math.min(3, o.hour % 12 || 12); nx = 0; } if (strikes && (nx -= dt) <= 0) { strikes--; nx = 1.9; const b = buf('torre'); if (b && o.out > .02) { const s = ac.createBufferSource(), q = ac.createGain(), f = ac.createBiquadFilter(); s.buffer = b; f.type = 'lowpass'; f.frequency.value = cut; q.gain.value = o.out * .16; s.connect(f).connect(q).connect(ctxOf().env); s.start(); } } }
+export const debug = { BED }; void play3;
