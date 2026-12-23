@@ -28,6 +28,7 @@ export const ROLES = {
   sup: { name: 'Apoio ao cliente', wage: 40, color: 0x8a4fc4, desc: 'Acalma os clientes: a satisfação sobe mais e desce menos.' },
 };
 export const PEOPLE = ['Marta Vilar', 'Diogo Sá', 'Beatriz Couto', 'Gonçalo Reis', 'Leonor Paz', 'Tomás Freire', 'Rita Salgado', 'André Mota', 'Catarina Luz', 'Hugo Varela', 'Sara Brito', 'Miguel Ramos', 'Iva Serrano', 'Paulo Neto', 'Clara Dias', 'Samuel Pires'];
+const FN = ['Inês', 'Rita', 'Joana', 'Tiago', 'Pedro', 'Nuno', 'Carla', 'Rui', 'Lara', 'Vasco'], LN = ['Prata', 'Mourão', 'Seixas', 'Lobo', 'Pinto', 'Barros', 'Aguiar', 'Frade', 'Neves']; export const moreName = i => FN[(i * 7 + Date.now()) % 10] + ' ' + LN[(i * 5 + (Date.now() >> 3)) % 9];
 export const COMPANIES = ['Conservas do Cabo', 'Metro da Serra', 'Teatro Lanterna', 'Vinhos Alto Xisto', 'Aeroclube do Tejo', 'Laticínios Pasto', 'Museu do Papel', 'Cerâmica Rubra', 'Festival Maré', 'Seguros Âncora'];
 
 // w = largura, d = fundo, c = conforto, wall = vai na parede, flat = pode ter coisas em cima

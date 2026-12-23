@@ -177,3 +177,7 @@ export function makeRequest(level, first) {
 export { FIRMS };
 export const someone = firm => R(firm ? FIRMS : NAMES);
 export { R, ri };
+
+// o que se pode comprar em cada etapa: a garagem não tem servidores, o armazém tem os pequenos, o edifício tem tudo
+const S2 = { dev: ['fw1', 'sw24', 's0', 's1', 's1b', 's2', 'st', 'ups'], part: ['ssd', 'ssd2', 'ssd4', 'hdd4', 'hdd', 'hdd16', 'r8', 'r16', 'r32', 'r64', 'z4', 'z8', 'z16', 'z32', 'e16', 'e32'] };
+export const needStage = t => t === 'rack' ? 2 : DEV[t] ? S2.dev.includes(t) ? 2 : 3 : PARTS[t] ? S2.part.includes(t) ? 2 : 3 : 1;

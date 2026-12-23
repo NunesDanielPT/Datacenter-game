@@ -4,7 +4,7 @@ import * as D from './data.js';
 import * as SG from './stage.js';
 import * as FX from './fix.js';
 const S = () => X.S, MIN = { hw: 75, virus: 40, clean: 35, jam: 30, install: 55, build: 95, wifi: 35, disk: 70, dev: 130 };
-export const team = () => S().staff.filter(p => p.role === 'rep'), max = () => S().stage > 2 ? 2 : 1, ready = () => S().stage > 1 || S().g1 >= 6 || S().oldr;
+export const team = () => S().staff.filter(p => p.role === 'rep'), max = () => [0, 1, 2, 4][S().stage], ready = () => S().stage > 1 || S().g1 >= 6 || S().oldr;
 export const kindOf = it => it.k === 'pc' ? it.tk : it.k, who = id => team().find(p => p.fx?.id === id), pct = p => p.fx ? Math.min(99, Math.floor(p.fx.t / p.fx.T * 100)) : 0;
 export const job = p => p.fx && FX.items().find(q => q.id === p.fx.id), leftOf = p => p.fx ? Math.ceil((p.fx.T - p.fx.t) / X.pace(p)) : 0;
 // primeiro quem está à espera, depois as máquinas, por fim os discos
