@@ -9,7 +9,7 @@ export const PROV = [
 ];
 export const prov = id => PROV.find(p => p.id === id), day = l => l ? Math.round(D.ISP[l.t].day * prov(l.p).k * (1 - (l.disc || 0))) : 0, setup = (p, t) => Math.round((60 + D.ISP[t].up * p.k) / 10) * 10;
 export function migrate(s) { if (!s.lines) { const only2 = s.cables.some(c => [c.a, c.b].some(e => e[0] === 'isp' && e[1] === 1)) && !s.cables.some(c => [c.a, c.b].some(e => e[0] === 'isp' && e[1] === 0)), l = { p: 'mare', t: s.isp || 0, down: 0, end: 0 }; s.lines = only2 ? [null, l] : [l, null]; } }
-export const up = i => { const l = S().lines[i]; return !!l && !(l.down > 0); }, linked = i => up(i) && !!X.RT.link['isp.' + i], total = () => S().lines.reduce((a, l) => a + day(l), 0);
+export const up = i => { const l = S().lines[i]; return !!l && !(l.down > 0); }, linked = i => up(i) && !!X.RT.link['isp.' + i], total = () => S().stage === 1 && !S().oldr ? 2 : S().lines.reduce((a, l) => a + day(l), 0);
 export const cap = () => { const on = [0, 1].filter(linked); return (on.length ? on : [0, 1].filter(up)).reduce((a, i) => a + D.ISP[S().lines[i].t].g, 0); };
 export const two = () => [0, 1].every(linked) && S().lines[0].p !== S().lines[1].p;
 function drop(i, h) { const l = S().lines[i], o = 1 - i, was = linked(i), safe = linked(o); l.down = h * 60; X.touch(); if (was && safe) { X.stat('isp2'); X.say(`${prov(l.p).name} falhou, mas a ligação da ${prov(S().lines[o].p).name} aguentou tudo.`, 'good'); } else X.say(`${prov(l.p).name} está em baixo. Voltam dentro de umas ${h} horas.${S().lines[o] ? '' : ' Com um segundo operador isto não te parava.'}`, 'bad'); }

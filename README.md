@@ -3,6 +3,8 @@
 A first-person game for Windows about building and running a data center. You start in a dusty home garage fixing the neighbours' computers, and work your way up to a data center. The game itself is in European Portuguese.
 
 ![The garage where every career starts](docs/garage.jpg)
+
+![The delivery van drops your order outside](docs/delivery.jpg)
 ![The old warehouse, second stage](docs/warehouse.jpg)
 ![Back of a rack with individual ports and cables](docs/rack-ports.jpg)
 ![Terrace with the slide, in the middle of the city](docs/terrace.jpg)
@@ -16,7 +18,7 @@ A first-person game for Windows about building and running a data center. You st
 
 ## Career
 
-- **Three places**: a home garage, an old warehouse and a new building. Each has its own size, power limit and problems. Racks, cables and clients move with you.
+- **Three places**: a home garage, an old warehouse and a new building. Each has its own size, power limit and problems. Racks, cables and clients move with you. The garage has no servers: just an old PC, a workbench and a lot of junk to clear out to the street bins. Orders arrive by delivery van and wait at your door. Your first rack and server come with the warehouse.
 - **One city**: every place stands on a real street. What you see from the window is what you walk into.
 - **Workdays**: clock in and out, sleep at night and read the day's summary. Clients only call while someone is on duty.
 - **Two kinds of money**: the company account, and what each player has in their pocket. Wages are paid when you clock out. The host decides which friends may use company money.

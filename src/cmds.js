@@ -9,17 +9,17 @@ import { C5 } from './jobs.js';
 import { C6 } from './ipnet.js';
 import { C7 } from './isp.js';
 import { C8 } from './biz.js';
-import { C10, deny, buyFood, st as stg, small } from './stage.js';
+import { C10, deny, buyFood, st as stg, small, arrive, byCar } from './stage.js';
 import { C9, shelve, lose } from './fix.js';
 const S = () => X.S, clean = (s, n = 18) => String(s ?? '').replace(/[<>&"'`]/g, '').trim().slice(0, n), int = (v, a, b) => Math.max(a, Math.min(b, Math.round(+v) || 0));
 const svc = i => S().svcs.find(s => s.id === i), req = i => S().reqs.find(r => r.id === i), busy = d => X.usage(d.id).n || X.exclusive(d) || S().bk.host === d.id;
 const box = c => S().boxes.push({ id: X.nid('b'), type: c.type, dev: c.dev });
-const okCarry = c => c && (c.type === 'rack' || D.DEV[c.type] || c.furn);
+const okCarry = c => c && (c.type === 'rack' || c.type === 'parcel' || D.DEV[c.type] || c.furn);
 export const C = {
   // montar e desmontar
-  takeBox(id) { const b = S().boxes.find(b => b.id === id); if (!b) return { e: 'Alguém já pegou nessa caixa.' }; S().boxes = S().boxes.filter(x => x !== b); return { carry: b.furn ? { furn: b.furn, type: 'furn' } : { type: b.type, dev: b.dev }, s: 'click' }; },
-  giveBack(c) { if (!okCarry(c)) return; if (c.furn) S().boxes.push({ id: X.nid('b'), type: 'furn', furn: c.furn }); else box(c); return { t: 'Guardado no armazém.' }; },
-  sell(c) { if (!okCarry(c) || c.furn?.type === 'desk') return { e: 'Isto não se vende.' }; const v = Math.round((c.furn ? E.FURN[c.furn.type] : c.type === 'rack' ? D.RACK : D.DEV[c.type]).price * (c.dev?.fault ? .12 : .6)); S().money += v; lose(c.dev); return { t: `Vendido por ${v} €.`, s: 'cash' }; },
+  takeBox(id) { const b = S().boxes.find(b => b.id === id); if (!b) return { e: 'Alguém já pegou nessa caixa.' }; S().boxes = S().boxes.filter(x => x !== b); return { carry: b.type === 'parcel' ? { type: 'parcel', in: b.in } : b.furn ? { furn: b.furn, type: 'furn' } : { type: b.type, dev: b.dev }, s: 'click' }; },
+  giveBack(c, x, z) { if (c?.type === 'trash') return C.trashPut(c, x ?? stg().spawn?.[0] ?? 0, z ?? stg().spawn?.[1] ?? 0); if (!okCarry(c)) return; if (+x > 500 && Number.isFinite(+z)) { S().boxes.push({ id: X.nid('b'), type: c.type, ...(c.dev ? { dev: c.dev } : {}), ...(c.furn ? { furn: c.furn } : {}), ...(c.in ? { in: c.in } : {}), at: [+x, +z] }); return { s: 'thud' }; } if (c.type === 'parcel') { S().boxes.push({ id: X.nid('b'), type: 'parcel', in: c.in }); return { s: 'thud' }; } if (c.furn) S().boxes.push({ id: X.nid('b'), type: 'furn', furn: c.furn }); else box(c); return { t: 'Guardado no armazém.' }; },
+  sell(c) { if (!okCarry(c) || c.type === 'parcel' || c.furn?.type === 'desk') return { e: 'Isto não se vende.' }; const v = Math.round((c.furn ? E.FURN[c.furn.type] : c.type === 'rack' ? D.RACK : D.DEV[c.type]).price * (c.dev?.fault ? .12 : .6)); S().money += v; lose(c.dev); return { t: `Vendido por ${v} €.`, s: 'cash' }; },
   putRack(slot) { if (!X.slotOpen(slot) || S().racks.some(r => r.slot === slot)) return { e: 'Este lugar não está livre.' }; const n = Math.max(0, ...S().racks.map(r => +(/^R(\d+)$/.exec(r.name)?.[1] || 0))) + 1; S().racks.push({ id: X.nid('r'), slot, name: 'R' + n }); return {}; },
   putDev(c, rack, u) { if (!X.rackOf(rack) || !D.DEV[c?.type]) return { e: 'Não dá.' }; if (!X.freeU(rack, u, D.DEV[c.type].u)) return { e: 'Esse espaço já está ocupado.' }; const d = c.dev || X.newDev(c.type); if (X.dev(d.id)) return { e: 'Não dá.' }; d.rack = rack; d.u = u; S().devs.push(d); return { t: `${d.name} montado na posição ${u}. Carrega em N para lhe dares um nome.` }; },
   offDev(id) { const d = X.dev(id); if (!d) return; if (S().cables.some(c => c.a[0] === id || c.b[0] === id)) return { e: 'Tira primeiro os cabos.' }; if (busy(d) && !d.fault) return { e: 'Há clientes a usar esta máquina.' }; if (d.svc || d.osT > 0) return { e: 'Esta máquina está ocupada.' }; S().devs = S().devs.filter(x => x !== d); return { carry: { type: d.type, dev: d }, s: 'unplug' }; },
@@ -37,7 +37,7 @@ export const C = {
   cpu(id, i, t) { const d = X.dev(id); if (!d?.svc || D.PARTS[t]?.g !== 'cpu') return; const a = X.sockets(d), o = a[i]; if (!o || o === t) return { e: 'Já é esse processador.' }; if (!S().stock[t]) return { e: `Não tens ${D.PARTS[t].name}. Encomenda no painel à direita.` }; a[i] = t; const c = X.cpuOf(d) * 2; if (c < X.usage(id).cpu || X.exclusive(d)?.k === 'ded' && D.PARTS[t].n < D.PARTS[o].n) { a[i] = o; return { e: 'Os clientes precisam de mais núcleos do que esses.' }; } S().stock[t]--; S().stock[o]++; return { in: 1, t: X.mixed(d) ? 'Processadores diferentes: trabalham à velocidade do mais fraco. Troca também o outro.' : '' }; },
   // comprar
   buy(t, n) { if (D.DEV[t] || D.PARTS[t] || t === 'rack') X.buy(t, int(n || 1, 1, 10)); }, up(k) { if (D.UPG[k] && !(k === 'gen' && S().gen)) X.buyUp(k); }, zone(i) { if (D.ZONES[i]) X.buyZone(i); },
-  furn(t) { const f = E.FURN[t]; if (!f?.price) return; if (S().money < f.price) return { e: 'Não tens dinheiro que chegue.' }; X.pay(-f.price); S().boxes.push({ id: X.nid('b'), type: 'furn', furn: { type: t } }); return { t: `${f.name} chegou à zona de entregas.`, s: 'cash' }; },
+  furn(t) { const f = E.FURN[t]; if (!f?.price) return; if (S().money < f.price) return { e: 'Não tens dinheiro que chegue.' }; X.pay(-f.price); arrive({ type: 'furn', furn: { type: t } }); return { t: byCar() ? '' : `${f.name} chegou à zona de entregas.`, s: 'cash' }; },
   putFurn(f, x, z, r) { const q = { type: f?.type, x: +x, z: +z, r: int(r, 0, 3) }; if (!E.FURN[q.type] || !F.fits(q)) return { e: 'Aqui não cabe.' }; if (q.type === 'desk' && S().furn.some(m => m.type === 'desk')) return; S().furn.push({ id: f.id || X.nid('m'), ...q }); return { s: 'thud' }; },
   offFurn(id) { const f = S().furn.find(m => m.id === id); if (!f || f.by) return; S().furn = S().furn.filter(m => m !== f); return { carry: { type: 'furn', furn: { id: f.id, type: f.type }, r: f.r }, s: 'unplug' }; },
   paint(k, i) { if (!['wall', 'floor'].includes(k) || S()[k] === i || !(k === 'wall' ? E.WALLS : E.FLOORS)[i]) return; S()[k] = i; return { t: 'Ficou com outro ar.', s: 'good' }; },
