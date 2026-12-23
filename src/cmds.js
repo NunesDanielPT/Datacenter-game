@@ -21,6 +21,8 @@ import { C23 } from './manual.js';
 import { C10, buyFood, st as stg, small, arrive, byCar } from './stage.js';
 import { C9, shelve, lose } from './fix.js';
 import { C25 } from './hand.js';
+import * as CA from './casa.js';
+import { C27 } from './vpn.js';
 const S = () => X.S, clean = (s, n = 18) => String(s ?? '').replace(/[<>&"'`]/g, '').trim().slice(0, n), int = (v, a, b) => Math.max(a, Math.min(b, Math.round(+v) || 0));
 const svc = i => S().svcs.find(s => s.id === i), req = i => S().reqs.find(r => r.id === i), busy = d => X.usage(d.id).n || X.exclusive(d) || S().bk.host === d.id;
 const box = c => S().boxes.push({ id: X.nid('b'), type: c.type, dev: c.dev });
@@ -46,11 +48,10 @@ export const C = {
   ram(id, i, t) { const d = X.dev(id); if (!d?.svc) return; const a = X.dimms(d); if (!(i in a)) return; if (a[i]) { const n = X.ramOf(d) - D.PARTS[a[i]].gb; if (X.exclusive(d) || n < X.usage(id).ram) return { e: 'Os clientes precisam desta memória.' }; if (n <= 0) return { e: 'O servidor precisa de pelo menos um módulo.' }; S().stock[a[i]]++; a[i] = 0; return { out: 1 }; } if (D.PARTS[t]?.g !== 'ram') return; if (!S().stock[t]) return { e: `Não tens ${D.PARTS[t].name}. Encomenda no painel à direita.` }; S().stock[t]--; a[i] = t; return { in: 1 }; },
   cpu(id, i, t) { const d = X.dev(id); if (!d?.svc || D.PARTS[t]?.g !== 'cpu') return; const a = X.sockets(d), o = a[i]; if (!o || o === t) return { e: 'Já é esse processador.' }; if (!S().stock[t]) return { e: `Não tens ${D.PARTS[t].name}. Encomenda no painel à direita.` }; a[i] = t; const c = X.vcpu(d); if (c < X.usage(id).cpu || X.exclusive(d)?.k === 'ded' && D.PARTS[t].n < D.PARTS[o].n) { a[i] = o; return { e: 'Os clientes precisam de mais núcleos do que esses.' }; } S().stock[t]--; S().stock[o]++; return { in: 1, t: X.mixed(d) ? 'Processadores diferentes: trabalham à velocidade do mais fraco. Troca também o outro.' : '' }; },
   // comprar
-  buy(t, n) { if (D.needStage(t) > S().stage && !S().oldr) return { e: `Isto só se vende a quem já está ${D.needStage(t) > 2 ? 'no edifício' : 'no armazém'}.` }; if (D.DEV[t] || D.PARTS[t] || t === 'rack') X.buy(t, int(n || 1, 1, 10)); }, up(k) { if (D.UPG[k] && !(k === 'gen' && S().gen)) X.buyUp(k); }, zone(i) { if (D.ZONES[i]) X.buyZone(i); },
+  buy(t, n) { if (D.needStage(t) > S().stage && !S().oldr) return { e: `Isto só se vende a quem já está ${D.needStage(t) > 2 ? 'no edifício' : 'no armazém'}.` }; if (D.DEV[t] || D.PARTS[t] || t === 'rack') X.buy(t, int(n || 1, 1, 10)); }, up(k) { if (D.UPG[k] && !(k === 'gen' && S().gen)) { const n = S().cracs; X.buyUp(k); if (S().cracs > n) CA.acFree(S().cracs - 1); } }, zone(i) { if (D.ZONES[i]) X.buyZone(i); },
   furn(t) { const f = E.FURN[t]; if (!f?.price) return; if (S().money < f.price) return { e: 'Não tens dinheiro que chegue.' }; X.pay(-f.price); arrive({ type: 'furn', furn: { type: t } }); return { t: byCar() ? '' : `${f.name} chegou à zona de entregas.`, s: 'cash' }; },
-  putFurn(f, x, z, r) { const q = { type: f?.type, x: +x, z: +z, r: int(r, 0, 3) }; if (!E.FURN[q.type] || !F.fits(q)) return { e: 'Aqui não cabe.' }; if (q.type === 'desk' && S().furn.some(m => m.type === 'desk')) return; S().furn.push({ id: f.id || X.nid('m'), ...q }); return { s: 'thud' }; },
-  offFurn(id) { const f = S().furn.find(m => m.id === id); if (!f || f.by) return; S().furn = S().furn.filter(m => m !== f); return { carry: { type: 'furn', furn: { id: f.id, type: f.type }, r: f.r }, s: 'unplug' }; },
-  paint(k, i) { if (!['wall', 'floor'].includes(k) || S()[k] === i || !(k === 'wall' ? E.WALLS : E.FLOORS)[i]) return; S()[k] = i; return { t: 'Ficou com outro ar.', s: 'good' }; },
+  putFurn(f, x, z, r, l) { const q = { type: f?.type, x: +x, z: +z, r: int(r, 0, 3), l: l && CA.on() ? 1 : 0 }; { const e = E.FURN[q.type] ? CA.whyAny(q) : 'Aqui não cabe.'; if (e) return { e }; } if (q.type === 'desk' && S().furn.some(m => m.type === 'desk')) return; S().furn.push({ id: f.id || X.nid('m'), ...q }); return { s: 'thud' }; },
+  offFurn(id) { const f = S().furn.find(m => m.id === id); if (!f || f.by) return; S().furn = S().furn.filter(m => m !== f); return { carry: { type: 'furn', furn: { id: f.id, type: f.type }, r: f.r, l: f.l || 0 }, s: 'unplug' }; },
   pc() { const n = E.PCS[S().pcl + 1]; if (!n || S().money < n.price) return { e: 'Não tens dinheiro que chegue.' }; X.pay(-n.price); S().pcl++; return { t: `${n.name} montado na tua secretária.`, s: 'cash' }; },
   // clientes e serviços
   seen(k) { if (['reqSeen', 'seenTablet'].includes(k)) S()[k] = true; },
@@ -93,6 +94,6 @@ export const C = {
   disco() { S().disco = !S().disco; if (S().disco) X.stat('disco'); return { ok: 1 }; },
   juke() { S().juke = !S().juke; }, ride(id, w) { const f = S().furn.find(f => f.id === id && E.FURN[f.type].bike); if (!f || f.by) return { e: 'Alguém já vai nessa bicicleta.' }; f.by = clean(w, 16) || '?'; return { ok: 1 }; }, park(id, x, z, a) { const f = S().furn.find(f => f.id === id); if (!f) return; delete f.by; if (Number.isFinite(+x + +z + +a)) { f.x = Math.max(-6.5, Math.min(TER.x1, +x)); f.z = Math.max(-5, Math.min(TER.z1, +z)); f.a = +a; } },
   wcDoor() { S().wcd = S().wcd ? 0 : 1; return { s: 'slide' }; }, speed() { S().speed = { 1: 2, 2: 4, 4: 1 }[S().speed] || 1; X.say('Velocidade ×' + S().speed); }, company(n) { S().name = clean(n, 16) || 'A minha empresa'; },
-  ...C5, ...C6, ...C7, ...C8, ...C9, ...C10, ...CL.C11, ...C12, ...C13, ...C14, ...C20, ...C21, ...C22, ...C23, ...C25,
+  ...C5, ...C6, ...C7, ...C8, ...C9, ...C10, ...CL.C11, ...C12, ...C13, ...C14, ...C20, ...C21, ...C22, ...C23, ...C25, ...CA.C26, ...C27,
 };
 export function exec(op, args) { const f = Object.hasOwn(C, op) && C[op]; if (!f) return { e: 'Ação desconhecida.' }; let r; try { r = f(...(Array.isArray(args) ? args : [])) || {}; } catch (e) { console.error('cmd', op, e); r = { e: 'Não resultou.' }; } X.touch(); X.recompute(); return r; }

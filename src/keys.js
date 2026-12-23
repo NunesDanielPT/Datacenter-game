@@ -1,7 +1,7 @@
 // Teclas: cada ação tem uma tecla de origem e pode passar para outra. O resto do jogo só conhece as de origem.
 export const ACTS = [
   ['Movimento', [['KeyW', 'Andar para a frente'], ['KeyS', 'Andar para trás'], ['KeyA', 'Andar para a esquerda'], ['KeyD', 'Andar para a direita'], ['Space', 'Saltar (a pé e de bicicleta), travão de mão'], ['ShiftLeft', 'Correr'], ['KeyC', 'Agachar']]],
-  ['Ações', [['KeyE', 'Usar, pegar, sentar'], ['KeyX', 'Desmontar, mover móveis, largar'], ['KeyR', 'Abrir servidor, rodar móvel'], ['KeyN', 'Dar nome'], ['KeyM', 'Vender o que tens na mão'], ['KeyL', 'Atirar o que tens na mão (ou botão direito)'], ['KeyQ', 'Peças e barra de quadrados'], ['KeyF', 'Assinalar aos amigos']]],
+  ['Ações', [['KeyE', 'Usar, pegar, sentar'], ['KeyX', 'Desmontar, mover móveis, largar'], ['KeyR', 'Abrir servidor, rodar móvel'], ['KeyN', 'Dar nome'], ['KeyM', 'Vender o que tens na mão'], ['KeyL', 'Atirar o que tens na mão (ou botão direito)'], ['KeyQ', 'Peças e barra de quadrados'], ['KeyO', 'Modo de construção'], ['KeyF', 'Assinalar aos amigos']]],
   ['Ecrãs', [['KeyT', 'Tablet'], ['KeyG', 'Página seguinte do tablet'], ['KeyB', 'Mochila, ligar máquina, buzina'], ['KeyK', 'Trabalhos e GPS'], ['KeyJ', 'Notas e listas'], ['KeyH', 'Ajuda'], ['Enter', 'Falar com amigos']]],
   ['Outras', [['KeyV', 'Velocidade do tempo'], ['KeyP', 'Ver o teu boneco, mudar vista'], ['KeyZ', 'Dançar'], ['KeyU', 'Pum'], ['KeyI', 'Arroto']]]];
 export const ALL = ACTS.flatMap(a => a[1].map(q => q[0])); let B = {}; try { B = JSON.parse(localStorage.getItem('dh-keys') || '{}'); } catch { }

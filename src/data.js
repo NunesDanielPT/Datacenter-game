@@ -50,6 +50,8 @@ export const DEV = {
     ports: [p('IPMI', T.rj, -0.2, 0.03, 'mgmt'), ...row('ETH', T.rj, 2, -0.16, 0.0175, 0.03), ...row('SFP', T.sf, 2, -0.1, 0.02, 0.03), p('PSU1', T.in, 0.18, 0.04), p('PSU2', T.in, 0.18, 0.12)] },
   sw32: { k: 'switch', name: 'Switch NX-32F', u: 1, price: 5200, w: 190, desc: '32 portas SFP+ para o centro da rede, com transceivers até 100 Gb/s. 2 fontes.',
     ports: [...grid('F', T.sf, 32, -0.2, 0.0215), p('PSU1', T.in, 0.174, 0.0222), p('PSU2', T.in, 0.207, 0.0222)] },
+  kvm: { k: 'kvm', name: 'Consola de rack Farol', u: 1, price: 680, w: 30, desc: 'Gaveta com portátil. Aponta-lhe e carrega em E para gerires as máquinas, os endereços e as VPN. 1 fonte e 1 porta de rede.',
+    ports: [p('ETH1', T.rj, -0.155, 0.0222), p('PSU1', T.in, 0.185, 0.0222)] },
   ups2: { k: 'ups', name: 'UPS Pilar 12000', u: 4, price: 4600, w: 60, wh: 12000, desc: 'Quatro vezes a bateria da 3000. 4 saídas para réguas.',
     ports: [p('IN', 'plug', -0.18, 0.05), ...['A', 'B', 'C', 'D'].map((n, i) => p('OUT-' + n, 'feed', -0.115 + i * .065, 0.05)), ...row('T', T.out, 4, -0.115, 0.036, 0.125)] },
   ups: { k: 'ups', name: 'UPS Pilar 3000', u: 2, price: 1400, w: 20, wh: 3000, desc: 'Bateria que segura tudo quando a luz falha. 2 saídas para réguas + 6 tomadas.',
@@ -184,5 +186,5 @@ export const someone = firm => R(firm ? FIRMS : NAMES);
 export { R, ri };
 
 // o que se pode comprar em cada etapa: a garagem não tem servidores, o armazém tem os pequenos, o edifício tem tudo
-const S2 = { dev: ['fw1', 'sw24', 's0', 's1', 's1b', 's2', 'st', 'ups'], part: ['ssd', 'ssd2', 'ssd4', 'hdd4', 'hdd', 'hdd16', 'r8', 'r16', 'r32', 'r64', 'z4', 'z8', 'z16', 'z32', 'e16', 'e32', 'psu1', 'psu2', 'fan', 'tx25'] };
+const S2 = { dev: ['kvm', 'fw1', 'sw24', 's0', 's1', 's1b', 's2', 'st', 'ups'], part: ['ssd', 'ssd2', 'ssd4', 'hdd4', 'hdd', 'hdd16', 'r8', 'r16', 'r32', 'r64', 'z4', 'z8', 'z16', 'z32', 'e16', 'e32', 'psu1', 'psu2', 'fan', 'tx25'] };
 export const needStage = t => t === 'rack' ? 2 : DEV[t] ? S2.dev.includes(t) ? 2 : 3 : PARTS[t] ? S2.part.includes(t) ? 2 : 3 : 1;

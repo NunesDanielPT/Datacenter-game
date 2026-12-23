@@ -6,33 +6,30 @@ import { boardMat } from './notes.js';
 import { Build, MAT, canvasTex } from './models.js';
 import { dartTex, L as PL, W as PW, TY, FX, FW } from './tables.js';
 import { retro } from './retro.js';
-import { LNG, TER, KEEP as KL } from './lounge.js';
+import * as CA from './casa.js';
+import * as LZ from './lazer.js';
 import * as GX from './gfx.js';
 import * as KT from './kit.js';
 import { bicycle } from './cars.js';
 import * as SG from './stage.js';
-// móveis de jogos antigos que ficaram em cima das peças fixas novas mudam-se para o sítio livre mais perto
-export function relocate() { const S = X.S; let n = 0; for (const f of S.furn) { const q = E.FURN[f.type]; if (q.wall || q.flat || f.z < 5.6 || f.by) continue; const r = rect(f, true); if (!KL.some(k => hit(r, k))) continue; const o = room(f.x, f.z), x0 = f.x, z0 = f.z; f.x = f.z = -99; let b = null; for (let x = o.x0 + .5; x < o.x1; x += .3) for (let z = o.z0 + .5; z < o.z1; z += .3) { const d = Math.hypot(x - x0, z - z0); if ((!b || d < b[0]) && fits({ ...f, x, z })) b = [d, x, z]; } f.x = b ? +b[1].toFixed(2) : x0; f.z = b ? +b[2].toFixed(2) : z0; n++; } return n; }
+export const relocate = () => 0;
 const OAK = 0xc79a63, BLK = 0x1c1e20;
-export const OFF = { x0: 6.08, x1: 11.95, z0: -5.45, z1: 5.45 };
-// na garagem e no armazém os móveis vão para a sala toda, menos onde já há coisas
-export function place(g) { const F = g || [6.08, -5.45, 11.95, 5.45]; [OFF.x0, OFF.z0, OFF.x1, OFF.z1] = F; KG = g ? 1 : 0; } let KG = 0; const keep = () => KG ? SG.st().keep : KEEP;
-const KEEP = [[6, 1.7, 7, 3.3], [6.55, 4.75, 7.95, 5.6], ...KL];
-export const room = (x, z) => KG || z < 5.6 ? OFF : x < 19.1 ? LNG : TER; // passagem para a sala e porta da rua
-const WIN = { n: [7.5, 10.5], e: [-4.3, 1.7] };
+export const OFF = { x0: 6.12, x1: 19, z0: -5.45, z1: 16.7 };
+// na garagem e no armazém os móveis vão para a sala toda, menos onde já há coisas; no edifício manda o casa.js
+export function place(g) { if (g) [OFF.x0, OFF.z0, OFF.x1, OFF.z1] = g; } export const keep = () => SG.st().keep;
 export const rotOf = r => r * Math.PI / 2, angOf = f => f.a ?? rotOf(f.r || 0);
 export function toWorld(f, x, z) { const a = angOf(f), c = Math.cos(a), s = Math.sin(a); return [f.x + x * c + z * s, f.z - x * s + z * c]; }
 export function toLocal(f, x, z) { const a = -angOf(f), c = Math.cos(a), s = Math.sin(a), dx = x - f.x, dz = z - f.z; return [dx * c + dz * s, -dx * s + dz * c]; }
 export function rect(f, chair) { const q = E.FURN[f.type], w = q.w / 2, d0 = -q.d / 2, d1 = q.d / 2 + (chair && q.seat ? .75 : 0), a = toWorld(f, -w, d0), b = toWorld(f, w, d1); return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])]; }
 const hit = (a, b, m = .01) => a[0] < b[2] - m && a[2] > b[0] + m && a[1] < b[3] - m && a[3] > b[1] + m;
-export function fits(f) { const q = E.FURN[f.type], r = rect(f, true), o = room(f.x, f.z), S = X.S; if (!Number.isFinite(f.x + f.z)) return false;
-  if (KG && q.wall) return (Math.abs(f.z - o.z0) < .1 && f.r === 0 && r[0] >= o.x0 && r[2] <= o.x1 || Math.abs(f.x - o.x1) < .1 && f.r === 3 && r[1] >= o.z0 && r[3] <= o.z1) && !S.furn.some(g => E.FURN[g.type].wall && hit(r, rect(g)));
-  if (q.wall && o === TER) return false; if (q.wall && o === LNG) { if (Math.abs(f.x - 6.26) > .1 || f.r !== 1 || r[1] < 7.2 || r[3] > 15) return false; } else if (q.wall) { if (Math.abs(f.z - o.z0) < .1 && f.r === 0) { if (r[0] < o.x0 || r[2] > o.x1 || (r[2] > WIN.n[0] && r[0] < WIN.n[1])) return false; } else if (Math.abs(f.z - o.z1) < .1 && f.r === 2) { if (r[0] < 7.95 || r[2] > o.x1) return false; } else if (Math.abs(f.x - o.x1) < .1 && f.r === 3) { if (r[1] < o.z0 || r[3] > o.z1 || (r[3] > WIN.e[0] && r[1] < WIN.e[1])) return false; } else return false; } if (q.wall) { return !S.furn.some(g => E.FURN[g.type].wall && hit(r, rect(g).map((v, i) => v + (i < 2 ? -.02 : .02)))); }
-  if (r[0] < o.x0 || r[2] > o.x1 || r[1] < o.z0 || r[3] > o.z1) return false; if (q.flat) return !S.furn.some(g => E.FURN[g.type].flat && hit(r, rect(g))); if (keep().some(k => hit(r, k))) return false; return !S.furn.some(g => !E.FURN[g.type].flat && !E.FURN[g.type].wall && hit(r, rect(g, true))); }
+export function fits(f, skip) { if (CA.on()) return CA.fits(f, skip); const q = E.FURN[f.type], r = rect(f, true), o = OFF, S = X.S; if (!Number.isFinite(f.x + f.z) || q.big || q.out) return false; const F = S.furn.filter(g => g !== skip && g.id !== f.id || !f.id);
+  if (q.wall) return (Math.abs(f.z - o.z0) < .1 && f.r === 0 && r[0] >= o.x0 && r[2] <= o.x1 || Math.abs(f.x - o.x1) < .1 && f.r === 3 && r[1] >= o.z0 && r[3] <= o.z1) && !F.some(g => E.FURN[g.type].wall && hit(r, rect(g)));
+  if (r[0] < o.x0 || r[2] > o.x1 || r[1] < o.z0 || r[3] > o.z1) return false; if (q.flat) return !F.some(g => E.FURN[g.type].flat && hit(r, rect(g))); if (keep().some(k => hit(r, k)) || CA.acs().some(a => hit(r, CA.acRect(a), .02))) return false; return !F.some(g => !E.FURN[g.type].flat && !E.FURN[g.type].wall && hit(r, rect(g, true))); }
 // encaixa à parede mais próxima, ou à grelha no chão
-export function snap(type, x, z, r) { const q = E.FURN[type], o = room(x, z); if (q.wall && KG) return o.x1 - x < z - o.z0 ? { type, x: o.x1 - .03, z: g(z), r: 3 } : { type, x: g(x), z: o.z0 + .03, r: 0 }; if (q.wall && o !== OFF) return { type, x: 6.26, z: g(z), r: 1 }; if (q.wall) { const c = [[z - o.z0, 0], [o.z1 - z, 2], [o.x1 - x, 3]].sort((a, b) => a[0] - b[0])[0][1]; return c === 0 ? { type, x: g(x), z: o.z0 + .03, r: 0 } : c === 2 ? { type, x: g(x), z: o.z1 - .03, r: 2 } : { type, x: o.x1 - .03, z: g(z), r: 3 }; } const f = { type, x: g(x), z: g(z), r }, k = rect(f); if (k[0] < o.x0) f.x += o.x0 - k[0] + .005; if (k[2] > o.x1) f.x -= k[2] - o.x1 + .005; if (k[1] < o.z0) f.z += o.z0 - k[1] + .005; if (k[3] > o.z1) f.z -= k[3] - o.z1 + .005; return f; }
+export function snap(type, x, z, r, l = 0) { if (CA.on()) return CA.snap(type, x, z, r, l); const q = E.FURN[type], o = OFF; if (q.wall) return o.x1 - x < z - o.z0 ? { type, x: o.x1 - .03, z: g(z), r: 3 } : { type, x: g(x), z: o.z0 + .03, r: 0 }; const f = { type, x: g(x), z: g(z), r }, k = rect(f); if (k[0] < o.x0) f.x += o.x0 - k[0] + .005; if (k[2] > o.x1) f.x -= k[2] - o.x1 + .005; if (k[1] < o.z0) f.z += o.z0 - k[1] + .005; if (k[3] > o.z1) f.z -= k[3] - o.z1 + .005; return f; }
 const g = v => Math.round(v * 10) / 10;
-export const solids = () => X.S.furn.filter(f => !E.FURN[f.type].flat && !E.FURN[f.type].wall && !E.FURN[f.type].bike).map(f => rect(f));
+export const solid = f => { const q = E.FURN[f.type]; return !q.flat && !q.wall && !q.bike && f.type !== 'stair'; };
+export const solids = (l = 0) => X.S.furn.filter(f => solid(f) && (f.l || 0) === l).map(f => rect(f));
 export const seats = () => X.S.furn.filter(f => E.FURN[f.type].seat);
 export const seatPos = f => toWorld(f, 0, .95 - (f.type === 'ws' ? .12 : 0));
 
@@ -67,6 +64,6 @@ export function build(f, scr) { // origem no centro do móvel; +z é o lado de q
   if (t === 'board') { Q('wbd', 0xffffff, 0, 1.55, 0); plane(2.02, 1.01, mats.board ||= boardMat(), 0, 1.55, .0165); }
   if (t === 'clock') { Q('clockw', 0xe07a2c, 0, 1.95, 0); G.userData.hands = [.085, .125].map((l, i) => { const m = new THREE.Mesh(new THREE.BoxGeometry(.012 - i * .004, l, .003).translate(0, l / 2, 0), new THREE.MeshBasicMaterial({ color: i ? 0xd8622b : BLK })); m.position.set(0, 1.95, .016 + i * .003); G.add(m); return m; }); }
   if (t === 'neon') { b.box(0, 1.9, 0, 2.2, .5, .02, 0x17191b); const tx = canvasTex(1024, 232, (q, W, H) => { q.font = '700 150px Bahnschrift,"Segoe UI",Arial'; q.textAlign = 'center'; q.textBaseline = 'middle'; const s = S.name || 'DC Engineer'; q.shadowColor = '#ff6a2a'; q.lineWidth = 7; q.strokeStyle = '#ffb184'; for (const bl of [60, 30, 12]) { q.shadowBlur = bl; q.strokeText(s, W / 2, H / 2 + 6, W - 90); } }); plane(2.16, .49, new THREE.MeshBasicMaterial({ map: tx, transparent: true, toneMapped: false }), 0, 1.9, .015); }
-  if (b.p?.length !== 0) { const g = b.geo(); if (g.attributes.position?.count) { const m = new THREE.Mesh(g, MAT.rack); m.castShadow = m.receiveShadow = true; G.add(m); } } for (const [x, y, z, w, h] of screens) plane(w, h, scr, x, y, z); G.position.set(f.x || 0, 0, f.z || 0); G.rotation.y = angOf(f); if (t === 'bike') G.rotation.z = .16; G.userData.f = f; return G; }
+  if (b.p?.length) { const g = b.geo(); if (g.attributes.position?.count) { const m = new THREE.Mesh(g, MAT.rack); m.castShadow = m.receiveShadow = true; G.add(m); } } for (const [x, y, z, w, h] of screens) plane(w, h, scr, x, y, z); if (LZ.has(t)) LZ.make(t, G); G.position.set(f.x || 0, f.l ? CA.FL : 0, f.z || 0); G.rotation.y = angOf(f); if (t === 'bike') G.rotation.z = .16; G.userData.f = f; return G; }
 let at = 0; export function animate(groups, tm, dt) { mats.rgb?.color.setHSL(tm * .08 % 1, .8, .55); const beat = Math.floor(tm * 2.1); mats.juke?.color.setHSL(tm * .1 % 1, .9, .55); for (const G of groups) { G.userData.tiles?.forEach((m, i) => { const on = X.S.juke, k = ((i * 7 + beat * 5) % 6) / 6; on ? m.material.color.setHSL((k + tm * .05) % 1, .85, (i + beat) % 3 ? .3 : .6) : m.material.color.setHSL((i % 5 * .09 + tm * .03) % 1, .55, .13 + .07 * Math.max(0, Math.sin(tm * 1.3 + i * 1.1))); }); G.userData.fish?.forEach((m, i) => { const w = .25 + i * .06, a = tm * w + i * 2; m.position.set(Math.sin(a) * .48, .95 + i * .05 + Math.sin(tm * .7 + i) * .02, Math.cos(a * 1.3 + i) * .12); m.rotation.y = Math.cos(a) > 0 ? 0 : Math.PI; }); if (G.userData.hands) { G.userData.hands[0].rotation.z = -X.S.t / 720 * Math.PI * 2; G.userData.hands[1].rotation.z = -X.S.t / 60 * Math.PI * 2; } }
   at += dt; if (arcTex && at > .09) { at = 0; const q = arcTex.image.getContext('2d'); q.fillStyle = '#0a1614'; q.fillRect(0, 0, 160, 128); for (let i = 0; i < 9; i++) { q.fillStyle = ['#ffb184', '#7fd6a2', '#6fa8ff'][i % 3]; q.fillRect((i * 53 + tm * (20 + i * 3)) % 176 - 8 | 0, 14 + i * 9, 8, 5); } q.fillStyle = '#f2c230'; const x = 80 + Math.sin(tm * 1.3) * 60 | 0; q.fillRect(x - 9, 112, 18, 6); q.fillRect(x - 1, 112 - (tm * 90 % 100) | 0, 2, 6); arcTex.needsUpdate = true; } }

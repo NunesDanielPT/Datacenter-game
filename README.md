@@ -7,7 +7,10 @@ A first-person game for Windows about building and running a data center. You st
 ![A client dropping by to talk about an outage](docs/client-visit.jpg)
 ![Your first server, where the old car used to be](docs/first-server.jpg)
 ![The bicycle you start with](docs/bicycle.jpg)
-![The office, with your own furniture](docs/office.jpg)
+![The third place, furnished and with an upper floor built by the player](docs/building.jpg)
+![Build mode: pick, click and it is there](docs/build-mode.jpg)
+![The entrance, with automatic doors](docs/entrance.jpg)
+![The laptop drawer in the rack, fixing a client's VPN](docs/rack-console.jpg)
 ![A corner building in the city](docs/corner.jpg)
 ![Home street, with your house and garage](docs/street.jpg)
 ![Fire crew at work on a normal afternoon](docs/fire.jpg)
@@ -17,14 +20,11 @@ A first-person game for Windows about building and running a data center. You st
 ![The delivery van drops your order outside](docs/delivery.jpg)
 ![The old warehouse, second stage](docs/warehouse.jpg)
 ![Back of a rack with individual ports and cables](docs/rack-ports.jpg)
-![Terrace with the slide, in the middle of the city](docs/terrace.jpg)
 ![Driving the company van through the city](docs/city.jpg)
 ![Jobs and GPS on the tablet](docs/gps.jpg)
 ![A party nobody will talk about](docs/disco.jpg)
-![Pool table in the lounge](docs/pool.jpg)
 ![Character editor](docs/characters.jpg)
 ![Inside a server](docs/server-inside.jpg)
-![Office with staff at work](docs/office-staff.jpg)
 
 ![Internet provider control room](docs/operator.jpg)
 
@@ -46,6 +46,9 @@ A first-person game for Windows about building and running a data center. You st
 - **Servers that react**: each client uses more or less processor depending on the time of day. Sell more than you own, and watch the peak.
 - **A city with parking**: wide streets with marked bays, a free space at every shop door, company spaces outside your place, and drivers who parallel park, run an errand and leave.
 - **Vehicles**: a dealership on the PC with cars, a pick-up, a sports car and three motorbikes, trade-ins, paint colours, and a button that brings any of them to you.
+- **Build mode** (O): see the building from above and shape it. Walls, glass, doors, windows, paint, floors, an upper floor with stairs, over forty pieces of furniture and the air conditioners. Everything appears where you click, walls drop out of the way, and staff find their desk, bench or coffee wherever you put it. The warehouse can be furnished too, but does not grow.
+- **A building by zones**: reception with automatic doors, loading dock, repair and storage, two rack rooms, a fibre wing, and a large hall left nearly empty for you.
+- **Rack console**: a drawer with a laptop and its own dashboard for machines, addresses, client VPN tunnels, remote access and a terminal.
 - **Hands-on repairs**: walk up to a machine with an orange sign, see what broke (power supply, fan, memory, disk, cable), pull the part, fit a new one and fix the old one at the workbench.
 - **Hotbar**: eight slots for parts, stacks of five, and cable colours when you are pulling a cable.
 - **Fibre**: 20 and 100 Gb/s contracts arrive as fibre, with optical transceivers that set the speed of each link.
@@ -80,12 +83,12 @@ A first-person game for Windows about building and running a data center. You st
 - Keep nightly backups on another machine and restore them when data is lost.
 - Hire staff you can see at work: technicians, salespeople, programmers and support.
 - Write features for your services by putting lines of code in the right order.
-- Decorate and rearrange the office, and upgrade your PC.
+- Upgrade your PC and make the place comfortable: the team works faster.
 - Watch traffic move along the cables, and see on the PC or tablet which machine uses the network and what is wrong.
 - Look after yourself: hunger, thirst, toilet, energy and drinks. By default they drop slowly and only show up when needed; a realistic mode and an off switch are in the settings.
 - Use a bathroom that needs aim, flushing, unclogging and mopping. Nearby colleagues hear everything.
 - Earn money your own way: rent out idle servers, mine coins, install solar panels, open the lounge as a coworking space, trade shares or deliver parcels around the city. You choose how many requests come in.
-- Take breaks in the lounge and on the terrace, with a slide, nap pods, a hot tub and a view of the street: three arcade games, a bar, a jukebox, dances, basketball and a timed bike track.
+- Take breaks in the lounge and on the terrace, and fill them with a slide, nap pods, a hot tub, three arcade games, a bar, a jukebox, dances, basketball and a timed bike track.
 - Play pool, darts and table football against a friend or the computer.
 - Adopt a cat, and restore old computers for the showcase.
 - Follow a chain of goals, collect achievements and beat the office records.
@@ -185,7 +188,7 @@ Four quality levels, from Low (no post-processing) to Ultra. The game lowers the
 | `src/cmds.js` | Every action that changes the game, run by the host in multiplayer |
 | `src/sim.js` | Power, network, economy, incidents, tutorial |
 | `src/models.js` | Procedural 3D models for devices, racks and cables |
-| `src/world.js` | Room, office, landscape and lighting |
+| `src/world.js` | Rack rooms, landscape and lighting |
 | `src/game.js` | Player, aiming, interactions, main loop, saves |
 | `src/bench.js` | Opening servers, part swaps and other animations |
 | `src/ui.js` | HUD, office PC and tablet |
@@ -194,7 +197,11 @@ Four quality levels, from Low (no post-processing) to Ultra. The game lowers the
 | `src/people.js` | Characters, pathfinding and staff behaviour |
 | `src/avatar.js` | Procedural skinned characters and their options |
 | `src/life.js` | Hunger, thirst, toilet, energy and drinks |
-| `src/lounge.js` | Lounge, WC and terrace |
+| `src/lounge.js` | WC and terrace |
+| `src/casa.js`, `src/casa3d.js` | The third place: walls, floors, stairs, rules and 3D |
+| `src/obra.js` | Build mode |
+| `src/lazer.js` | Leisure furniture |
+| `src/con.js`, `src/vpn.js` | Rack console and VPN tunnels |
 | `src/play.js` | Bicycle and basketball |
 | `src/arcade.js` | The three arcade games |
 | `src/notes.js` | Whiteboard, notes and checklists |
