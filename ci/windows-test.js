@@ -29,5 +29,7 @@ const run = exe => spawn(exe, [`--remote-debugging-port=${PORT}`, '--enable-unsa
   for (let k = 1; k <= 4 && !await up(); k++) { spawnSync('taskkill', ['/F', '/IM', 'Datahall.exe']); await wait(4000); run(exe); for (let i = 0; i < 40 && !await up(); i++) await wait(1000); console.log('open attempt', k, await up(), 'processes', list()); }
   p = await page(); await until('the updated game to load', () => p.ev('!!window.G'));
   const v = await p.ev(`document.querySelector('#mver').textContent`), k = await p.ev(`localStorage.getItem('dh-ci')`); console.log(v, '| saves', k); if (!v.includes(want)) die('menu shows ' + v); if (k !== 'kept') die('saves were lost');
+  // a new game must be startable: the button on the character page has to be on screen
+  const st = await p.ev(`(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), q = s => document.querySelector(s); q('[data-m="page:new"]').click(); await w(300); q('#mbody form .pri').click(); await w(800); const r = q('[data-m=avgo]').getBoundingClientRect(); return JSON.stringify([r.x, r.y, r.right, r.bottom, innerWidth, innerHeight].map(Math.round)); })()`), b = JSON.parse(st); console.log('start button', st); if (!(b[0] >= 0 && b[1] >= 0 && b[2] <= b[4] && b[3] <= b[5] && b[2] > b[0])) die('the start button is off screen');
   spawnSync('taskkill', ['/F', '/IM', 'Datahall.exe']); console.log('ALL GOOD'); process.exit(0);
 })().catch(e => die(e.stack));
