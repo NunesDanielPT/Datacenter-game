@@ -5,7 +5,7 @@ import * as D from './data.js';
 const S = () => X.S, ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), R = a => a[ri(0, a.length - 1)], ck = (ok, t) => ({ ok: !!ok, t });
 export const ALG = { no: 'Sem cifra', des: '3DES, antiga', aes: 'AES-256' }, PORT = 51820;
 export const migrate = s => { s.vpn ||= { ra: 0, two: 0, t: [], q: [], n: 0 }; };
-export const cons = () => S().devs.filter(d => X.spec(d).k === 'kvm'), fwOk = () => X.RT.fwCap > 0;
+export const cons = () => S().devs.filter(d => X.spec(d).k === 'kvm' && !X.spec(d).isp), fwOk = () => X.RT.fwCap > 0;
 const WORDS = ['farol', 'pinhal', 'maresia', 'granito', 'andorinha', 'cortica', 'azulejo', 'sardinha', 'moinho', 'levada', 'giesta', 'nortada'];
 const pub = () => R(['198.51.100.', '203.0.113.']) + ri(60, 240), priv = () => R([`192.168.${ri(10, 250)}.0`, `10.${ri(20, 200)}.${ri(0, 250)}.0`, `172.${ri(17, 30)}.${ri(0, 250)}.0`]), key = () => { const a = R(WORDS), b = R(WORDS.filter(w => w !== a)); return `${a}-${b}-${ri(100, 999)}`; };
 export const svcOf = q => S().svcs.find(v => v.id === q.v), isUp = t => !t.why && fwOk() && !!svcOf(t) && !svcOf(t).why;

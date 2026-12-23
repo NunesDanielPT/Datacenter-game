@@ -119,7 +119,7 @@ export function model(type, open) {
       if (K === 'server') { g.fillStyle = '#e8e4d2'; const lv = G4 ? .044 : type === 's2' ? .038 : .036; if (type !== 's1') { g.fillRect(X(-.215), Y(lv + .003), .04 * px, .006 * px); tx('S/N 26-' + (type.length * 7919), -.195, lv, 3, '#222'); } }
     } else {
       if (K === 'switch') { tx({ sw24: 'NX-24G', sw48: 'NX-48X', sw32: 'NX-32F' }[type], .195, .0225, 5, '#fff', 'center', '700'); }
-      if (K === 'kvm') tx('FAROL', -.1, H / 2, 6, '#d7dade', 'center', '700');
+      if (K === 'kvm') tx(sp.isp ? 'ISP SERVICE' : 'FAROL', -.09, H / 2, 6, '#d7dade', 'center', '700');
       if (K === 'fw') { tx('MURALHA', .19, H / 2 + .006, 6.4, '#ffe9e2', 'center', '700'); tx(type === 'fw1' ? '100' : '900', .19, H / 2 - .006, 6, '#ffb09f', 'center', '700'); }
       if (K === 'ups') { tx(type === 'ups' ? 'PILAR 3000' : 'PILAR 12000', .13, H / 2 + .032, 6, '#cfd3d6'); tx('BATERIA', .012, H / 2 + .015, 4.5, '#9fa5aa'); }
       if (G4) tx(tg || (type === 'gpu' ? 'TROVOADA G4' : 'VENDAVAL R4'), -.12, .168, 8, '#d7dade', 'center', '700'); if (type === 'tape') tx('ARQUIVO', .178, .15, 8, '#d7dade', 'center', '700');

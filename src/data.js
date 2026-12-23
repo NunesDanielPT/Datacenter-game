@@ -52,6 +52,8 @@ export const DEV = {
     ports: [...grid('F', T.sf, 32, -0.2, 0.0215), p('PSU1', T.in, 0.174, 0.0222), p('PSU2', T.in, 0.207, 0.0222)] },
   kvm: { k: 'kvm', name: 'Consola de rack Farol', u: 1, price: 680, w: 30, desc: 'Gaveta com portátil. Aponta-lhe e carrega em E para gerires as máquinas, os endereços e as VPN. 1 fonte e 1 porta de rede.',
     ports: [p('ETH1', T.rj, -0.155, 0.0222), p('PSU1', T.in, 0.185, 0.0222)] },
+  kvo: { k: 'kvm', isp: 1, name: 'Consola de ISP Service', u: 1, price: 1250, w: 35, desc: 'O computador de rack do teu operador. Só fala com as máquinas do ISP: router, BNG, OLT e o que estiver na ala. 1 fonte e 1 porta de rede.',
+    ports: [p('ETH1', T.rj, -0.155, 0.0222), p('PSU1', T.in, 0.185, 0.0222)] },
   ups2: { k: 'ups', name: 'UPS Pilar 12000', u: 4, price: 4600, w: 60, wh: 12000, desc: 'Quatro vezes a bateria da 3000. 4 saídas para réguas.',
     ports: [p('IN', 'plug', -0.18, 0.05), ...['A', 'B', 'C', 'D'].map((n, i) => p('OUT-' + n, 'feed', -0.115 + i * .065, 0.05)), ...row('T', T.out, 4, -0.115, 0.036, 0.125)] },
   ups: { k: 'ups', name: 'UPS Pilar 3000', u: 2, price: 1400, w: 20, wh: 3000, desc: 'Bateria que segura tudo quando a luz falha. 2 saídas para réguas + 6 tomadas.',

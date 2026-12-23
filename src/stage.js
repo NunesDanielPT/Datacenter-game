@@ -40,7 +40,7 @@ export function career(s) { const g = ST[1]; Object.assign(s, { stage: 1, money:
 export function migrate(s) { s.stage ||= 3; s.g1 ??= 9; if (s.wal) { s.money += Math.round(Object.values(s.wal).reduce((a, b) => a + (+b || 0), 0)); for (const k of ['wal', 'perm', 'wage', 'duty', 'td']) delete s[k]; } s.bed = []; s.wake ||= 0; s.bag ||= {}; s.drops ||= []; s.ord ||= null; s.tik ||= []; s.nextTik ??= 200; s.gate ??= 1; s.ren ||= []; s.sum ||= null; s.debt ||= 0; s.tool ||= {}; s.ad ||= 0; if (s.stage === 1 && s.oldr === undefined) { s.oldr = s.racks.length || s.devs.length || s.svcs.length ? 1 : 0; if (!s.oldr) s.boxes = s.boxes.filter(b => !GEAR.includes(b.type)); } s.oldr ||= 0; s.dq ||= []; s.dlv ||= null; if (s.stage === 1) { if (s.g1v !== 2 && s.g1 > 1 && s.g1 < 9) s.g1++; s.trash ||= TRASH0(); } s.g1v = 2; s.trash ||= []; OC.migrate(s); HS.migrate(s); HQ.park = st0(s).park; for (const v of s.svcs) if (v.k !== 'own' && !v.plan) v.till ??= s.day + ri(2, 7); }
 const st0 = s => ST[s.stage] || ST[3];
 // ---------- quem mexe em quê ----------
-let actor = '@'; export const setActor = a => { actor = a || '@'; };
+let actor = '@'; export const setActor = a => { actor = a || '@'; }, who = () => actor;
 // há um só dinheiro, o da empresa, e todos os jogadores o usam
 const spend = c => S().money >= c ? (X.pay(-c), 'ok') : 'no';
 export const NOPE = () => 'Não há dinheiro que chegue.';
@@ -101,7 +101,7 @@ export const C10 = {
   unpack(c) { if (c?.type !== 'parcel') return { e: 'Isto não se abre aqui.' }; const s = S(), L = []; for (const [k, n] of Object.entries(c.in?.comp || {})) if (s.comp[k] !== undefined) { s.comp[k] += cl(Math.round(+n) || 0, 0, 40); L.push(n); } for (const [k, n] of Object.entries(c.in?.kit || {})) if (s.kit[k] !== undefined) { s.kit[k] += cl(Math.round(+n) || 0, 0, 20); L.push(n); } for (const k in c.in?.oc || {}) if (OC.OP[k]) { s.oc.h[k] = 1; L.push(1); } litter('card'); return { t: `Material arrumado: ${L.reduce((a, b) => a + b, 0)} peças. Ficou a caixa vazia.`, s: 'plug' }; },
   gate() { if (!small()) return; S().gate = S().gate ? 0 : 1; return { s: 'slide' }; },
   // computadores
-  tikDone(id, err) { const q = S().tik.find(k => k.id === id); if (!q || q.k === 'hw') return; pcDone(q, !(+err > 1)); return { ok: 1 }; }, tikBack(id) { const q = S().tik.find(k => k.id === id); if (q) pcFail(q); return { ok: 1 }; },
+  tikDone(id, err) { const q = S().tik.find(k => k.id === id); if (!q || q.k === 'hw') return; if (S().lock) delete S().lock[id]; pcDone(q, !(+err > 1)); return { ok: 1 }; }, tikBack(id) { const q = S().tik.find(k => k.id === id); if (q) pcFail(q); return { ok: 1 }; },
   // contratos
   renew(id, a) { const s = S(), q = s.ren.find(k => k.id === id), v = q && s.svcs.find(k => k.id === q.v); if (!v) return; const end = () => { s.ren = s.ren.filter(k => k !== q); }, bye = m => { end(); CL.left(v, 'quit'); X.endSvc(v); X.say(m, 'bad'); return { ok: 1 }; }, luck = .25 + v.sat / 160 + Math.min(.15, (v.ry || 0) * .04) + CL.luck(v);
     if (a === 'ok') { if (q.k === 'quit') return bye(`O contrato com ${v.client} acabou.`); if (q.k === 'more') { const e = fitsMore(q); if (e) return { e: `${e} no servidor. Faz-lhe um upgrade primeiro.` }; Object.assign(v, { cpu: q.cpu, ram: q.ram, disk: q.disk }); } redo(v, q.pay); end(); X.touch(); return { t: `${v.client} assinou por mais uns dias, a ${v.pay} € por dia.`, s: 'cash' }; }

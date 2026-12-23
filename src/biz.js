@@ -19,6 +19,8 @@ export function hour() { const s = S(), b = s.biz; if (b.spare === 1) X.pay(rate
   b.px = cl(b.px + (1 - b.px) * .06 + (Math.random() - .5) * .16, .45, 2.1); b.coin = cl(b.coin * (1 + (Math.random() - .497) * .045), 700, 14000); if (Math.floor(s.t / 60) % 4 === 0) { for (const k of ['px', 'coin']) { b.hx[k].push(+b[k].toFixed(2)); if (b.hx[k].length > 42) b.hx[k].shift(); } } if (b.del && b.del.t !== undefined) b.del.t += 60; }
 export function daily() { const b = S().biz; for (const r of S().rivals) { const aim = r.q * 4 * (r.war ? .85 : 1); b.sp[r.id] = Math.max(4, Math.round((b.sp[r.id] + (aim - b.sp[r.id]) * .22) * (1 + (Math.random() - .48) * .1) * 100) / 100); } }
 export const C8 = {
+  // pedidos abertos ou fechados: ao reabrir, quem esperava aparece quase todo de seguida
+  reqOpen() { const s = S(), b = s.biz; b.shut = b.shut ? 0 : 1; if (!b.shut) { s.nextReq = 3; b.rain = 6; } return { ok: 1, s: b.shut ? 'click' : 'good', t: b.shut ? 'Serviço indisponível: ninguém novo te faz pedidos.' : 'Voltaste a aceitar pedidos.' }; },
   bizSet(k, v) { const b = S().biz; v = +v; if (!['pace', 'jpace', 'spare', 'cow'].includes(k) || !(v >= 0 && v <= 3)) return; b[k] = Math.round(v); return { ok: 1 }; },
   solar() { const b = S().biz; if (b.solar >= SOLAR.max) return { e: 'O telhado já está cheio.' }; if (S().money < SOLAR.price) return { e: 'Não tens dinheiro que chegue.' }; X.pay(-SOLAR.price); b.solar++; return { t: 'Fila de painéis montada no telhado.', s: 'good' }; },
   coinSell() { const b = S().biz, v = Math.floor(b.coins * b.coin); if (v < 1) return { e: 'Ainda não tens nada para vender.' }; b.coins = 0; X.pay(v); X.stat('coin'); return { t: `Vendeste as moedas por ${v} €.`, s: 'cash' }; },
