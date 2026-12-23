@@ -34,12 +34,14 @@ jobs:
       - name: Build the installer
         if: steps.v.outputs.new == 'true'
         run: npm run dist
-      - name: Build an older version for the update test
+      - name: Get the published version for the update test
         if: steps.v.outputs.new == 'true'
-        run: npx electron-builder --win --x64 --publish never -c electron-builder.json -c.extraMetadata.version=0.0.1 -c.directories.output=dist-old -c.compression=store
+        run: gh release download -p "Datahall-Setup.exe" -D dist-old
       - name: Install, play, host and update
         if: steps.v.outputs.new == 'true'
         run: node ci/windows-test.js "${{ steps.v.outputs.version }}"
       - name: Publish
         if: steps.v.outputs.new == 'true'
-        run: gh release create "v${{ steps.v.outputs.version }}" dist/Datahall-Setup.exe dist/Datahall-Setup.exe.blockmap dist/latest.yml --target "$GITHUB_SHA" --title "Datahall ${{ steps.v.outputs.version }}" --notes "Download **Datahall-Setup.exe** and run it. The game updates itself from then on. Windows may show a SmartScreen warning because the installer is not code-signed."
+        run: |
+          cp dist/Data-Center-Engineer-Setup.exe dist/Datahall-Setup.exe # the link shared before the game was renamed keeps working
+          gh release create "v${{ steps.v.outputs.version }}" dist/Data-Center-Engineer-Setup.exe dist/Data-Center-Engineer-Setup.exe.blockmap dist/latest.yml dist/Datahall-Setup.exe --target "$GITHUB_SHA" --title "Data Center Engineer ${{ steps.v.outputs.version }}" --notes "Download **Data-Center-Engineer-Setup.exe** and run it. The game updates itself from then on. Windows may show a SmartScreen warning because the installer is not code-signed."

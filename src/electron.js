@@ -3,7 +3,8 @@ const { WebSocketServer } = require('ws');
 const { autoUpdater } = require('electron-updater');
 const os = require('os'), path = require('path');
 app.commandLine.appendSwitch('force_high_performance_gpu');
-if (process.env.DATAHALL_DATA) app.setPath('userData', process.env.DATAHALL_DATA);
+// the game used to be called Datahall: the saves stay in the same folder
+app.setPath('userData', process.env.DATAHALL_DATA || path.join(app.getPath('appData'), 'Datahall'));
 if (!app.requestSingleInstanceLock()) app.quit();
 let w, server = null, socks = new Map(), n = 1;
 const tell = (...a) => { if (w && !w.isDestroyed()) w.webContents.send('dh', ...a); };
@@ -23,7 +24,7 @@ function updates() { if (!app.isPackaged) return; autoUpdater.autoDownload = tru
 ipcMain.on('full', (e, v) => w.setFullScreen(!!v)); ipcMain.on('quit', () => app.quit());
 app.whenReady().then(() => {
   Menu.setApplicationMenu(null);
-  w = new BrowserWindow({ width: 1600, height: 900, minWidth: 1000, minHeight: 620, backgroundColor: '#050b0a', title: 'Datahall', autoHideMenuBar: true, show: false, webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false, backgroundThrottling: false, autoplayPolicy: 'no-user-gesture-required' } });
+  w = new BrowserWindow({ width: 1600, height: 900, minWidth: 1000, minHeight: 620, backgroundColor: '#050b0a', title: 'Data Center Engineer', autoHideMenuBar: true, show: false, webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false, backgroundThrottling: false, autoplayPolicy: 'no-user-gesture-required' } });
   w.once('ready-to-show', () => { w.maximize(); w.show(); });
   w.on('enter-full-screen', () => tell('full', true)); w.on('leave-full-screen', () => tell('full', false));
   w.webContents.on('before-input-event', (e, i) => { if (i.type === 'keyDown' && i.key === 'F11') { w.setFullScreen(!w.isFullScreen()); e.preventDefault(); } });

@@ -1,6 +1,6 @@
 {
   "appId": "pt.danielnunes.datahall",
-  "productName": "Datahall",
+  "productName": "Data Center Engineer",
   "electronVersion": "45.8.2",
   "directories": {
     "app": "app",
@@ -19,16 +19,17 @@
         ]
       }
     ],
-    "icon": "../icon.ico"
+    "icon": "../icon.ico",
+    "executableName": "Datahall"
   },
   "compression": "maximum",
   "nsis": {
-    "artifactName": "Datahall-Setup.exe",
+    "artifactName": "Data-Center-Engineer-Setup.exe",
     "oneClick": true,
     "perMachine": false,
     "createDesktopShortcut": true,
     "createStartMenuShortcut": true,
-    "shortcutName": "Datahall",
+    "shortcutName": "Data Center Engineer",
     "runAfterFinish": true,
     "deleteAppDataOnUninstall": false,
     "differentialPackage": true

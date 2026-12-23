@@ -1,10 +1,12 @@
-# Datahall
+# Data Center Engineer
 
 A first-person game for Windows about building and running a data center. You start in a dusty home garage fixing the neighbours' computers, and work your way up to a data center. The game itself is in European Portuguese.
 
 ![The garage where every career starts](docs/garage.jpg)
 
 ![A client dropping by to talk about an outage](docs/client-visit.jpg)
+![Your first server, where the old car used to be](docs/first-server.jpg)
+![The bicycle you start with](docs/bicycle.jpg)
 ![The office, with your own furniture](docs/office.jpg)
 ![A corner building in the city](docs/corner.jpg)
 ![Home street, with your house and garage](docs/street.jpg)
@@ -26,10 +28,14 @@ A first-person game for Windows about building and running a data center. You st
 
 ## Career
 
-- **Three places**: a home garage, an old warehouse and a new building. Each has its own size, power limit and problems. Racks, cables and clients move with you. The garage has no servers: just an old PC, a workbench and a lot of junk to clear out to the street bins. Orders arrive by delivery van and wait at your door. Your first rack and server come with the warehouse.
+- **Three places**: a home garage, an old warehouse and a new building. Each has its own size, power limit and problems. Racks, cables and clients move with you. The garage starts with an old PC, a workbench and a lot of junk to clear out to the street bins. Orders arrive by delivery van and wait at your door. Your first rack comes with the warehouse.
+- **Grandpa's car**: you start on a bicycle. Under a cover in the garage sits a car that has not run in years. Buy the parts one by one, new or second-hand, or pay a mechanic, and it becomes your first car.
+- **The first server**: once the car is out, a neighbour leaves her old PC on a table in its place. Use it to host small sites, mail, cameras and game servers for the neighbourhood, within what its processor, memory and disk can take. It gathers dust, freezes and needs backups.
 - **One city**: every place stands on a real street. What you see from the window is what you walk into.
-- **Workdays**: clock in and out, sleep at night and read the day's summary. Clients only call while someone is on duty.
-- **Two kinds of money**: the company account, and what each player has in their pocket. Wages are paid when you clock out. The host decides which friends may use company money.
+- **Days**: clients call between 8 am and 8 pm. Sleep at night and read the day's summary.
+- **One account**: everyone in the game spends the company's money.
+- **Throw things**: anything in your hands can be thrown, including rubbish into the bins.
+- **A character for each game**: you choose it when you start or join one.
 - **Backpack**: buy food at the corner shop or order it from the tablet, and drop things for a friend to pick up.
 - **Neighbours' computers**: diagnose, solder or clean them at the bench before the owner loses patience.
 - **Clients with faces and memories**: every client is a person with a portrait and a history. Good work brings them back and makes them recommend you; outages make them complain, sometimes in person at your door, or warn others about you. You may also meet them in the street.
@@ -126,7 +132,7 @@ One player hosts and up to seven others join. The host runs the simulation and k
 
 ## Install
 
-Download [Datahall-Setup.exe](https://github.com/NunesDanielPT/Datacenter-game/releases/latest/download/Datahall-Setup.exe) and run it. It installs for the current user, without administrator rights.
+Download [Data-Center-Engineer-Setup.exe](https://github.com/NunesDanielPT/Datacenter-game/releases/latest/download/Data-Center-Engineer-Setup.exe) and run it. It installs for the current user, without administrator rights.
 
 - The game looks for a new version when it starts and every 30 minutes, downloads it in the background, and installs it from the main menu or when you close the game. Saves are kept.
 - The installer is not code-signed, so Windows SmartScreen shows a warning the first time: choose **More info**, then **Run anyway**.
@@ -138,7 +144,7 @@ Requires Node.js 22.12 or later.
 ```
 npm ci
 npm start        # build and run
-npm run dist     # Windows installer: dist/Datahall-Setup.exe (build it on Windows)
+npm run dist     # Windows installer: dist/Data-Center-Engineer-Setup.exe (build it on Windows)
 ```
 
 ## Releases

@@ -10,7 +10,10 @@ import { C6 } from './ipnet.js';
 import { C7 } from './isp.js';
 import { C8 } from './biz.js';
 import * as CL from './clients.js';
-import { C10, deny, buyFood, st as stg, small, arrive, byCar } from './stage.js';
+import { C12 } from './oldcar.js';
+import { C13 } from './homesrv.js';
+import { C14 } from './admin.js';
+import { C10, buyFood, st as stg, small, arrive, byCar } from './stage.js';
 import { C9, shelve, lose } from './fix.js';
 const S = () => X.S, clean = (s, n = 18) => String(s ?? '').replace(/[<>&"'`]/g, '').trim().slice(0, n), int = (v, a, b) => Math.max(a, Math.min(b, Math.round(+v) || 0));
 const svc = i => S().svcs.find(s => s.id === i), req = i => S().reqs.find(r => r.id === i), busy = d => X.usage(d.id).n || X.exclusive(d) || S().bk.host === d.id;
@@ -19,7 +22,7 @@ const okCarry = c => c && (c.type === 'rack' || c.type === 'parcel' || D.DEV[c.t
 export const C = {
   // montar e desmontar
   takeBox(id) { const b = S().boxes.find(b => b.id === id); if (!b) return { e: 'Alguém já pegou nessa caixa.' }; S().boxes = S().boxes.filter(x => x !== b); return { carry: b.type === 'parcel' ? { type: 'parcel', in: b.in } : b.furn ? { furn: b.furn, type: 'furn' } : { type: b.type, dev: b.dev }, s: 'click' }; },
-  giveBack(c, x, z) { if (c?.type === 'trash') return C.trashPut(c, x ?? stg().spawn?.[0] ?? 0, z ?? stg().spawn?.[1] ?? 0); if (!okCarry(c)) return; if (+x > 500 && Number.isFinite(+z)) { S().boxes.push({ id: X.nid('b'), type: c.type, ...(c.dev ? { dev: c.dev } : {}), ...(c.furn ? { furn: c.furn } : {}), ...(c.in ? { in: c.in } : {}), at: [+x, +z] }); return { s: 'thud' }; } if (c.type === 'parcel') { S().boxes.push({ id: X.nid('b'), type: 'parcel', in: c.in }); return { s: 'thud' }; } if (c.furn) S().boxes.push({ id: X.nid('b'), type: 'furn', furn: c.furn }); else box(c); return { t: 'Guardado no armazém.' }; },
+  giveBack(c, x, z, at) { if (c?.type === 'trash') return C.trashPut(c, x ?? stg().spawn?.[0] ?? 0, z ?? stg().spawn?.[1] ?? 0); if (!okCarry(c)) return; if ((+x > 500 || at) && Number.isFinite(+x) && Number.isFinite(+z)) { S().boxes.push({ id: X.nid('b'), type: c.type, ...(c.dev ? { dev: c.dev } : {}), ...(c.furn ? { furn: c.furn } : {}), ...(c.in ? { in: c.in } : {}), at: [+x, +z] }); return { s: 'thud' }; } if (c.type === 'parcel') { S().boxes.push({ id: X.nid('b'), type: 'parcel', in: c.in }); return { s: 'thud' }; } if (c.furn) S().boxes.push({ id: X.nid('b'), type: 'furn', furn: c.furn }); else box(c); return { t: 'Guardado no armazém.' }; },
   sell(c) { if (!okCarry(c) || c.type === 'parcel' || c.furn?.type === 'desk') return { e: 'Isto não se vende.' }; const v = Math.round((c.furn ? E.FURN[c.furn.type] : c.type === 'rack' ? D.RACK : D.DEV[c.type]).price * (c.dev?.fault ? .12 : .6)); S().money += v; lose(c.dev); return { t: `Vendido por ${v} €.`, s: 'cash' }; },
   putRack(slot) { if (!X.slotOpen(slot) || S().racks.some(r => r.slot === slot)) return { e: 'Este lugar não está livre.' }; const n = Math.max(0, ...S().racks.map(r => +(/^R(\d+)$/.exec(r.name)?.[1] || 0))) + 1; S().racks.push({ id: X.nid('r'), slot, name: 'R' + n }); return {}; },
   putDev(c, rack, u) { if (!X.rackOf(rack) || !D.DEV[c?.type]) return { e: 'Não dá.' }; if (!X.freeU(rack, u, D.DEV[c.type].u)) return { e: 'Esse espaço já está ocupado.' }; const d = c.dev || X.newDev(c.type); if (X.dev(d.id)) return { e: 'Não dá.' }; d.rack = rack; d.u = u; S().devs.push(d); return { t: `${d.name} montado na posição ${u}. Carrega em N para lhe dares um nome.` }; },
@@ -83,7 +86,7 @@ export const C = {
   unclog(i) { const t = S().wcs[i]; if (!t?.k) return; t.k = 0; t.c = Math.min(t.c, 2); X.stat('unclog'); return { t: 'Desentupida. Agora puxa o autoclismo.', s: 'plop' }; },
   disco() { S().disco = !S().disco; if (S().disco) X.stat('disco'); return { ok: 1 }; },
   juke() { S().juke = !S().juke; }, ride(id, w) { const f = S().furn.find(f => f.id === id && E.FURN[f.type].bike); if (!f || f.by) return { e: 'Alguém já vai nessa bicicleta.' }; f.by = clean(w, 16) || '?'; return { ok: 1 }; }, park(id, x, z, a) { const f = S().furn.find(f => f.id === id); if (!f) return; delete f.by; if (Number.isFinite(+x + +z + +a)) { f.x = Math.max(-6.5, Math.min(TER.x1, +x)); f.z = Math.max(-5, Math.min(TER.z1, +z)); f.a = +a; } },
-  speed() { S().speed = { 1: 2, 2: 4, 4: 1 }[S().speed] || 1; X.say('Velocidade ×' + S().speed); }, company(n) { S().name = clean(n, 16) || 'Datahall'; },
-  ...C5, ...C6, ...C7, ...C8, ...C9, ...C10, ...CL.C11,
+  speed() { S().speed = { 1: 2, 2: 4, 4: 1 }[S().speed] || 1; X.say('Velocidade ×' + S().speed); }, company(n) { S().name = clean(n, 16) || 'A minha empresa'; },
+  ...C5, ...C6, ...C7, ...C8, ...C9, ...C10, ...CL.C11, ...C12, ...C13, ...C14,
 };
-export function exec(op, args) { const f = Object.hasOwn(C, op) && C[op]; if (!f) return { e: 'Ação desconhecida.' }; { const e = deny(op); if (e) return { e }; } let r; try { r = f(...(Array.isArray(args) ? args : [])) || {}; } catch (e) { console.error('cmd', op, e); r = { e: 'Não resultou.' }; } X.touch(); X.recompute(); return r; }
+export function exec(op, args) { const f = Object.hasOwn(C, op) && C[op]; if (!f) return { e: 'Ação desconhecida.' }; let r; try { r = f(...(Array.isArray(args) ? args : [])) || {}; } catch (e) { console.error('cmd', op, e); r = { e: 'Não resultou.' }; } X.touch(); X.recompute(); return r; }

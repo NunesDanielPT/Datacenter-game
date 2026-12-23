@@ -40,7 +40,62 @@ class Person:
     for g_ in('helper-r-eye','helper-l-eye'):
       id=sorted({i for f,gg in zip(s.F,s.G) if gg==g_ for i in f}); c=(V[id].max(0)+V[id].min(0))/2; r=(V[id].max(0)-V[id].min(0)).max()/2
       d=V-c; q=np.hypot(d[:,0],d[:,1]*1.15); w=(1-sm(r*.95,r*2.9,q))*(d[:,2]>-r*1.4)*(M[:,2]>.5); sg=np.sign(c[0]); V[:,0]+=d[:,0]*(ek-1)*w+sg*.0035*w; V[:,1]+=d[:,1]*(ek-1+.1)*w; V[:,2]+=(d[:,2]*(ek-1)-.0+r*-(ek-1)*.62)*w
-      s.eyes.append((c+np.array([sg*.0035,0,-r*(ek-1)*.62]),r*ek*.985))
+      s.eyes.append((c+np.array([sg*.0035,0,-r*(ek-1)*.62]),r*ek*.955))
+    # cabeça desenhada de raiz (crânio, bochechas, queixo e nariz redondos); da malha de base ficam só pálpebras, lábios e orelhas
+    n0=13380; BF=[f for f,g in zip(s.F,s.G) if g=='body' and max(f)<n0]; E=np.array(sorted({(min(a,b),max(a,b)) for f in BF for a,b in zip(f,f[1:]+f[:1])})); X=V[:n0].copy(); deg=np.zeros(n0); np.add.at(deg,E[:,0],1); np.add.at(deg,E[:,1],1); deg=np.maximum(deg,1)[:,None]
+    def lap(X,k=.5): Y=np.zeros_like(X); np.add.at(Y,E[:,0],X[E[:,1]]); np.add.at(Y,E[:,1],X[E[:,0]]); return X*(1-k)+Y/deg*k
+    Lp=np.zeros(n0)
+    for k_,L in W.items():
+      if k_.startswith('oris'):
+        for i,w in L:
+          if i<n0: Lp[i]+=w
+    hk=k; ey0,ez0=s.eyes[0][0][1],s.eyes[0][0][2]+s.eyes[0][1]*.62*(1-1/ek); O=np.array([0,ey0,ez0-.130*hk]); lip=X[Lp>.6]; lc=lip.mean(0); lwid=lip[:,0].max()
+    D_=cfg['cab']; 
+    def el(Q,c,r): c=np.array(c)*hk; r=np.array(r)*hk; q=(Q-O-c)/r; l=np.linalg.norm(q,axis=1); return (l-1)*r.min()*1.0
+    def smin(a,b,k): k=k*hk; h=np.clip(.5+.5*(b-a)/k,0,1); return b*(1-h)+a*h-k*h*(1-h)
+    def sdf(Q):
+      f=el(Q,*D_['cranio'])
+      for n,kk in(('cara',.045),('bochd',.03),('boche',.03),('queixo',.035),('nariz',.016)): f=smin(f,el(Q,*D_[n]),kk)
+      return f
+    c0=O+np.array([0,-.004,.055])*hk
+    def Rn(d):
+      a=np.zeros(len(d)); b=np.full(len(d),.26*hk)
+      for _ in range(26): m=(a+b)/2; g=sdf(c0+d*m[:,None])<0; a=np.where(g,m,a); b=np.where(g,b,m)
+      return (a+b)/2
+    Y=X.copy()
+    for _ in range(30): Y=lap(Y)
+    hm=M[:n0,2]>.5; bvh_=BVHTree.FromPolygons([tuple(q) for q in X],BF); dr=X-c0; R0=np.linalg.norm(dr,axis=1); dr/=np.maximum(R0,1e-9)[:,None]; outer=np.zeros(n0,bool)
+    for i in np.nonzero(hm)[0]: h=bvh_.ray_cast(Vector(c0+dr[i]*.4),Vector(-dr[i])); outer[i]=h[0] is not None and (Vector(X[i])-h[0]).length<.003*hk
+    exm=np.abs(X[M[:n0,2]>.9][:,0]).max(); ear_=(abs(X[:,0])>.074*hk)&(X[:,2]<ez0-.055*hk)&hm
+    keep=np.zeros(n0); dl=np.hypot(X[:,0]/lwid,(X[:,1]-lc[1])/(.0125*hk)); keep=np.maximum(keep,(1-sm(1.05,1.75,dl))*(X[:,2]>lc[2]-.05*hk))
+    for c,r in s.eyes: keep=np.maximum(keep,(1-sm(r*1.12,r*1.42,np.linalg.norm((X-c)/[1.10,1,1.3],axis=1)))*(X[:,2]>c[2]-r*1.5))
+    Dp=np.zeros((n0,3)); g=outer&~ear_&(keep<.5); d=dr[g]; Dp[g]=c0+d*Rn(d)[:,None]-X[g]
+    from scipy.spatial import cKDTree
+    # lábios e olhos andam inteiros até à superfície nova
+    fz=lambda x,y: max(np.linspace(-.02,.30,1600),key=lambda z:(sdf(np.array([[x,y,O[2]+z]]))[0]<0)*z)+O[2]
+    lm=np.array([0,fz(0,lc[1])-lip[abs(lip[:,0])<.006][:,2].max()+.0045*hk]); rig=np.zeros((n0,3)); rw=np.zeros(n0)
+    fx_=np.array([fz(x,lc[1]) for x in np.linspace(0,lwid*1.9,14)]); drop=np.interp(abs(X[:,0]),np.linspace(0,lwid*1.9,14),fx_-fx_[0]); zl=np.array([lip[(abs(abs(lip[:,0])-x)<lwid*.12)][:,2].max() for x in np.linspace(0,lwid*.96,9)]); own=np.interp(abs(X[:,0]),np.linspace(0,lwid*.96,9),zl-zl[0])
+    ml=(1-sm(1.0,1.75,dl))*(X[:,2]>lc[2]-.05*hk); rig[:,2]+=ml*(lm[1]+drop-own); rw=np.maximum(rw,ml); ne=[]
+    for c,r in s.eyes:
+      me=(1-sm(r*1.12,r*1.42,np.linalg.norm((X-c)/[1.10,1,1.3],axis=1)))*(X[:,2]>c[2]-r*1.5); dz=fz(c[0],c[1])-r*cfg.get('fundo',.74)-c[2]; rig[:,2]+=me*dz; rw=np.maximum(rw,me); ne.append((c+np.array([0,0,dz]),r)); s.eyes[len(ne)-1]=ne[-1]
+    er_=ear_|(hm&~outer&(rw<.5)); T_=cKDTree(X[g]); dd,ii=T_.query(X[er_],12); ww=1/(dd+.002)**2; ww/=ww.sum(1,keepdims=True); Dp[er_]=(Dp[g][ii]*ww[...,None]).sum(1)
+    e_=ear_&outer; dd,ii=T_.query(X[ear_],40); Dp[ear_]=Dp[g][ii].mean(1)
+    rg=hm&~g&~er_&(rw<.5)
+    if rg.any(): dd,ii=T_.query(X[rg],6); Dp[rg]=Dp[g][ii].mean(1)
+    Dp=np.where(rw[:,None]>0,Dp*(1-rw[:,None])+rig*1.0,Dp)
+    nkm=sm(.55,.97,M[:n0,2])*sm(lc[1]-.075*hk,lc[1]-.040*hk,X[:,1]+.35*np.maximum(0,X[:,2]-ez0+.02*hk)-.25*np.maximum(0,ez0-.09*hk-X[:,2])); Dp*=nkm[:,None]
+    Z=X+Dp; free=(rw<.02)&~ear_&hm
+    for _ in range(3): Z=np.where(free[:,None],lap(Z),Z)
+    edge=(rw<.9)&~ear_&hm&(nkm>.02)
+    for _ in range(2): Z=np.where(edge[:,None],lap(Z,.35),Z)
+    for c,r in s.eyes:
+      q=np.linalg.norm((X-c)[:,:2]/[1.10,1],axis=1); ring=sm(r*1.02,r*1.22,q)*(1-sm(r*1.9,r*2.5,q))*(X[:,2]>c[2]-r*3)*hm*(~ear_)*(1-ml>.9)
+      for _ in range(14): Z=Z+(lap(Z,.6)-Z)*ring[:,None]
+      d_=Z-c; l_=np.linalg.norm(d_,axis=1); bad=(l_<r*1.045)&(q>r*.98)&(d_[:,2]>-.2*r)&hm; Z[bad]=c+d_[bad]/l_[bad][:,None]*r*1.045
+    s.toon=np.zeros_like(V); s.toon[:n0]=Z-X
+    for gn,vv in (('helper-r-eye',0),('helper-l-eye',1)):
+      pass
+    ids=np.array(sorted({i for f,gg in zip(s.F,s.G) if gg.startswith(('helper-r-eyelashes','helper-l-eyelashes','helper-upper-teeth','helper-lower-teeth','helper-tongue')) for i in f})); Tb=cKDTree(X[hm]); dd,ii=Tb.query(V[ids],4); s.toon[ids]=s.toon[:n0][hm][ii].mean(1); V+=s.toon
     s.sh=[J(f'upperarm01.{x}____head').copy() for x in 'RL']; s.el=[J(f'lowerarm01.{x}____head').copy() for x in 'RL']; s.wr=[J(f'wrist.{x}____head').copy() for x in 'RL']; s.hipj=[J(f'upperleg01.{x}____head').copy() for x in 'RL']; s.kn=[J(f'lowerleg01.{x}____head').copy() for x in 'RL']; s.an=[J(f'foot.{x}____head').copy() for x in 'RL']
   def pose(s,P,M,k=1):
     # braços da pose em A para baixo, em fracção k

@@ -17,12 +17,13 @@ def stylize(V):
   for g_ in('helper-r-eye','helper-l-eye'):
     id=EY[g_]; c=(B0[id].max(0)+B0[id].min(0))/2; r=(B0[id].max(0)-B0[id].min(0)).max()/2; d0=B0-c; d=A-c; q=np.hypot(d0[:,0],d0[:,1]*1.15); w=(1-sm(r*.95,r*2.9,q))*(d0[:,2]>-r*1.4)*(M[:,2]>.5); sg=np.sign(c[0]); A[:,0]+=d[:,0]*(ek-1)*w+sg*.0035*w; A[:,1]+=d[:,1]*(ek-.9)*w; A[:,2]+=(d[:,2]*(ek-1)-r*(ek-1)*.62)*w
     B0[:,0]+=d0[:,0]*(ek-1)*w+sg*.0035*w; B0[:,1]+=d0[:,1]*(ek-.9)*w; B0[:,2]+=(d0[:,2]*(ek-1)-r*(ek-1)*.62)*w
+  A[:]+=p.toon
   return A
 EY={g:sorted({i for q,gg in zip(p.F,p.G) if gg==g for i in q}) for g in('helper-r-eye','helper-l-eye')}
 VS=stylize(V0.copy()); print('erro estilo',abs(VS-p.V).max()); P=p.pose(p.V,p.M); PB=P[:13380]
 def key(ex): return p.pose(stylize(base(ex)),p.M)-P
 E='expression/units/caucasian/'
-K_blink=key({E+'eye-left-closure':1,E+'eye-right-closure':1}); K_talk=key({E+'mouth-open':.55,E+'mouth-pursing':.15}); K_smile=key({E+'mouth-corner-puller':.75,E+'mouth-part-later':.12}); K_flat=key({E+'mouth-corner-puller':-.25})
+K_blink=key({E+'eye-left-closure':1,E+'eye-right-closure':1}); K_talk=key({E+'mouth-open':.55,E+'mouth-pursing':.15}); K_smile=key({E+'mouth-corner-puller':.7}); K_flat=key({E+'mouth-corner-puller':-.25})
 g_='female' if f else 'male'
 def macro(n,sub=None):
   V=base(); apply(V,n,S); 
@@ -37,6 +38,12 @@ de=np.min([np.linalg.norm((P-np.array(c))/[1.25,1,1],axis=1) for c,_ in p.eyes],
 FV={}
 for n,ex in {'nariz':{'nose/nose-scale-depth-incr':.6,'nose/nose-hump-incr':.7,'nose/nose-scale-vert-incr':.35},'narizp':{'nose/nose-point-up':.6,'nose/nose-scale-vert-decr':.5,'nose/nose-scale-depth-decr':.4,'nose/nose-volume-incr':.4},'queixo':{'chin/chin-width-incr':.8,'chin/chin-height-incr':.6,'chin/chin-bones-incr':.5},'redondo':{'head/head-fat-incr':.55,'head/head-round':.5,'cheek/l-cheek-volume-incr':.6,'cheek/r-cheek-volume-incr':.6},'fino':{'head/head-triangular':.5,'chin/chin-width-decr':.6,'cheek/l-cheek-volume-decr':.6,'cheek/r-cheek-volume-decr':.6}}.items(): FV[n]=key(ex)*mask[:,None]
 FV['afr']=anchor(macro(f'macrodetails/african-{g_}-young',f'macrodetails/caucasian-{g_}-young'))*mask[:,None]*.9; FV['asi']=anchor(macro(f'macrodetails/asian-{g_}-young',f'macrodetails/caucasian-{g_}-young'))*mask[:,None]*.9; FV['velho']=anchor(macro(f'macrodetails/caucasian-{g_}-old',f'macrodetails/caucasian-{g_}-young'))*mask[:,None]*.75
+_BF0=[q for q,g in zip(p.F,p.G) if g=='body']; _E=np.array(sorted({(min(a,b),max(a,b)) for f_ in _BF0 for a,b in zip(f_,f_[1:]+f_[:1])})); _dg=np.zeros(13380); np.add.at(_dg,_E[:,0],1); np.add.at(_dg,_E[:,1],1); _dg=np.maximum(_dg,1)[:,None]
+def _lap(X): Y=np.zeros_like(X); np.add.at(Y,_E[:,0],X[_E[:,1]]); np.add.at(Y,_E[:,1],X[_E[:,0]]); return X*.5+Y/_dg*.5
+for n,k_,it in(('velho',.3,14),('nariz',.4,4),('afr',.38,10),('asi',.7,6),('queixo',.8,8),('fino',.7,10),('redondo',1,8)):
+  X=FV[n][:13380]*k_
+  for _ in range(it): X=_lap(X)
+  FV[n]=FV[n]*k_; FV[n][:13380]=X
 print({k:round(float(np.abs(v).max()),4) for k,v in {**FV,'blink':K_blink,'talk':K_talk,'thin':K_thin,'big':K_big}.items()})
 PARTS=[]
 from scipy.spatial import cKDTree
@@ -54,7 +61,8 @@ def part(tag,V,F,slot,W=None,shade=None,ids=None,keys=True,rough=.75,lod=.3,out=
     if vol<0: F=[q[::-1] for q in F]
   elif out<0: F=[q[::-1] for q in F]
   N=normals(V,F); W=torso(V) if W is None and tag[0]=='o' else nearw(p,V,P) if W is None else W; D={}
-  if ids is not None: D={'thin':K_thin[ids],'big':K_big[ids],'blink':K_blink[ids],'talk':K_talk[ids],'smile':K_smile[ids],'flat':K_flat[ids],**{k:v[ids] for k,v in FV.items()}} if keys else {'thin':K_thin[ids],'big':K_big[ids]}
+  g_=(lambda K:ids[1]@K[ids[0]]) if isinstance(ids,tuple) else (lambda K:K[ids])
+  if ids is not None: D={'thin':g_(K_thin),'big':g_(K_big),'blink':g_(K_blink),'talk':g_(K_talk),'smile':g_(K_smile),'flat':g_(K_flat),**{k:g_(v) for k,v in FV.items()}} if keys else {'thin':g_(K_thin),'big':g_(K_big)}
   elif keys: D={'thin':near(V,K_thin,W),'big':near(V,K_big,W)}
   PARTS.append(dict(tag=tag,V=V,F=F,N=N,W=W,slot=slot,sh=np.ones((n,3)) if shade is None else np.asarray(shade,float),D=D,r=rough,lod=lod))
 def rig(n,b): W=np.zeros((n,len(p.B))); W[:,p.B.index(b)]=1; return W
@@ -221,17 +229,46 @@ def caracois(H):
 hair('h0',curto,True); hair('h1',lambda H:H.swept(),True); hair('h2',lambda H:H.wavy(0)); hair('h3',lambda H:preso(H,1),True); hair('h4',caracois,True); hair('h5',lambda H:H.cap(lambda az,el:.0035,f,None,120,22),True); hair('h6',lambda H:preso(H,2))
 # ---- barbas ----
 bt=lambda X:sm(eyec[1]-.035,eyec[1]-.052,X[:,1]-.030*sm(.030,.070,abs(X[:,0])))
+from scipy import sparse
+def refine(F,n,k=2): # divide cada face em quatro, k vezes, e devolve a matriz que interpola os vértices
+  A=sparse.identity(n,format='csr')
+  for _ in range(k):
+    m=A.shape[0]; ed={}; rows=[]; G=[]
+    def e(a,b):
+      q_=(min(a,b),max(a,b))
+      if q_ not in ed: ed[q_]=m+len(rows); rows.append((q_,.5))
+      return ed[q_]
+    for fc in F:
+      ms=[e(fc[i],fc[(i+1)%len(fc)]) for i in range(len(fc))]
+      c=m+len(rows); rows.append((tuple(fc),1/len(fc))); G+=[[fc[i],ms[i],c,ms[i-1]] for i in range(len(fc))]
+    r,c_,v=[],[],[]
+    for i,(vs,w) in enumerate(rows): r+=[i]*len(vs); c_+=list(vs); v+=[w]*len(vs)
+    A=sparse.vstack([sparse.identity(m,format='csr'),sparse.csr_matrix((v,(r,c_)),shape=(len(rows),m))])@A; F=G
+  return A.tocsr(),F
 def beard(tag,th,mst):
-  X=PB; cx,cy=abs(X[:,0]),X[:,1]; jaw=sm(lc[1]-.004,lc[1]-.018,cy-.075*sm(lw*1.1,.078,cx))*sm(.030,.050,X[:,2]-0*cx)*np.maximum(sm(nky+.075,nky+.10,cy),sm(.075,.105,X[:,2])*(cy>nky+.03))*(p.M[:13380,2]>.6); ml=(1-sm(.75,1.15,np.hypot(cx/(lw*1.25),(cy-(lc[1]+.0135))/.0075)))*(X[:,2]>lc[2]-.02); lips=1-sm(.9,1.25,np.hypot(cx/(lw*1.0),(cy-lc[1])/.0095)); m=np.maximum(jaw if mst!=2 else 0*jaw,ml if mst else 0*ml)*(1-lips); m=m*(~ins); Fq=[q for q in Hf if m[q].max()>.05]; u=np.array(sorted({i for q in Fq for i in q})); mm={v:i for i,v in enumerate(u)}; Fq=[[mm[i] for i in q] for q in Fq]; N=normals(PB,BF)[u]; g=np.array([.86+.22*math.sin(x[0]*900+x[1]*300)*math.sin(x[1]*500+x[2]*700) for x in PB[u]]); V=PB[u]+N*((m[u]*th-.0008)*(1+.25*(g-.86)*4))[:,None]; part(tag,V,Fq,'hair',p.M[u],np.repeat(np.clip(g,.6,1.15)[:,None],3,1),u,True,.8,.35,1)
+  cand=[q for q in Hf if PB[q][:,1].max()<eyec[1]+.03 and PB[q][:,2].max()>-.01 and p.M[q][:,2].mean()>.5 and not ins[q].any()]; u=np.array(sorted({i for q in cand for i in q})); mm={v:i for i,v in enumerate(u)}; A,Fr=refine([[mm[i] for i in q] for q in cand],len(u)); X=A@PB[u]
+  hs=eyec[1]-lc[1]; cx,y=abs(X[:,0]),(X[:,1]-lc[1])/hs; cxn=cx/lw  # y em alturas olhos-boca, x em larguras de boca
+  edge=np.interp(cxn,[0,.9,1.25,1.7,2.3,3.2],[-.20,-.16,.02,.30,.52,.80]); jaw=sm(edge+.03,edge-.05,y)*sm(-.02,.02,X[:,2]-hd[:,2].mean()+.004+.03*np.clip(y,0,1))*sm(0,.02,X[:,1]-nky-.055+np.clip((X[:,2]-.035)*1.3,0,.085))
+  my=.30-.17*(cxn/1.25)**2; ml=sm(.115,.065,abs(y-my)/(1.08-.35*np.clip(cxn/1.25,0,1)))*sm(1.38,1.22,cxn)*(X[:,2]>lc[2]-.03)
+  lips=1-sm(.92,1.12,np.hypot(cxn/1.08,y/.17)); m=np.maximum(jaw if mst!=2 else 0*jaw,ml if mst else 0*ml)*(1-lips)
+  if mst==1: m=np.maximum(m,sm(.16,.08,abs(cxn-1.28))*sm(.32,.2,abs(y-.02))*(X[:,2]>lc[2]-.05)*(1-lips))
+  Fq=[q for q in Fr if m[q].max()>.35]; k=np.array(sorted({i for q in Fq for i in q})); mm={v:i for i,v in enumerate(k)}; Fq=[[mm[i] for i in q] for q in Fq]; N=(A@normals(PB,BF)[u])[k]; g=np.array([.86+.22*math.sin(x[0]*900+x[1]*300)*math.sin(x[1]*500+x[2]*700) for x in X[k]]); V=X[k]+N*((m[k]*th-.0010)*(1+.25*(g-.86)*4))[:,None]; W=(A@p.M[u])[k]; W/=W.sum(1,keepdims=True)
+  part(tag,V,Fq,'hair',W,np.repeat(np.clip(g,.6,1.15)[:,None],3,1),(u,A[k]),True,.8,.12,1)
 if not f: beard('b1',.0032,1); beard('b2',.0068,2); beard('b3',.0135,1)
 # ---- óculos ----
 ez=max(c[2]+r for c,r in p.eyes)+.012; ear=abs(hd[:,0]).max()-.010
+_BV=[BVHTree.FromPolygons([tuple(q) for q in PB+(D[:13380] if D is not None else 0)],BF) for D in [None,K_big,K_smile,*FV.values()]]
+def fz(x,y): z=[h[0].z for h in (b.ray_cast(Vector((x,y,.6)),Vector((0,0,-1))) for b in _BV) if h[0] is not None]; return max(z) if z else -1
+def fx(s,y,z): x=[abs(h[0].x) for h in (b.ray_cast(Vector((s*.6,y,z)),Vector((-s,0,0))) for b in _BV) if h[0] is not None]; return max(x) if x else 0
 for g in(1,2,3):
   for i in(0,1):
-    c,r=p.eyes[i]; sg=np.sign(c[0]); a=np.linspace(0,2*np.pi,41)[:-1]; ex=2 if g==1 else 5; ca,sa=np.cos(a),np.sin(a); rx,ry=(r*1.42,r*1.38) if g==1 else (r*1.55,r*1.22); L=np.stack([c[0]+sg*.002+rx*np.sign(ca)*abs(ca)**(2/ex),c[1]-.002+ry*np.sign(sa)*abs(sa)**(2/ex),ez-.010*np.maximum(0,ca*sg)**2-0*ca],1); V,F=tube(L,.0020 if g==1 else .0032,8,True); part(f'g{g}',V,F,'frame',rig(len(V),'head'),None,None,False,.3,.5)
+    c,r=p.eyes[i]; sg=np.sign(c[0]); a=np.linspace(0,2*np.pi,41)[:-1]; ex=2 if g==1 else 5; ca,sa=np.cos(a),np.sin(a); rx,ry=(min(r*1.36,abs(c[0])-.0045),min(r*1.36,abs(c[0])-.0045)) if g==1 else (min(r*1.45,abs(c[0])-.006),r*1.18); L=np.stack([c[0]+sg*.002+rx*np.sign(ca)*abs(ca)**(2/ex),c[1]-.002+ry*np.sign(sa)*abs(sa)**(2/ex),ez-.010*np.maximum(0,ca*sg)**2-0*ca],1); need=[fz(x,y)-z for x,y,z in L]; out=max(0,max(need)+.0045); L[:,2]+=out; ez2=ez+out; V,F=tube(L,.0020 if g==1 else .0032,8,True); part(f'g{g}',V,F,'frame',rig(len(V),'head'),None,None,False,.3,.5)
     lens=np.concatenate([L,[L.mean(0)+[0,0,.002]]]); part(f'g{g}',lens,[[k,(k+1)%40,40] for k in range(40)],'lens' if g<3 else 'dark',rig(41,'head'),np.full((41,3),.4 if g==3 else 1),None,False,.05,1,1)
-    e=L[np.argmax(L[:,0]*sg)]; V,F=tube([e+[sg*.001,.004,-.001],[sg*ear*.985,e[1]+.006,e[2]-.030],[sg*ear*1.02,e[1]+.008,e[2]-.085],[sg*ear*1.0,e[1]-.004,e[2]-.125],[sg*ear*.97,e[1]-.022,e[2]-.140]],.0021,7); part(f'g{g}',V,F,'frame',rig(len(V),'head'),None,None,False,.3,.5)
-  x=p.eyes[1][0][0]-p.eyes[1][1]*(1.42 if g==1 else 1.52); V,F=tube([[-x,eyec[1]+.004,ez],[-x*.4,eyec[1]+.010,ez+.004],[x*.4,eyec[1]+.010,ez+.004],[x,eyec[1]+.004,ez]],.0022,7); part(f'g{g}',V,F,'frame',rig(len(V),'head'),None,None,False,.3,.5)
+    e=L[np.argmax(L[:,0]*sg)]; pts=[e+[sg*.001,.004,-.001]]
+    for dz,dy in((-.010,.005),(-.030,.007),(-.055,.008),(-.080,.008),(-.105,.004)):
+      y=e[1]+dy; z=e[2]+dz; pts.append([sg*max(fx(sg,y,z)+.0035,abs(pts[-1][0])-.004),y,z])
+    pts.append([pts[-1][0]*.985,e[1]-.022,e[2]-.122]); V,F=tube(pts,.0021,7); part(f'g{g}',V,F,'frame',rig(len(V),'head'),None,None,False,.3,.5)
+  x=p.eyes[1][0][0]-p.eyes[1][1]*(1.42 if g==1 else 1.52); zb=max(ez2,fz(0,eyec[1]+.010)+.003,fz(x*.6,eyec[1]+.008)+.003); V,F=tube([[-x,eyec[1]+.004,ez2],[-x*.4,eyec[1]+.010,zb+.002],[x*.4,eyec[1]+.010,zb+.002],[x,eyec[1]+.004,ez2]],.0022,7); part(f'g{g}',V,F,'frame',rig(len(V),'head'),None,None,False,.3,.5)
 # ---- chapéus ----
 H=Hair(p,P); HB=eyec[1]+.052
 def dome(tag,slot,th,yb,top=0,rib=None,shd=1,rough=.8,na=72,ne=22,out=.0):

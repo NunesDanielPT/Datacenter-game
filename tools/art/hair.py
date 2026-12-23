@@ -58,7 +58,7 @@ class Hair:
 def brow(p,P,i,wd=.0075,arch=.006,thick=.0045,tilt=0,ln=1.):
   B=[f for f,g in zip(p.F,p.G) if g=='body' and p.M[f][:,2].mean()>.5]; bv=BVHTree.FromPolygons([tuple(q) for q in P[:13380]],B); c,r=p.eyes[i]; sg=np.sign(c[0]); Q=[];N=[]
   for t in np.linspace(0,1,14):
-    x=c[0]+sg*r*(-1.05+2.45*t)*ln; y=c[1]+r*1.42+arch*math.sin(t*math.pi*.9+.1)+tilt*(t-.3)-.006*t**3; h=bv.ray_cast(Vector((x,y,.5)),Vector((0,0,-1))); Q.append(np.array(h[0])+np.array(h[1])*.0015); N.append(np.array(h[1]))
+    x=c[0]+sg*r*(-1.05+2.45*t)*ln; y=c[1]+r*1.50+arch*math.sin(t*math.pi*.9+.1)+tilt*(t-.3)-.006*t**3; h=bv.ray_cast(Vector((x,y,.5)),Vector((0,0,-1))); Q.append(np.array(h[0])+np.array(h[1])*.0015); N.append(np.array(h[1]))
   Q=np.array(Q);N=np.array(N); V=[];F=[];m=8
   for j,(q,n) in enumerate(zip(Q,N)):
     t=j/13; w=wd*(.75+.5*math.sin(min(1,t*1.8)*math.pi/2))*(1-t**3)*.62; up=np.array([0,1,0])-n*n[1]; up/=np.linalg.norm(up)

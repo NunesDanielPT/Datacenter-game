@@ -21,7 +21,7 @@ export const GOALS = X => { const S = X.S, n = k => S.svcs.filter(s => s.k === k
   ['Contrata alguém', 'Vê os candidatos na app Equipa.', () => [S.staff.length, 1], 400],
   ['Dorme descansado', 'Tem 3 serviços com cópia de segurança em dia.', () => [S.svcs.filter(X.bkFresh).length, 3], 600],
   ['Escreve código', 'Programa 2 funções nos teus serviços.', () => [S.svcs.reduce((a, s) => a + (s.feats?.length || 0), 0), 2], 600],
-  ['Vai a casa de um cliente', 'Aceita uma assistência na app Assistências, sai pela porta da rua e leva a carrinha.', () => [S.st.job || 0, 1], 500],
+  ['Vai a casa de um cliente', 'Aceita uma assistência na app Assistências, sai pela porta da rua e vai até lá.', () => [S.st.job || 0, 1], 500],
   ['Endereços certos', 'Entrega 2 pedidos com exigências de rede: IP, máscara e gateway.', () => [S.st.ipok || 0, 2], 700],
   ['500 € por dia', 'Chega a 500 € de receita diária.', () => [Math.round(X.income()), 500], 800],
   ['Mais espaço', 'Compra uma zona nova.', () => [S.zones.length, 2], 900],

@@ -1,8 +1,8 @@
 {
   "name": "datacenter-game",
-  "version": "1.4.1",
+  "version": "1.5.0",
   "private": true,
-  "description": "Datahall, a first-person data center building game for Windows",
+  "description": "Data Center Engineer, a first-person data center building game for Windows",
   "scripts": {
     "build": "node build.js",
     "start": "npm run build && electron app",

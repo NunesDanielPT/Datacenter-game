@@ -160,10 +160,10 @@ def export(path,parts,info={}):
     key=np.concatenate([np.round(P*2e4),np.round(N*60),np.round(C),np.round(M)],1).astype(int); _,u,inv=np.unique(key,axis=0,return_index=True,return_inverse=True); inv=inv.ravel(); P,N,C,M=P[u],N[u],C[u],M[u]; T=inv[T]; T=T[(T[:,0]!=T[:,1])&(T[:,1]!=T[:,2])&(T[:,0]!=T[:,2])]
     BIN+=np.clip(np.round((P+4)/8*65535),0,65535).astype('<u2').tobytes()+np.round(N*127).astype('i1').tobytes()+np.round(C).astype('u1').tobytes()+np.round(M).astype('u1').tobytes(); BIN+=b'\0'*(-len(BIN)%4); big=len(P)>65535; BIN+=T.astype('<u4' if big else '<u2').tobytes(); BIN+=b'\0'*(-len(BIN)%4); H['parts'].append({'n':name,'nv':len(P),'nt':len(T),'i32':big}); print(name,len(P),len(T))
   j=json.dumps(H).encode(); j+=b' '*(-len(j)%4); open(path,'wb').write(struct.pack('<I',len(j))+j+bytes(BIN)); print(path,(len(BIN))//1024,'KB')
-def cabin(B,b,uz,vv,glass,full,wheelcut,z0,z1,dash,seats,floor,front):
+def cabin(B,b,uz,vv,glass,full,wheelcut,z0,z1,dash,seats,floor,front,wall=(1.5,1.3)):
   # interior: forro (o avesso da carroçaria), tablier, bancos, volante
   I=Builder(); lo=box(uz[0],0,uz[-1],.26); I.region(B,'inner',full.difference(unary_union([glass,lo])).intersection(box(z0,0,z1,1.1)),-.035,uz,vv); V,F,N,n=I.D['inner']; I.D['inner']=[V,[f[::-1] for f in F],[-x for x in N],n]
-  zc=(z0+z1)/2; I.rbox('dash',(0,floor,zc),(1.52,.04,z1-z0),.01); I.rbox('inner',(0,(floor+dash[1])/2+.25,z0-.0),(1.5,1.3,.03),.01); y,z=dash[1],dash[0]
+  zc=(z0+z1)/2; I.rbox('dash',(0,floor,zc),(1.52,.04,z1-z0),.01); I.rbox('inner',(0,floor-.02+wall[1]/2,z0-.0),(*wall,.03),.01); y,z=dash[1],dash[0]
   I.rbox('dash',(0,y-.10,z+.16),(1.50,.26,.46),.09,rx(.12),5); I.rbox('dash',(-.38,y+.05,z+.05),(.46,.11,.24),.05,rx(.1),4); I.rbox('dash',(0,(y+floor)/2-.05,z+.12),(1.4,y-floor-.12,.22),.05)
   for q in(-.09,.09): I.lathe('chrome',[(0,.064),(.008,.062),(.009,.055)],(-.38+q,y+.055,z-.075),'z',n=24); I.lathe('dark',[(-.002,.055),(-.002,0)],(-.38+q,y+.055,z-.078),'z',n=24)
   I.rbox('dark',(0,y+.055,z-.02),(.27,.165,.02),.012,rx(-.15)); I.rbox('screen',(0,y+.057,z-.032),(.245,.14,.006),.003,rx(-.15)); 
