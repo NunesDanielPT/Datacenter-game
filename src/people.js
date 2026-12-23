@@ -66,7 +66,7 @@ export function path(x, z, tx, tz) { const s = nearFree(x, z), t = nearFree(tx, 
 export const N = {}; const EXIT = [9.1, 16.1]; export const setExit = p => { [EXIT[0], EXIT[1]] = p || [9.1, 16.1]; };
 const wait = (n, t) => { n.tm = t; }; const go = (n, x, z, then) => { const p = path(n.x, n.z, x, z); if (!p) { n.next = null; wait(n, 2); n.pose = ''; return false; } n.path = p.slice(1); n.next = then; n.pose = ''; return true; };
 const face = (n, x, z) => { n.yaw = Math.atan2(x - n.x, z - n.z); };
-const rackSpot = (d, rear) => { const s = D.SLOTS[X.rackOf(d.rack).slot], f = s.flip ? -1 : 1; return [s.x, s.z + f * (rear ? -1 : 1) * .95, s.x, s.z]; };
+const rackSpot = (d, rear) => { const s = D.SLOTS[X.rackOf(d.rack).slot], f = s.flip ? -1 : 1; if (s.row === 4) return [-6.4, 3.7, -7.4, 3.7]; return [s.x, s.z + f * (rear ? -1 : 1) * .95, s.x, s.z]; };
 const poseFor = d => RACK_BASE + d.u * D.U < .8 ? 'worklow' : 'work';
 function job(n) { const S = X.S, taken = Object.values(N).map(m => m.job); const ok = k => !taken.includes(k); const c = S.cables.find(c => c.bad && ok(c.id)); 
   const dd = S.devs.find(d => d.disks?.some(k => k && !k.ok) && !d.svc && ok('k' + d.id) && (S.stock[d.disks.find(k => k && !k.ok).t] || S.money > 400)); const cr = S.devs.find(d => (d.crash) && !d.svc && ok('c' + d.id));

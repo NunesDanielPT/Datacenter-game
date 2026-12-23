@@ -18,6 +18,7 @@ export const ST = {
 };
 export const st = () => ST[S().stage] || ST[3], small = () => S().stage < 3, off = () => st().off || [0, 0];
 // na garagem não há servidores: só o PC velho e a bancada (menos em jogos da 1.0 que já lá tinham racks)
+export const kwMax = () => S().stage === 2 && S().wk?.d.quad ? 15 : st().kw;
 export const prim = () => S().stage === 1 && !S().oldr;
 const GEAR = ['rack', 'fw1', 'sw24', 's0'];
 // lixo que já lá estava: leva-se à mão para os contentores
@@ -55,7 +56,7 @@ export function tick(m, t0) { const s = S(), t = s.t; if (t0 >= 0 && t0 < 1200 &
   if (lacks()) { s.wt = (s.wt || 0) + m; if (s.wt > 8 && open()) { s.wt = 0; ticket(s.g1 === 7 ? 'build' : s.g1 === 1 ? 'hw' : undefined); } } else s.wt = 0;
   if (open() && s.stage < 3 && s.g1 > 1) { s.nextTik -= m * 3 * (s.ad > s.day ? 1.9 : 1); if (prim() && s.g1 === 7 && !s.tik.some(q => q.k === 'build')) ticket('build'); if (s.nextTik <= 0) { s.nextTik = (s.stage === 1 ? 210 : 640) + Math.random() * 380; if (s.tik.filter(q => !q.out).length < 4) ticket(); } }
   for (const q of [...s.tik]) if ((q.exp -= m) <= 0) { s.tik = s.tik.filter(k => k !== q); s.rep = Math.max(0, s.rep - .06); X.say(`${q.who} fartou-se de esperar e levou ${art(q)} ${q.pc}.`, 'bad'); }
-  if (s.stage < 3 && X.RT.w / 1000 > st().kw && !s.ev.cut) { s.ev.cut = 45; s.ev.cutT = 0; X.touch(); X.say(`Disparou o quadro: este sítio só aguenta ${String(st().kw).replace('.', ',')} kW. Desliga máquinas ou muda de instalações.`, 'bad'); } }
+  if (s.stage < 3 && X.RT.w / 1000 > kwMax() && !s.ev.cut) { s.ev.cut = 45; s.ev.cutT = 0; X.touch(); X.say(`Disparou o quadro: este sítio só aguenta ${String(kwMax()).replace('.', ',')} kW. Desliga máquinas ou muda de instalações.`, 'bad'); } }
 export const lacks = () => { const s = S(); return s.stage === 1 && (s.g1 === 7 ? !s.tik.some(q => q.k === 'build') : (s.g1 === 1 || s.g1 === 6) && !s.tik.length); };
 export const drop0 = () => st().drop || [9.4, 15.1];
 export function newDay() { const s = S(); s.sum = { d: s.day - 1, i: s.hist.at(-1)?.i || 0, o: s.hist.at(-1)?.o || 0 };

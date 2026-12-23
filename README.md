@@ -26,6 +26,8 @@ A first-person game for Windows about building and running a data center. You st
 ![Inside a server](docs/server-inside.jpg)
 ![Office with staff at work](docs/office-staff.jpg)
 
+![Internet provider control room](docs/operator.jpg)
+
 ## Career
 
 - **Three places**: a home garage, an old warehouse and a new building. Each has its own size, power limit and problems. Racks, cables and clients move with you. The garage starts with an old PC, a workbench and a lot of junk to clear out to the street bins. Orders arrive by delivery van and wait at your door. Your first rack comes with the warehouse.
@@ -41,6 +43,13 @@ A first-person game for Windows about building and running a data center. You st
 - **Neighbours' computers**: diagnose, solder or clean them at the bench before the owner loses patience.
 - **Clients with faces and memories**: every client is a person with a portrait and a history. Good work brings them back and makes them recommend you; outages make them complain, sometimes in person at your door, or warn others about you. You may also meet them in the street.
 - **Contracts end**: clients renew, haggle, ask for a bigger machine or leave, depending on how happy they are.
+- **Servers that react**: each client uses more or less processor depending on the time of day. Sell more than you own, and watch the peak.
+- **Server groups**: move clients between machines without stopping them. If one dies, the others take over.
+- **Real diagnosis**: a client says "it is slow". Read the graphs, logs and console, and find the cause among eight.
+- **Uptime contracts**: Bronze, Silver and Gold levels, with refunds if you miss them. Schedule updates for the night, or risk a break-in.
+- **Heat per rack**, and a closed cold aisle to deal with it.
+- **Building works**: painted floor, insulation, a glass office and a bigger electrical panel in the warehouse; a new wing, a cold aisle and free cooling in the building. Workers come during the day.
+- **Become an internet provider** in the third place: register your AS, sign transit, set up BGP, cable a border router, BNG and OLT, choose address pools, CGNAT and DNS, dig fibre to six neighbourhoods, and set your prices. Splice the fibre yourself when someone cuts it.
 - **A repair hand**: hire someone who works only at the bench. You see what they are fixing and how far along they are, above the bench and on the PC.
 - **Make the warehouse yours**: furniture, plants, a fridge, vending machine and coffee, plus a proper bathroom with a door.
 - **Vehicles**: sell the ones you do not need, and bring any of them home for free.

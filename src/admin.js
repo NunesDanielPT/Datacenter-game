@@ -4,6 +4,9 @@ import * as D from './data.js';
 import * as SG from './stage.js';
 import * as OC from './oldcar.js';
 import * as HS from './homesrv.js';
+import * as LD from './load.js';
+import * as WK from './works.js';
+import * as OP from './telco.js';
 const S = () => X.S, st = (k, n) => { const q = S().st; q[k] = Math.max(q[k] || 0, n); };
 export const on = () => !!X.S.adm;
 // cumpre o passo atual da garagem, tal como se tivesse sido jogado
@@ -23,7 +26,11 @@ export const C14 = {
     if (k === 'rep') { s.rep = 5; return { ok: 1, t: 'Reputação no máximo.' }; }
     if (k === 'day') { s.t = 1439; return { ok: 1, t: 'A passar para o dia seguinte.' }; } if (/^t\d+$/.test(k)) { s.t = Math.min(1439, +k.slice(1) * 60); return { ok: 1 }; }
     if (k === 'fault') { const L = s.devs.filter(d => X.RT.d[d.id]?.pw && !d.crash); if (s.stage === 1 && s.hs.st === 2) s.hs.dn = 1; else if (L.length) L[Math.floor(Math.random() * L.length)].crash = 1; else return { e: 'Não há nada ligado para avariar.' }; X.touch(); return { ok: 1, t: 'Avaria provocada.' }; }
+    if (k === 'obr') { let n = 0; if (WK.cur()) { WK.finish(); n = 1; } for (const a of OP.AREA) { const q = s.op.ar[a.id]; if (q?.st === 1) { q.left = .01; s.t = Math.max(s.t, 480); n = 1; } } X.touch(); return n ? { ok: 1, t: 'Obras acabadas.', s: 'good' } : { e: 'Não há obras a decorrer.' }; }
+    if (k === 'dia') return LD.trouble() ? { ok: 1 } : { e: 'Precisas de clientes em VPS, sites ou serviços teus.' };
+    if (k === 'inv') { LD.breach(1); return s.hack ? { ok: 1 } : { e: 'Precisas de pelo menos cinco entregas e de clientes num servidor.' }; }
+    if (k === 'fib') return OP.cut() ? { ok: 1 } : { e: 'Ainda não tens um bairro com assinantes.' };
     if (k === 'cut') { s.ev.cut = 60; s.ev.cutT = 0; X.touch(); return { ok: 1, t: 'Falhou a luz durante uma hora.' }; } },
 };
 // o painel que se abre no jogo
-export const PANEL = () => { const s = S(), b = (k, t) => `<button data-adm="${k}">${t}</button>`; return `<div class="pad"><header><b>Modo de teste</b><button data-adm="x">Fechar (Esc)</button></header><p>Comprar não gasta dinheiro. Estás em: ${SG.st().name}${s.stage === 1 ? `, passo ${Math.min(s.g1 + 1, SG.G1.length)} de ${SG.G1.length}` : ''}.</p><h4>Etapas</h4><div>${s.stage === 1 ? b('step', 'Cumprir este passo') + b('all', 'Acabar a garagem') + (s.oc.st < 2 ? b('car', 'Arranjar o carro do avô') : '') : ''}${s.stage < 2 ? b('s2', 'Ir para o armazém') : ''}${s.stage < 3 ? b('s3', 'Ir para o edifício') : ''}${b('rep', 'Reputação 5')}</div><h4>Tempo</h4><div>${b('t8', '8 h')}${b('t13', '13 h')}${b('t18', '18 h')}${b('t22', '22 h')}${b('day', 'Dia seguinte')}</div><h4>Acontecimentos</h4><div>${b('tik', s.stage > 2 ? 'Pedido de cliente' : 'Computador para reparar')}${b('job', 'Assistência')}${b('dlv', 'Entregar já')}${b('fault', 'Avaria')}${b('cut', 'Falha de luz')}</div><footer>${b('off', 'Desligar o modo de teste')}</footer></div>`; };
+export const PANEL = () => { const s = S(), b = (k, t) => `<button data-adm="${k}">${t}</button>`; return `<div class="pad"><header><b>Modo de teste</b><button data-adm="x">Fechar (Esc)</button></header><p>Comprar não gasta dinheiro. Estás em: ${SG.st().name}${s.stage === 1 ? `, passo ${Math.min(s.g1 + 1, SG.G1.length)} de ${SG.G1.length}` : ''}.</p><h4>Etapas</h4><div>${s.stage === 1 ? b('step', 'Cumprir este passo') + b('all', 'Acabar a garagem') + (s.oc.st < 2 ? b('car', 'Arranjar o carro do avô') : '') : ''}${s.stage < 2 ? b('s2', 'Ir para o armazém') : ''}${s.stage < 3 ? b('s3', 'Ir para o edifício') : ''}${b('rep', 'Reputação 5')}</div><h4>Tempo</h4><div>${b('t8', '8 h')}${b('t13', '13 h')}${b('t18', '18 h')}${b('t22', '22 h')}${b('day', 'Dia seguinte')}</div><h4>Acontecimentos</h4><div>${b('tik', s.stage > 2 ? 'Pedido de cliente' : 'Computador para reparar')}${b('job', 'Assistência')}${b('dlv', 'Entregar já')}${b('fault', 'Avaria')}${b('cut', 'Falha de luz')}${s.stage > 1 ? b('obr', 'Acabar as obras') + b('dia', 'Queixa de cliente') + b('inv', 'Invasão') : ''}${s.stage > 2 ? b('fib', 'Cortar uma fibra') : ''}</div><footer>${b('off', 'Desligar o modo de teste')}</footer></div>`; };

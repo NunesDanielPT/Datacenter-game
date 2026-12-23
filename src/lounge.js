@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { Build, MAT, canvasTex } from './models.js';
 import * as GX from './gfx.js';
 import { waterMat } from './outside.js';
-export const WB = [-12.95, 3.5]; const { T: L } = GX, WB0 = [-12.95, 3.5], WSH = [-9.9, 5.12];
+export const WB = [-12.95, 3.5]; const { T: L } = GX, WB0 = [-12.95, 3.5], WSH = [-10.15, 5.12];
 export const LNG = { x0: 6.3, x1: 18.95, z0: 5.8, z1: 16.6 }, TER = { x0: 19.35, x1: 42.6, z0: 6.0, z1: 29.5 }, GAP = [6.7, 7.8], TRACK = { x: 31, z: 17.8, rx: 9.2, rz: 9.6 }, HOOP = { x: 31, y: 3.05, z: 13.4 };
 export const useG = new THREE.Group(); export let water, mirrorGlow, wcLamp;
 export const HH = 6.2, MZ = 3.24, POD = [[9.35, 6.2], [11.2, 6.2]], SPA = [40.6, 8.3];

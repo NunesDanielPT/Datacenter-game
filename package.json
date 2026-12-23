@@ -1,6 +1,6 @@
 {
   "name": "datacenter-game",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "private": true,
   "description": "Data Center Engineer, a first-person data center building game for Windows",
   "scripts": {

@@ -3,6 +3,7 @@ import { FEATS } from './data2.js';
 export const U = 0.04445;
 export const SLOTS = []; // posições de rack na sala
 for (let r = 0; r < 4; r++) for (let i = 0; i < 8; i++) SLOTS.push({ row: r, i, x: -4.6 + i * 0.8, z: [-1.4, 2.0, 8.7, 12.1][r], flip: r % 2 === 1 });
+for (let i = 0; i < 4; i++) SLOTS.push({ row: 4, i, x: -11.95 + i * 0.8, z: 8.7, flip: false }); // ala do operador
 // zonas de espaço que se compram; a primeira já vem com a sala
 const seq = (a, n) => Array.from({ length: n }, (_, i) => a + i);
 export const ZONES = [
@@ -15,7 +16,7 @@ export const ZONES = [
 ];
 export const HALL2 = 4;
 
-const T = { rj: 'rj45', sf: 'sfp', in: 'c14', out: 'c13' };
+const T = { po: 'pon', rj: 'rj45', sf: 'sfp', in: 'c14', out: 'c13' };
 const p = (n, t, x, y, role = '') => ({ n, t, x, y, role });
 const grid = (pre, t, n, x0, dx, role = '') => { // 2 filas, numeração como nos switches reais (ímpar em cima)
   const a = []; for (let i = 0; i < n; i++) a.push(p(pre + (i + 1), t, x0 + Math.floor(i / 2) * dx, i % 2 ? 0.0115 : 0.0315, role)); return a;
@@ -52,9 +53,20 @@ export const DEV = {
   ups: { k: 'ups', name: 'UPS Pilar 3000', u: 2, price: 1400, w: 20, wh: 3000, desc: 'Bateria que segura tudo quando a luz falha. 2 saídas para réguas + 6 tomadas.',
     ports: [p('IN', 'plug', -0.18, 0.03), p('OUT-A', 'feed', -0.115, 0.03), p('OUT-B', 'feed', -0.05, 0.03), ...row('T', T.out, 3, 0.02, 0.036, 0.024), ...[4, 5, 6].map((n, i) => p('T' + n, T.out, 0.02 + i * 0.036, 0.062))] },
 };
+Object.assign(DEV, { // operador de internet
+  rt1: { k: 'rtr', op: 1, name: 'Router de bordo Fronteira 40', u: 1, price: 4200, w: 160, g: 40, desc: 'Fala BGP com o resto do mundo. Aguenta 40 Gb/s. 3 fibras para fora (UP) e 2 para dentro (DN).',
+    ports: [p('MGMT', T.rj, -0.205, 0.0222, 'con'), ...row('UP', T.sf, 3, -0.165, 0.024, 0.0222, 'up'), ...row('DN', T.sf, 2, -0.075, 0.024, 0.0222, 'dn'), p('PSU1', T.in, 0.15, 0.0222), p('PSU2', T.in, 0.2, 0.0222)] },
+  bg1: { k: 'bng', op: 1, name: 'Servidor de sessões Portagem 1k', u: 1, price: 3600, w: 190, g: 10, sess: 1200, desc: 'O BNG: dá endereço, velocidade e conta a cada casa. Até 1200 assinantes e 10 Gb/s.',
+    ports: [p('MGMT', T.rj, -0.205, 0.0222, 'con'), ...row('UP', T.sf, 2, -0.165, 0.024, 0.0222, 'up'), ...row('DN', T.sf, 4, -0.1, 0.024, 0.0222, 'dn'), p('PSU1', T.in, 0.15, 0.0222), p('PSU2', T.in, 0.2, 0.0222)] },
+  ol1: { k: 'olt', op: 1, name: 'OLT Colmeia 4', u: 2, price: 5200, w: 240, desc: 'Transforma internet em luz para as casas. 4 saídas PON, uma por bairro, e 2 fibras para o BNG.',
+    ports: [p('MGMT', T.rj, -0.205, 0.024, 'con'), ...row('UP', T.sf, 2, -0.165, 0.024, 0.024, 'up'), ...row('PON', T.po, 4, -0.165, 0.032, 0.064, 'pon'), p('PSU1', T.in, 0.15, 0.024), p('PSU2', T.in, 0.2, 0.024)] },
+});
 // variantes: usam a caixa de outro modelo, com outras peças lá dentro
 const like = (k, o) => ({ ...DEV[k], like: k, ...o }); Object.assign(DEV.s1, { cp: ['z8'] }); Object.assign(DEV.s2, { cp: ['z16', 'z16'] }); Object.assign(DEV.gpu, { cp: ['z32', 'z32'] }); Object.assign(DEV.r4, { cp: ['e64', 'e64'] });
 Object.assign(DEV, {
+  rt2: { ...DEV.rt1, name: 'Router de bordo Fronteira 200', u: 2, price: 16500, w: 420, g: 200, desc: 'Para quando a cidade inteira é tua. 200 Gb/s.', ports: DEV.rt1.ports.map(q => ({ ...q, y: 0.03 })) },
+  bg2: { ...DEV.bg1, name: 'Servidor de sessões Portagem 8k', u: 2, price: 13800, w: 460, g: 60, sess: 8000, desc: 'Até 8000 assinantes e 60 Gb/s.', ports: DEV.bg1.ports.map(q => ({ ...q, y: 0.03 })) },
+  ol2: { ...DEV.ol1, name: 'OLT Colmeia 8', price: 9400, w: 330, desc: '8 saídas PON: chega para a cidade toda.', ports: [...DEV.ol1.ports.filter(q => q.t !== 'pon'), ...row('PON', T.po, 8, -0.165, 0.032, 0.064, 'pon')] },
   s0: like('s1', { name: 'Servidor Sopro R1', price: 640, w: 120, cpu: 4, cp: ['z4'], ram: 16, dm: ['r16'], desc: '4 núcleos, 16 GB RAM, 4 baias. O mais barato que há.' }),
   s1b: like('s1', { name: 'Servidor Brisa R1 Épico', price: 3100, w: 300, cpu: 32, cp: ['e32'], ram: 128, dm: ['r64', 'r64'], desc: '32 núcleos UMD e 128 GB em 1U. Pequeno mas valente.' }),
   s2v: like('s2', { name: 'Servidor Nortada R2 Verde', price: 7400, w: 380, cpu: 96, cp: ['a48', 'a48'], ram: 256, dm: Array(4).fill('r64'), desc: '96 núcleos Unitel, 256 GB, 12 baias. Gasta menos do que a Nortada normal.' }),
