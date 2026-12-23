@@ -82,6 +82,9 @@ export const C10 = {
   takeOut(n) { const s = S(); n = cl(Math.round(+n) || 0, 0, 500); if (!n) return; if (s.money < n) return { e: 'A empresa não tem esse dinheiro.' }; X.pay(-n); s.wal[actor] = wal(actor) + n; return { t: `Tiraste ${n} € da empresa para ti.`, s: 'cash' }; },
   putIn(n) { const s = S(); n = Math.round(+n) || 0; if (n <= 0 || wal(actor) < n) return { e: 'Não tens esse dinheiro contigo.' }; s.wal[actor] -= n; X.pay(n); return { t: `Puseste ${n} € na empresa.`, s: 'coin' }; },
   give(w, n) { const s = S(); n = Math.round(+n) || 0; if (s.wal[w] === undefined || w === actor || n <= 0 || n > 500) return; if (wal(actor) < n) return { e: 'Não tens esse dinheiro contigo.' }; s.wal[actor] -= n; s.wal[w] += n; return { t: `Deste ${n} €.`, s: 'coin' }; },
+  // gorjetas e comida para quem está na rua: só do próprio bolso
+  tip(n) { n = n === 5 ? 5 : 1; if (wal(actor) < n) return { e: 'Não tens esse dinheiro contigo.' }; S().wal[actor] -= n; day('out', n); X.stat('tip'); return { ok: 1 }; },
+  tipFood(k) { const b = S().bag[actor] ||= [], i = b.indexOf(k); if (i < 0) return; b.splice(i, 1); X.stat('tip'); return { ok: 1 }; },
   perm(w, on) { const s = S(); if (typeof w !== 'string' || w === '@') return; s.perm[w] = on ? 1 : 0; X.say(on ? `${clean(w)} já pode usar o dinheiro da empresa.` : `${clean(w)} deixou de poder usar o dinheiro da empresa.`); return { ok: 1 }; },
   wage(n) { S().wage = cl(Math.round(+n) || 0, 0, 40); return { ok: 1 }; },
   loan(n) { const s = S(); if (s.debt > 0) return { e: 'Acaba primeiro de pagar o que deves.' }; n = cl(Math.round(+n) || 0, 100, loanMax()); s.loan = Math.round(n * 1.15); s.debt = s.loan; X.pay(n); return { t: `O banco emprestou ${n} €. Pagas ${Math.ceil(s.loan / 20)} € por dia, durante 20 dias.`, s: 'cash' }; },

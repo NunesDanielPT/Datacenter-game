@@ -5,6 +5,8 @@ A first-person game for Windows about building and running a data center. You st
 ![The garage where every career starts](docs/garage.jpg)
 
 ![Home street, with your house and garage](docs/street.jpg)
+![Fire crew at work on a normal afternoon](docs/fire.jpg)
+![Star visiting the pedestrian street](docs/star.jpg)
 ![The park and the city around it](docs/park.jpg)
 ![Inside the supermarket](docs/supermarket.jpg)
 ![The delivery van drops your order outside](docs/delivery.jpg)
@@ -61,6 +63,12 @@ A first-person game for Windows about building and running a data center. You st
 - Create your character from ready-made looks or part by part.
 - Play with friends in the same data center, with chat and pings.
 - Deal with failed disks, bad cables, power cuts, DDoS attacks and heat.
+
+## A living city
+
+- Things happen through the day: a flat on fire with a crew and an engine, police checks, a biker group, a singer with fans and bodyguards, buskers, a painter, a fruit stall and people chatting. Everyone in a shared game sees the same events, and the map marks them.
+- Give a coin or some food to the people living on the street, ask for a selfie, buy fruit or clap for the busker.
+- Roundabouts, a pedestrian street with terraces, buses, lorries, taxis, police cars, joggers, dog walkers and patrols.
 
 ## Storage and repair workshop
 
