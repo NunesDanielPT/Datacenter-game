@@ -17,7 +17,7 @@ import * as CA from './casa.js';
 import * as C3 from './casa3d.js';
 import * as LZ from './lazer.js';
 import * as OB from './obra.js';
-import * as CN from './con.js';
+import * as CN from './console.js';
 import * as VP from './vpn.js';
 import * as TR from './telroom.js';
 import { CX } from './data4.js';

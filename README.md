@@ -201,7 +201,7 @@ Four quality levels, from Low (no post-processing) to Ultra. The game lowers the
 | `src/casa.js`, `src/casa3d.js` | The third place: walls, floors, stairs, rules and 3D |
 | `src/obra.js` | Build mode |
 | `src/lazer.js` | Leisure furniture |
-| `src/con.js`, `src/vpn.js` | Rack console and VPN tunnels |
+| `src/console.js`, `src/vpn.js` | Rack console and VPN tunnels |
 | `src/play.js` | Bicycle and basketball |
 | `src/arcade.js` | The three arcade games |
 | `src/notes.js` | Whiteboard, notes and checklists |
