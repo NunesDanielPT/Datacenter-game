@@ -6,7 +6,7 @@ export const WORK = {
   isol: { st: 2, name: 'Isolamento e paredes novas', price: 2400, h: 14, d: 'Paredes forradas e caiadas. A sala aquece menos e cada rack fica mais fresco.', c: 5 },
   quad: { st: 2, name: 'Quadro elétrico maior', price: 2900, h: 8, d: 'De 9 para 15 kW. Dá para encher os racks sem disparar.' },
   esc: { st: 2, name: 'Escritório envidraçado', price: 3600, h: 16, d: 'Uma divisória de vidro à volta da secretária. Dá lugar a mais uma pessoa na equipa.', c: 8 },
-  oper: { st: 3, name: 'Ala do operador de internet', price: 18000, h: 26, d: 'Constrói-se uma ala nova, com entrada pela oficina: 4 lugares para racks, o quadro das fibras da rua e uma sala de controlo. É o que precisas para venderes internet.' },
+  oper: { st: 3, name: 'Ala para vender internet', price: 18000, h: 26, d: 'Constrói-se uma ala nova, com entrada pela oficina: 4 lugares para racks, o quadro das fibras da rua e uma sala de controlo. É o que precisas para venderes internet.' },
   cont: { st: 3, name: 'Corredor frio fechado', price: 6200, h: 12, d: 'Portas e teto de vidro entre as filas. O quente de um rack deixa de aquecer o do lado.' },
   free: { st: 3, name: 'Ar da rua no telhado', price: 9800, h: 14, d: 'Quando lá fora está fresco, arrefece-se com ar da rua. O ar condicionado gasta menos 60% de eletricidade.' },
 };

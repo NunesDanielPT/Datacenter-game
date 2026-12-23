@@ -57,7 +57,7 @@ export class Person {
 Person.tags = 1; Person.lod = 1;
 // ---------- Caminhos ----------
 // dois pisos: a grelha tem uma camada por piso e as escadas ligam-nas
-const CS = .25, GX = -13.5, GZ = -5.5, NX = 131, NZ = 98, NN = NX * NZ; let grid = null, blocked = () => false; export const init = f => { blocked = f; }; export const regrid = () => { grid = null; };
+const CS = .25, GX = -13.5, GZ = -7, NX = 228, NZ = 152, NN = NX * NZ; let grid = null, blocked = () => false; export const init = f => { blocked = f; }; export const regrid = () => { grid = null; };
 const wx = i => GX + (i + .5) * CS, wz = j => GZ + (j + .5) * CS;
 const free = (i, j, l = 0) => { if (i < 0 || j < 0 || i >= NX || j >= NZ) return false; grid ||= new Int8Array(NN * 2); const k = l * NN + j * NX + i; if (!grid[k]) grid[k] = blocked(wx(i), wz(j), l) || CA.on() && CA.stairAt(wx(i), wz(j), .12) ? 2 : 1; return grid[k] === 1; };
 const cell = (x, z) => [Math.floor((x - GX) / CS), Math.floor((z - GZ) / CS)];
@@ -69,6 +69,8 @@ export function path(x, z, tx, tz, l = 0, tl = 0) { if (l === tl) return path1(x
 
 // ---------- O que cada empregado faz (só no anfitrião) ----------
 export const N = {}; const EXIT = [9.1, 18.5]; export const setExit = p => { [EXIT[0], EXIT[1]] = p || [9.1, 18.5]; };
+// sai pela porta que houver: a da frente, a rua a norte ou a nascente
+const OUTS = [[9.1, 18.5], [12, -6.6], [30, -6.6], [43.7, 0], [43.7, 18]]; const leave = (n, then) => { if (X.S.stage < 3) return go(n, ...EXIT, then); for (const [x, z] of OUTS) if (go(n, x, z, then)) { n.tm = 0; return true; } return false; };
 const wait = (n, t) => { n.tm = t; }; const go = (n, x, z, then, l = 0) => { const p = path(n.x, n.z, x, z, n.lv || 0, l); if (!p) { n.next = null; wait(n, 2); n.pose = ''; return false; } n.path = p.slice(1); n.next = then; n.pose = ''; return true; };
 const face = (n, x, z) => { n.yaw = Math.atan2(x - n.x, z - n.z); };
 const rackSpot = (d, rear) => { const s = D.SLOTS[X.rackOf(d.rack).slot], f = s.flip ? -1 : 1; if (s.row === 4) return [-6.4, 3.7, -7.4, 3.7]; return [s.x, s.z + f * (rear ? -1 : 1) * .95, s.x, s.z]; };
@@ -93,14 +95,14 @@ function visit(dt) { const S = X.S, v = S.vis; let n = N.vis; if (!v) { if (n) d
   if (v.st === 3 ? n.tm > 4.5 : n.tm > (v.st === 1 ? 100 : 45)) { if (v.st < 3) CL.ignored(); v.st = 4; const p = path(n.x, n.z, ...EXIT) || [[n.x, n.z], [...EXIT]]; if (S.stage < 3) p.push([EXIT[0], EXIT[1] + 4]); n.path = p; } }
 // o reparador: de dia está à bancada, à noite vai para casa
 export const benchAt = i => { const C = SG.st(), k = i % 4, f = !C.bench && X.S.furn.find(q => q.type === 'rbench'); if (C.bench) { const o = [.28, -.75, 1.2, -1.3][k]; return [C.bench[0] + .84, C.bench[1] + o, C.bench[0], C.bench[1] + o, 0]; } if (!f) return [-11 + k * .8, 1.5, -11 + k * .8, 5, 0]; const o = [-.5, .75, -1.2, 1.3][k]; return [...F.toWorld(f, o, .84), ...F.toWorld(f, o, 0), f.l || 0]; };
-function benchMan(n, p) { const h = X.S.t / 60, i = RP.team().indexOf(p), [x, z, fx, fz, bl] = benchAt(i); if (h < 8 || h >= 20) { if (n.hide) return wait(n, 2); if (!go(n, ...EXIT, () => { n.hide = 1; wait(n, 3); })) { n.hide = 1; wait(n, 3); } return; } if (n.hide) { n.hide = 0; n.x = EXIT[0]; n.z = EXIT[1]; n.lv = n.gy = 0; } if (Math.hypot(n.x - x, n.z - z) > .12) { const sit2 = () => { n.x = x; n.z = z; n.lv = bl; n.gy = bl ? CA.FL : 0; face(n, fx, fz); n.pose = ''; wait(n, .2); }; if (!go(n, x, z, sit2, bl)) sit2(); return; } face(n, fx, fz); n.pose = p.fx ? 'work' : 'phone'; wait(n, 1); }
+function benchMan(n, p) { const h = X.S.t / 60, i = RP.team().indexOf(p), [x, z, fx, fz, bl] = benchAt(i); if (h < 8 || h >= 20) { if (n.hide) return wait(n, 2); if (!leave(n, () => { n.hide = 1; wait(n, 3); })) { n.hide = 1; wait(n, 3); } return; } if (n.hide) { n.hide = 0; n.x = EXIT[0]; n.z = EXIT[1]; n.lv = n.gy = 0; } if (Math.hypot(n.x - x, n.z - z) > .12) { const sit2 = () => { n.x = x; n.z = z; n.lv = bl; n.gy = bl ? CA.FL : 0; face(n, fx, fz); n.pose = ''; wait(n, .2); }; if (!go(n, x, z, sit2, bl)) sit2(); return; } face(n, fx, fz); n.pose = p.fx ? 'work' : 'phone'; wait(n, 1); }
 export function think(dt) { const S = X.S; for (const id in N) if (id !== 'vis' && !S.staff.some(p => p.id === id)) delete N[id]; visit(dt);
   for (const p of S.staff) { const n = N[p.id] ||= { x: EXIT[0], z: EXIT[1], yaw: Math.PI, pose: '', tm: .5, name: p.name }; const sp = 1.35 * (.9 + p.sk * .05);
     if (n.path?.length) { n.seat = null; walk(n, sp * dt); if (!n.path.length) { const f = n.next; n.next = null; f?.(); } continue; }
     if (n.tm > 0) { n.tm -= dt; if (p.role === 'tec' && !n.job && n.tm > 1 && Math.random() < dt) { if (job(n)) n.tm = 0; } if (n.tm > 0) continue; } if (n.after) { const f = n.after; n.after = null; f(); continue; }
     if (p.role === 'rep') { benchMan(n, p); continue; }
     if (p.role === 'tec') { n.job = null; const j = job(n); if (j) { n.job = j.id; const q = j.d ? rackSpot(j.d, j.rear) : [-6.2, -1.4, -7, -1.4]; if (go(n, q[0], q[1], () => { face(n, q[2], q[3]); n.pose = j.d ? poseFor(j.d) : 'work'; wait(n, j.t / X_pace(p)); n.after = () => { const m = j.do(); n.pose = ''; n.job = null; X.touch(); if (m) { X.say(m, 'good'); X.staffXp(p); } wait(n, .4); }; })) continue; n.job = null; } idle(n); }
-    else if (p.role === 'neg') sit(n, p, 22 / X_pace(p), () => go(n, ...EXIT, () => { n.hide = 1; wait(n, 34 / X_pace(p)); n.after = () => { n.hide = 0; X.salesBack(p); wait(n, .3); }; }), 'phone');
+    else if (p.role === 'neg') sit(n, p, 22 / X_pace(p), () => leave(n, () => { n.hide = 1; wait(n, 34 / X_pace(p)); n.after = () => { n.hide = 0; X.salesBack(p); wait(n, .3); }; }), 'phone');
     else if (p.role === 'dev') { const o = S.svcs.filter(s => s.k === 'own' && (s.feats || []).length < X.featCap); sit(n, p, o.length ? 75 / X_pace(p) : 12, () => { const l = S.svcs.filter(s => s.k === 'own' && (s.feats || []).length < X.featCap); if (o.length && l.length) { const s = D.R(l), f = X.featsLeft(s)[0]; if (f && X.addFeat(s, f, p.name)) X.staffXp(p); } if (Math.random() < .3 || !o.length) idle(n); }, 'type'); }
     else sit(n, p, 40, () => { X.staffXp(p); if (Math.random() < .4) idle(n); }, Math.random() < .5 ? 'phone' : 'type'); } }
 const X_pace = p => X.pace(p);
