@@ -44,6 +44,8 @@ A first-person game for Windows about building and running a data center. You st
 - **Clients with faces and memories**: every client is a person with a portrait and a history. Good work brings them back and makes them recommend you; outages make them complain, sometimes in person at your door, or warn others about you. You may also meet them in the street.
 - **Contracts end**: clients renew, haggle, ask for a bigger machine or leave, depending on how happy they are.
 - **Servers that react**: each client uses more or less processor depending on the time of day. Sell more than you own, and watch the peak.
+- **A city with parking**: wide streets with marked bays, a free space at every shop door, company spaces outside your place, and drivers who parallel park, run an errand and leave.
+- **Vehicles**: a dealership on the PC with cars, a pick-up, a sports car and three motorbikes, trade-ins, paint colours, and a button that brings any of them to you.
 - **Learn as you play**: a manual in plain language about servers, RAID, IP addresses, masks, VLANs, DNS, VPNs, firewalls, power and running an ISP, with a subnet calculator and questions that pay when you get them right.
 - **Achievements** with rewards, and gear that unlocks as you move to bigger places.
 - **Server groups**: move clients between machines without stopping them. If one dies, the others take over.

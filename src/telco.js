@@ -6,8 +6,8 @@ import { num, size } from './ipnet.js';
 const S = () => X.S, O = () => S().op, R = a => a[Math.floor(Math.random() * a.length)];
 // bairros: casas, distância em km de fibra, dias de obra na rua e sítio do armário (relativo ao centro da cidade)
 export const AREA = [
-  { id: 'cais', name: 'Cais Novo', homes: 420, km: 2.4, h: 8, price: 3200, at: [55.1, 36], biz: 6 }, { id: 'praca', name: 'Praça das Tílias', homes: 610, km: 4.1, h: 10, price: 4400, at: [-55.1, 28], biz: 10 }, { id: 'jardim', name: 'Jardim Alto', homes: 540, km: 6.8, h: 11, price: 5200, at: [6.9, -40], biz: 4 },
-  { id: 'mirante', name: 'Mirante', homes: 780, km: 9.5, h: 13, price: 6900, at: [-68.9, -18], biz: 5 }, { id: 'fabrica', name: 'Fábrica Velha', homes: 360, km: 13.2, h: 14, price: 7600, at: [68.9, -34], biz: 16 }, { id: 'serra', name: 'Encosta da Serra', homes: 950, km: 18.6, h: 18, price: 10500, at: [-55.1, 96], biz: 3 },
+  { id: 'cais', name: 'Cais Novo', homes: 420, km: 2.4, h: 8, price: 3200, at: [57.5, 38.4], biz: 6 }, { id: 'praca', name: 'Praça das Tílias', homes: 610, km: 4.1, h: 10, price: 4400, at: [-57.5, 30.4], biz: 10 }, { id: 'jardim', name: 'Jardim Alto', homes: 540, km: 6.8, h: 11, price: 5200, at: [9.3, -42.4], biz: 4 },
+  { id: 'mirante', name: 'Mirante', homes: 780, km: 9.5, h: 13, price: 6900, at: [-76.1, -20.4], biz: 5 }, { id: 'fabrica', name: 'Fábrica Velha', homes: 360, km: 13.2, h: 14, price: 7600, at: [76.1, -36.4], biz: 16 }, { id: 'serra', name: 'Encosta da Serra', homes: 950, km: 18.6, h: 18, price: 10500, at: [-57.5, 103.2], biz: 3 },
 ];
 export const TR = [{ id: 'atl', name: 'Cabo Atlântico', as: 64510, d: 'Rede própria até à América. Cai muito pouco.', k: 1.25, fail: .006 }, { id: 'ibe', name: 'Ibéria Trânsito', as: 64520, d: 'O equilíbrio.', k: 1, fail: .014 }, { id: 'low', name: 'Bitraso', as: 64530, d: 'Barato, mas cai mais vezes.', k: .62, fail: .045 }], TG = [[10, 170], [40, 520], [100, 1050]];
 export const SPL = { 16: 13.8, 32: 17.1, 64: 20.5 }, OPT = [['Normal (B+)', 2, 0], ['Potente (C+)', 5, 480]], SENS = -27, MAXRX = -8;

@@ -5,16 +5,17 @@ from shapely.affinity import translate
 bpy.ops.wm.read_factory_settings(use_empty=True); parts={}; rg=np.random.default_rng(4)
 PAL.update({'stone':(0xd9cfba,.85,0,0),'frame':(0xf6f1e6,.5,0,0),'tint':(0xffffff,.75,0,1),'iron':(0x1d2023,.5,.4,0),'pot':(0xb5603a,.8,0,0),'leafk':(0x4f8a36,.8,0,0),'leaf2':(0x76aa48,.8,0,0),'fl1':(0xe0405a,.7,0,0),'fl2':(0xf7dfe6,.7,0,0),'cream':(0xf6efdf,.85,0,0),'rf1':(0xc4633c,.85,0,0),'rf2':(0xb0502e,.85,0,0),'rf3':(0xd37d50,.85,0,0),'white':(0xf4f2ea,.5,0,0),'wood':(0x8a6242,.7,0,0),'zinc':(0x9aa3a6,.45,.6,0),'tintd':(0xb8b8b8,.7,0,1)})
 def new(): return Builder()
-def ext(b,m,poly,z0,z1,sides=True):
+def ext(b,m,poly,z0,z1,sides=True,back=False):
   from shapely import constrained_delaunay_triangles as cdt
   for g in (poly.geoms if hasattr(poly,'geoms') else [poly]):
     if g.geom_type!='Polygon' or g.area<1e-6: continue
     V=[];F=[]
     for t in cdt(g).geoms: c=list(t.exterior.coords)[:-1]; c=c if t.exterior.is_ccw else c[::-1]; k=len(V); V+=[(x,y,z1) for x,y in c]; F.append([k,k+1,k+2])
     b.add(m,np.array(V),F,np.tile([0,0,1.],(len(V),1)))
+    if back: b.add(m,np.array([(x,y,z0) for x,y,_ in V]),[f[::-1] for f in F],np.tile([0,0,-1.],(len(V),1)))
     if sides:
       for r in [g.exterior,*g.interiors]:
-        c=np.array(r.coords)[:-1]; c=c if r.is_ccw==(r is g.exterior) else c[::-1]
+        c=np.array(r.coords)[:-1]; c=c if r.is_ccw==(r.equals(g.exterior)) else c[::-1]
         for i in range(len(c)):
           a,q=c[i],c[(i+1)%len(c)]; n=np.array([q[1]-a[1],-(q[0]-a[0]),0]); n/=np.linalg.norm(n)+1e-9; b.add(m,np.array([[*a,z0],[*q,z0],[*q,z1],[*a,z1]]),[[0,1,2,3]],np.tile(n,(4,1)))
 def tube(b,m,P,r,n=6):

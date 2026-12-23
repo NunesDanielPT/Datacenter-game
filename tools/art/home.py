@@ -153,13 +153,13 @@ P('tvu',tvu)
 def arc(b):
   pf=Polygon([(-.39,0),(.37,0),(.37,.62),(.41,.92),(.41,1.0),(.10,1.12),(.02,1.56),(.16,1.64),(.16,1.86),(.06,1.90),(-.39,1.90)]).buffer(-.02).buffer(.02)
   for s in(-1,1):
-    c=X(); ext(c,T,pf,-.02,.02); ext(c,M(0xf2c230,.5),pf.buffer(.004),-.012,.012)
+    c=X(); ext(c,T,pf,-.02,.02,back=True); ext(c,M(0xf2c230,.5),pf.buffer(.004),-.012,.012,back=True)
     for m,(V,F,N,_) in c.D.items(): V=np.concatenate(V);N=np.concatenate(N); b.add(m,np.stack([V[:,2]+s*.35,V[:,1],V[:,0]],1),[f[::-1] for f in F],np.stack([N[:,2],N[:,1],N[:,0]],1))
   b.bx(BK,0,.46,.30,.66,.88,.06,.01); b.bx(BK,0,.95,-.30,.66,1.86,.10,.01); b.bx(DG,0,.99,.235,.665,.05,.33,.012,2,rx(.18)); b.bx(BK,0,1.35,-.075,.665,.50,.05,.01); b.bx(BK,0,1.75,.12,.665,.18,.05,.01) ; b.bx(BK,0,1.88,-.10,.665,.03,.46,.01); b.bx(BK,0,1.66,.08,.665,.03,.16,.006); b.bx(DG,0,.45,.336,.40,.36,.012,.01,2); [b.bx(BK,x,.52,.345,.06,.09,.01,.004) for x in(-.08,.08)]; [b.bx(GLOW,x,.545,.352,.03,.03,.004,.002) for x in(-.08,.08)]
   b.cy(BK,-.18,1.03,.24,.035,.012,'y',16); b.tb(STEEL,[(-.18,1.03,.24),(-.18,1.12,.25)],.008,8); b.sp(RED,-.18,1.135,.25,.027,1,12); [b.cy([YEL,GRN,RED,BLU][i],.02+(i%2)*.09,1.032-(i//2)*.016,.19+(i//2)*.09,.024,.02,'y',16) for i in range(4)]
 P('arc',arc)
 def juke(b):
-  a=np.linspace(0,math.pi,25); pf=Polygon([(-.43,0),(.43,0),(.43,1.2)]+[(.43*math.cos(t),1.2+.43*math.sin(t)) for t in a]+[(-.43,1.2)]); ext(b,M(0x7a2018,.35),pf,-.26,.24); inn=pf.buffer(-.10); ext(b,WOOD3,inn,.24,.252,False); ext(b,GOLD,pf.buffer(-.008).difference(pf.buffer(-.026)),.23,.262); ext(b,GOLD,pf.buffer(-.082).difference(pf.buffer(-.10)),.23,.262)
+  a=np.linspace(0,math.pi,25); pf=Polygon([(-.43,0),(.43,0),(.43,1.2)]+[(.43*math.cos(t),1.2+.43*math.sin(t)) for t in a]+[(-.43,1.2)]); ext(b,M(0x7a2018,.35),pf,-.26,.24,back=True); inn=pf.buffer(-.10); ext(b,WOOD3,inn,.24,.252,False); ext(b,GOLD,pf.buffer(-.008).difference(pf.buffer(-.026)),.23,.262); ext(b,GOLD,pf.buffer(-.082).difference(pf.buffer(-.10)),.23,.262)
   b.bx(CR,0,.94,.262,.60,.24,.02,.01,2); [[b.q([RED,BLU][(i+j)%2],-.22+i*.147,.885+j*.055,.274,.12,.03,.002) for i in range(4)] for j in range(3)]; b.bx(BK,0,.42,.258,.60,.54,.012,.02,3); [b.tb(GOLD,[(-.26+i*.0743,.18,.268),(-.26+i*.0743,.66,.268)],.010,6) for i in range(8)]; b.lathe(GOLD,[(-.01,0),(-.01,.10),(.0,.115),(.01,.10),(.014,0)],(0,.42,.285),'z',28); b.cy(BK,0,1.27,.268,.20,.012,'z',36); b.cy(RED,0,1.27,.276,.065,.010,'z',24); b.cy(GOLD,0,1.27,.284,.012,.012,'z',10); b.tb(STEEL,[(.24,1.40,.28),(.20,1.30,.29),(.13,1.26,.285)],.008,6)
 P('juke',juke)
 def poolt(b,L_=1.12,W_=.56,TY=.845):

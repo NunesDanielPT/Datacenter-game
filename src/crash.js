@@ -1,7 +1,7 @@
 // Choques: cada carro é um corpo com peso. A força da pancada decide quem anda e quanto
 import { sfx, play3 } from './audio.js';
-export const MASS = { bici: .12, mota: .3, old: .9, van: 1.5, mini: .8, hatch: 1, sedan: 1.15, taxi: 1.15, suv: 1.35, pol: 1.35, limo: 1.7, bus: 6, truck: 6, fire: 7 };
-const SHAPE = k => k === 'bici' ? [1.7, .28] : k === 'mota' ? [2.2, .4] : k === 'bus' ? [8.3, 1.15] : k === 'truck' || k === 'fire' ? [7.5, 1.15] : k === 'van' ? [4.25, .95] : k === 'limo' ? [6.2, .9] : k === 'mini' ? [3.2, .85] : [4, .88];
+export const MASS = { bici: .12, mota: .3, naked: .27, scoot: .2, sport: 1.05, pick: 1.45, old: .9, van: 1.5, mini: .8, hatch: 1, sedan: 1.15, taxi: 1.15, suv: 1.35, pol: 1.35, limo: 1.7, bus: 6, truck: 6, fire: 7 };
+const SHAPE = k => k === 'bici' ? [1.7, .28] : k === 'mota' || k === 'naked' ? [2.2, .4] : k === 'scoot' ? [1.95, .38] : k === 'pick' ? [4.65, .98] : k === 'bus' ? [8.3, 1.15] : k === 'truck' || k === 'fire' ? [7.5, 1.15] : k === 'van' ? [4.25, .95] : k === 'limo' ? [6.2, .9] : k === 'mini' ? [3.2, .85] : [4, .88];
 const circ = o => { const [L, r] = SHAPE(o.k), e = L / 2 - r, s = Math.sin(o.a), c = Math.cos(o.a), n = L > 5 ? 5 : 3, O = []; for (let i = 0; i < n; i++) { const t = -e + 2 * e * i / (n - 1); O.push([o.x + s * t, o.z + c * t, r]); } return O; };
 // o ponto mais fundo onde dois carros se tocam: [fundo, nx, nz, x, z], com n a apontar de b para a
 export function touch(a, b) { if (Math.hypot(a.x - b.x, a.z - b.z) > (SHAPE(a.k)[0] + SHAPE(b.k)[0]) / 2 + .4) return null; let m = null; const B = circ(b); for (const [x, z, r] of circ(a)) for (const [u, w, q] of B) { const dx = x - u, dz = z - w, d = Math.hypot(dx, dz) || .001, p = r + q - d; if (p > 0 && (!m || p > m[0])) m = [p, dx / d, dz / d, u + dx / d * q, w + dz / d * q]; } return m; }
