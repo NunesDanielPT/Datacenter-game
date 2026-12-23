@@ -1,5 +1,6 @@
 // Personagens: empregados e amigos. O anfitrião decide o que fazem; todos os veem.
 import { shelve } from './fix.js';
+import * as HD from './hand.js';
 import * as THREE from 'three';
 import * as D from './data.js';
 import * as E from './data2.js';
@@ -69,9 +70,11 @@ const face = (n, x, z) => { n.yaw = Math.atan2(x - n.x, z - n.z); };
 const rackSpot = (d, rear) => { const s = D.SLOTS[X.rackOf(d.rack).slot], f = s.flip ? -1 : 1; if (s.row === 4) return [-6.4, 3.7, -7.4, 3.7]; return [s.x, s.z + f * (rear ? -1 : 1) * .95, s.x, s.z]; };
 const poseFor = d => RACK_BASE + d.u * D.U < .8 ? 'worklow' : 'work';
 function job(n) { const S = X.S, taken = Object.values(N).map(m => m.job); const ok = k => !taken.includes(k); const c = S.cables.find(c => c.bad && ok(c.id)); 
+  const bb = S.devs.find(d => d.br?.length && !d.svc && ok('b' + d.id) && (S.stock[d.br[0].t] || S.money > 400));
   const dd = S.devs.find(d => d.disks?.some(k => k && !k.ok) && !d.svc && ok('k' + d.id) && (S.stock[d.disks.find(k => k && !k.ok).t] || S.money > 400)); const cr = S.devs.find(d => (d.crash) && !d.svc && ok('c' + d.id));
   if (cr) return { id: 'c' + cr.id, d: cr, t: 3, do() { if (cr.crash) { X.reboot(cr); return `${n.name} reiniciou o ${cr.name}.`; } } };
   if (c) { const e = c.a[0] !== 'isp' && !c.a[0].includes(':') ? c.a : c.b; const d = X.dev(e[0]); return { id: c.id, d, rear: 1, t: 5, do() { if (S.cables.includes(c) && c.bad) { c.bad = false; X.pay(-3); return `${n.name} trocou o cabo entre ${X.label(c.a[0])} e ${X.label(c.b[0])}.`; } } }; }
+  if (bb) return { id: 'b' + bb.id, d: bb, rear: bb.br[0].k === 'psu' ? 1 : 0, t: 6, do() { const t = HD.swap(bb); return t && `${n.name} trocou ${t.startsWith('mem') ? 'a memória' : t.startsWith('fonte') ? 'a ' + t : 'a ventoinha'} do ${bb.name}.`; } };
   if (dd) return { id: 'k' + dd.id, d: dd, t: 5, do() { const i = dd.disks.findIndex(k => k && !k.ok); if (i < 0) return; const t = dd.disks[i].t; shelve(t); if (S.stock[t]) S.stock[t]--; else X.pay(-D.PARTS[t].price); dd.disks[i] = { t, ok: true }; dd.degr = 0; if (dd.dead) dd.dead = false; return `${n.name} trocou o disco ${i + 1} do ${dd.name}.`; } }; }
 function deskOf(p) { const ws = X.S.furn.filter(f => f.type === 'ws'), i = X.S.staff.filter(q => q.role !== 'tec' && q.role !== 'rep').indexOf(p); return ws[i]; }
 function idle(n) { for (let k = 0; k < 8; k++) { const lz = X.S.stage > 2 && Math.random() < .4, x = X.S.stage < 3 ? -5 + Math.random() * 10 : 6.6 + Math.random() * (lz ? 11.5 : 5), z = lz ? 6.4 + Math.random() * 6.4 : -5 + Math.random() * 9.6, c = nearFree(x, z); if (c && go(n, GX + (c[0] + .5) * CS, GZ + (c[1] + .5) * CS, () => { n.yaw = Math.random() * 6.28; wait(n, 4 + Math.random() * 7); n.pose = X.S.juke && n.z > 5.6 && Math.random() < .7 ? 'd' + (Math.random() * 9 | 0) : Math.random() < .3 ? 'phone' : ''; })) return; } }

@@ -28,12 +28,14 @@ export const DEV = {
     ports: [p('CON', T.rj, -0.205, 0.0315, 'con'), p('MGMT', T.rj, -0.205, 0.0115, 'con'), ...grid('', T.rj, 24, -0.178, 0.0165), ...grid('SFP', T.sf, 4, 0.045, 0.019), p('PSU1', T.in, 0.185, 0.0222)] },
   sw48: { k: 'switch', name: 'Switch NX-48X', u: 1, price: 1900, w: 120, desc: '48 portas RJ45 10 Gb + 4 SFP+. 2 fontes (redundante).',
     ports: [...grid('', T.rj, 48, -0.21, 0.0143), ...grid('SFP', T.sf, 4, 0.136, 0.017), p('PSU1', T.in, 0.174, 0.0222), p('PSU2', T.in, 0.207, 0.0222)] },
-  fw1: { k: 'fw', name: 'Firewall Muralha 100', u: 1, price: 750, w: 35, gbps: 2, desc: '2 WAN + 6 LAN + 2 SFP+. Aguenta 2 Gb/s. 1 fonte.',
-    ports: [p('CON', T.rj, -0.205, 0.0222, 'con'), ...row('WAN', T.rj, 2, -0.165, 0.021, 0.0222, 'wan'), ...row('LAN', T.rj, 6, -0.105, 0.0185, 0.0222, 'lan'), ...row('SFP', T.sf, 2, 0.03, 0.021, 0.0222, 'lan'), p('PSU1', T.in, 0.185, 0.0222)] },
+  fw1: { k: 'fw', name: 'Firewall Muralha 100', u: 1, price: 750, w: 35, gbps: 2, desc: '2 WAN + 6 LAN + 2 SFP+, e WF1 para internet em fibra. Aguenta 2 Gb/s. 1 fonte.',
+    ports: [p('CON', T.rj, -0.205, 0.0222, 'con'), ...row('WAN', T.rj, 2, -0.165, 0.021, 0.0222, 'wan'), ...row('LAN', T.rj, 6, -0.105, 0.0185, 0.0222, 'lan'), ...row('SFP', T.sf, 2, 0.03, 0.021, 0.0222, 'lan'), p('PSU1', T.in, 0.185, 0.0222), p('WF1', T.sf, 0.085, 0.0222, 'wan')] },
   fw2: { k: 'fw', name: 'Firewall Muralha 900', u: 2, price: 3900, w: 160, gbps: 20, desc: 'Para tráfego a sério: 20 Gb/s, anti-DDoS automático. 2 fontes.',
-    ports: [p('CON', T.rj, -0.205, 0.062, 'con'), ...row('WAN', T.rj, 2, -0.165, 0.021, 0.062, 'wan'), ...row('LAN', T.rj, 8, -0.105, 0.0185, 0.062, 'lan'), ...row('SFP', T.sf, 4, 0.06, 0.02, 0.062, 'lan'), p('PSU1', T.in, 0.13, 0.024), p('PSU2', T.in, 0.19, 0.024)] },
-  s1: { k: 'server', name: 'Servidor Brisa R1', u: 1, price: 1200, w: 180, cpu: 8, ram: 32, ramMax: 128, bays: 4, desc: '8 núcleos, 32 GB RAM, 4 baias. 1 fonte. Bom para começar.',
-    ports: [p('IPMI', T.rj, -0.195, 0.0222, 'mgmt'), p('ETH1', T.rj, -0.155, 0.0222), p('ETH2', T.rj, -0.137, 0.0222), p('PSU1', T.in, 0.185, 0.0222)] },
+    ports: [p('CON', T.rj, -0.205, 0.062, 'con'), ...row('WAN', T.rj, 2, -0.165, 0.021, 0.062, 'wan'), ...row('LAN', T.rj, 8, -0.105, 0.0185, 0.062, 'lan'), ...row('SFP', T.sf, 4, 0.06, 0.02, 0.062, 'lan'), p('PSU1', T.in, 0.13, 0.024), p('PSU2', T.in, 0.19, 0.024), ...row('WF', T.sf, 2, -0.165, 0.024, 0.024, 'wan')] },
+  fw3: { k: 'fw', name: 'Firewall Muralha 9000', u: 2, price: 14800, w: 340, gbps: 120, q: 100, desc: 'Toda em fibra e com 120 Gb/s: a que aguenta o contrato de 100 Gb/s. 2 fontes.',
+    ports: [p('CON', T.rj, -0.205, 0.062, 'con'), ...row('WF', T.sf, 2, -0.165, 0.024, 0.062, 'wan'), ...row('LF', T.sf, 8, -0.105, 0.022, 0.062, 'lan'), ...row('LAN', T.rj, 4, -0.105, 0.0185, 0.03, 'lan'), p('PSU1', T.in, 0.13, 0.024), p('PSU2', T.in, 0.19, 0.024)] },
+  s1: { k: 'server', name: 'Servidor Brisa R1', u: 1, price: 1200, w: 180, cpu: 8, ram: 32, ramMax: 128, bays: 4, desc: '8 núcleos, 32 GB RAM, 4 baias, 2 SFP+. 1 fonte. Bom para começar.',
+    ports: [p('IPMI', T.rj, -0.195, 0.0222, 'mgmt'), p('ETH1', T.rj, -0.155, 0.0222), p('ETH2', T.rj, -0.137, 0.0222), p('PSU1', T.in, 0.185, 0.0222), ...row('SFP', T.sf, 2, -0.105, 0.02, 0.0222)] },
   s2: { k: 'server', name: 'Servidor Nortada R2', u: 2, price: 3600, w: 420, cpu: 32, ram: 128, ramMax: 768, bays: 12, desc: '32 núcleos, 128 GB RAM, 12 baias, 2 SFP+ de 10 Gb. 2 fontes.',
     ports: [p('IPMI', T.rj, -0.2, 0.018, 'mgmt'), ...row('ETH', T.rj, 4, -0.165, 0.0175, 0.018), ...row('SFP', T.sf, 2, -0.075, 0.02, 0.018), p('PSU1', T.in, 0.195, 0.024), p('PSU2', T.in, 0.195, 0.066)] },
   gpu: { k: 'server', name: 'Servidor IA Trovoada G4', u: 4, price: 16500, w: 2400, cpu: 64, ram: 512, ramMax: 1024, bays: 8, gpu: 4, desc: '64 núcleos, 512 GB, 4 GPUs para inteligência artificial. Aquece muito.',
@@ -46,7 +48,7 @@ export const DEV = {
     ports: [p('IPMI', T.rj, -0.2, 0.018, 'mgmt'), ...row('ETH', T.rj, 2, -0.165, 0.0175, 0.018), ...row('SFP', T.sf, 4, -0.11, 0.02, 0.018), p('PSU1', T.in, 0.195, 0.024), p('PSU2', T.in, 0.195, 0.066)] },
   tape: { k: 'tape', name: 'Robô de cassetes Arquivo', u: 4, price: 6800, w: 120, tb: 200, desc: '200 TB só para backups. Não tem discos que se avariem.',
     ports: [p('IPMI', T.rj, -0.2, 0.03, 'mgmt'), ...row('ETH', T.rj, 2, -0.16, 0.0175, 0.03), ...row('SFP', T.sf, 2, -0.1, 0.02, 0.03), p('PSU1', T.in, 0.18, 0.04), p('PSU2', T.in, 0.18, 0.12)] },
-  sw32: { k: 'switch', name: 'Switch NX-32F', u: 1, price: 5200, w: 190, desc: '32 portas SFP+ para o centro da rede. 2 fontes.',
+  sw32: { k: 'switch', name: 'Switch NX-32F', u: 1, price: 5200, w: 190, desc: '32 portas SFP+ para o centro da rede, com transceivers até 100 Gb/s. 2 fontes.',
     ports: [...grid('F', T.sf, 32, -0.2, 0.0215), p('PSU1', T.in, 0.174, 0.0222), p('PSU2', T.in, 0.207, 0.0222)] },
   ups2: { k: 'ups', name: 'UPS Pilar 12000', u: 4, price: 4600, w: 60, wh: 12000, desc: 'Quatro vezes a bateria da 3000. 4 saídas para réguas.',
     ports: [p('IN', 'plug', -0.18, 0.05), ...['A', 'B', 'C', 'D'].map((n, i) => p('OUT-' + n, 'feed', -0.115 + i * .065, 0.05)), ...row('T', T.out, 4, -0.115, 0.036, 0.125)] },
@@ -61,6 +63,7 @@ Object.assign(DEV, { // operador de internet
   ol1: { k: 'olt', op: 1, name: 'OLT Colmeia 4', u: 2, price: 5200, w: 240, desc: 'Transforma internet em luz para as casas. 4 saídas PON, uma por bairro, e 2 fibras para o BNG.',
     ports: [p('MGMT', T.rj, -0.205, 0.024, 'con'), ...row('UP', T.sf, 2, -0.165, 0.024, 0.024, 'up'), ...row('PON', T.po, 4, -0.165, 0.032, 0.064, 'pon'), p('PSU1', T.in, 0.15, 0.024), p('PSU2', T.in, 0.2, 0.024)] },
 });
+for (const k of ['sw32', 'r4', 'gpu', 'fl', 'rt1', 'bg1', 'ol1']) DEV[k].q = 100; for (const k of ['sw48', 'fw2', 'fw3']) DEV[k].q10 = 1;
 // variantes: usam a caixa de outro modelo, com outras peças lá dentro
 const like = (k, o) => ({ ...DEV[k], like: k, ...o }); Object.assign(DEV.s1, { cp: ['z8'] }); Object.assign(DEV.s2, { cp: ['z16', 'z16'] }); Object.assign(DEV.gpu, { cp: ['z32', 'z32'] }); Object.assign(DEV.r4, { cp: ['e64', 'e64'] });
 Object.assign(DEV, {
@@ -83,6 +86,8 @@ export const PARTS = {
   r8: { g: 'ram', gb: 8, name: 'RAM Kingstom 8 GB', price: 35, desc: 'Para remediar.', col: 0x1b6b48 }, r16: { g: 'ram', gb: 16, name: 'RAM Kingstom 16 GB', price: 68, desc: 'Boa para servidores pequenos.', col: 0x1b6b48 }, r32: { g: 'ram', gb: 32, name: 'RAM Corsário 32 GB', price: 140, desc: 'A medida certa para quase tudo.', col: 0x24425f }, r64: { g: 'ram', gb: 64, name: 'RAM Corsário 64 GB', price: 290, desc: 'O dobro no mesmo encaixe.', col: 0x24425f }, r128: { g: 'ram', gb: 128, name: 'RAM Samsumo 128 GB', price: 640, desc: 'Para quem aluga muitas VPS.', col: 0x4a2f5a }, r256: { g: 'ram', gb: 256, name: 'RAM Hinix 256 GB', price: 1500, desc: 'Para máquinas monstruosas.', col: 0x5a1a16 },
   z4: { g: 'cpu', b: 'ANTEL', n: 4, w: 45, name: 'Antel Zéon Bronze 4', price: 110, desc: 'Fraquinho, mas gasta pouco.' }, z8: { g: 'cpu', b: 'ANTEL', n: 8, w: 65, name: 'Antel Zéon Bronze 8', price: 220, desc: 'O que vem nos servidores pequenos.' }, z16: { g: 'cpu', b: 'ANTEL', n: 16, w: 125, name: 'Antel Zéon Prata 16', price: 620, desc: 'Equilibrado.' }, z32: { g: 'cpu', b: 'ANTEL', n: 32, w: 205, name: 'Antel Zéon Ouro 32', price: 1700, desc: 'Força para dezenas de VPS.' }, z56: { g: 'cpu', b: 'ANTEL', n: 56, w: 330, name: 'Antel Zéon Platina 56', price: 3900, desc: 'Potente e quente.' },
   e16: { g: 'cpu', b: 'UMD', n: 16, w: 105, name: 'UMD Épico 16', price: 590, desc: 'Gasta menos do que o Prata.' }, e32: { g: 'cpu', b: 'UMD', n: 32, w: 170, name: 'UMD Épico 32', price: 1550, desc: 'Fresco e rápido.' }, e64: { g: 'cpu', b: 'UMD', n: 64, w: 260, name: 'UMD Épico 64', price: 3600, desc: 'O preferido das nuvens grandes.' }, e96: { g: 'cpu', b: 'UMD', n: 96, w: 340, name: 'UMD Épico 96', price: 6200, desc: 'Um exército de núcleos.' }, e128: { g: 'cpu', b: 'UMD', n: 128, w: 420, name: 'UMD Épico Titã 128', price: 9400, desc: 'O topo absoluto.' }, a48: { g: 'cpu', b: 'UNITEL', n: 48, w: 110, name: 'Unitel Verde 48', price: 2300, desc: 'Muitos núcleos com pouca luz.' },
+  psu1: { g: 'mod', name: 'Fonte 800 W', price: 85, desc: 'Serve em quase todas as máquinas. Tem sempre uma de reserva.' }, psu2: { g: 'mod', name: 'Fonte 2000 W', price: 260, desc: 'Para os servidores grandes e os de inteligência artificial.' }, fan: { g: 'mod', name: 'Ventoinha de servidor', price: 18, desc: 'Barata, barulhenta e indispensável.' },
+  tx25: { g: 'tx', g10: 25, name: 'Transceiver ótico 25 Gb/s', price: 90, desc: 'Entra numa porta SFP e transforma luz em rede. Precisas de um em cada ponta.' }, tx100: { g: 'tx', g10: 100, name: 'Transceiver ótico 100 Gb/s', price: 420, desc: 'Para o contrato de 100 Gb/s e o centro da rede. Só entra nas máquinas que o aguentam.' },
 };
 export const UPG = {
   crac: { name: 'Ar condicionado (+7 kW de frio)', price: 2400, max: 4 },
@@ -90,7 +95,7 @@ export const UPG = {
 };
 export const ISP = [{ g: 1, day: 20, up: 0 }, { g: 5, day: 90, up: 900 }, { g: 20, day: 260, up: 3000 }, { g: 100, day: 800, up: 9000 }];
 export const PORTS = { 22: 'Linux remoto (SSH)', 80: 'Site sem cadeado (HTTP)', 443: 'Site com cadeado (HTTPS)', 3389: 'Windows remoto', 3306: 'Base de dados', 1194: 'VPN', 25565: 'Servidor de jogo', 8443: 'API / IA', 587: 'Correio', 8000: 'Rádio' };
-export const COLORS = [['Azul', 0x2f6fde], ['Amarelo', 0xf2c230], ['Vermelho', 0xd8392f], ['Verde', 0x2fa35a], ['Branco', 0xe9e9e6], ['Roxo', 0x8a4fc4]];
+export const COLORS = [['Azul', 0x2f6fde], ['Amarelo', 0xf2c230], ['Vermelho', 0xd8392f], ['Verde', 0x2fa35a], ['Branco', 0xe9e9e6], ['Roxo', 0x8a4fc4], ['Laranja', 0xf08a2c], ['Preto', 0x24272a]];
 export const OSES = ['Ubuntu Server', 'Debian', 'Windows Server'];
 export const LEVEL_AT = [0, 2, 5, 9, 13];
 export const LEVEL_NAME = ['Garagem', 'Alojamento', 'Profissional', 'Colocation', 'Hiperescala'];
@@ -179,5 +184,5 @@ export const someone = firm => R(firm ? FIRMS : NAMES);
 export { R, ri };
 
 // o que se pode comprar em cada etapa: a garagem não tem servidores, o armazém tem os pequenos, o edifício tem tudo
-const S2 = { dev: ['fw1', 'sw24', 's0', 's1', 's1b', 's2', 'st', 'ups'], part: ['ssd', 'ssd2', 'ssd4', 'hdd4', 'hdd', 'hdd16', 'r8', 'r16', 'r32', 'r64', 'z4', 'z8', 'z16', 'z32', 'e16', 'e32'] };
+const S2 = { dev: ['fw1', 'sw24', 's0', 's1', 's1b', 's2', 'st', 'ups'], part: ['ssd', 'ssd2', 'ssd4', 'hdd4', 'hdd', 'hdd16', 'r8', 'r16', 'r32', 'r64', 'z4', 'z8', 'z16', 'z32', 'e16', 'e32', 'psu1', 'psu2', 'fan', 'tx25'] };
 export const needStage = t => t === 'rack' ? 2 : DEV[t] ? S2.dev.includes(t) ? 2 : 3 : PARTS[t] ? S2.part.includes(t) ? 2 : 3 : 1;

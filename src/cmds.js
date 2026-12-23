@@ -20,6 +20,7 @@ import { C22 } from './telco.js';
 import { C23 } from './manual.js';
 import { C10, buyFood, st as stg, small, arrive, byCar } from './stage.js';
 import { C9, shelve, lose } from './fix.js';
+import { C25 } from './hand.js';
 const S = () => X.S, clean = (s, n = 18) => String(s ?? '').replace(/[<>&"'`]/g, '').trim().slice(0, n), int = (v, a, b) => Math.max(a, Math.min(b, Math.round(+v) || 0));
 const svc = i => S().svcs.find(s => s.id === i), req = i => S().reqs.find(r => r.id === i), busy = d => X.usage(d.id).n || X.exclusive(d) || S().bk.host === d.id;
 const box = c => S().boxes.push({ id: X.nid('b'), type: c.type, dev: c.dev });
@@ -33,7 +34,7 @@ export const C = {
   putDev(c, rack, u) { if (!X.rackOf(rack) || !D.DEV[c?.type]) return { e: 'Não dá.' }; if (!X.freeU(rack, u, D.DEV[c.type].u)) return { e: 'Esse espaço já está ocupado.' }; const d = c.dev || X.newDev(c.type); if (X.dev(d.id)) return { e: 'Não dá.' }; d.rack = rack; d.u = u; S().devs.push(d); return { t: `${d.name} montado na posição ${u}. Carrega em N para lhe dares um nome.` }; },
   offDev(id) { const d = X.dev(id); if (!d) return; if (S().cables.some(c => c.a[0] === id || c.b[0] === id)) return { e: 'Tira primeiro os cabos.' }; if (busy(d) && !d.fault) return { e: 'Há clientes a usar esta máquina.' }; if (d.svc || d.osT > 0) return { e: 'Esta máquina está ocupada.' }; S().devs = S().devs.filter(x => x !== d); return { carry: { type: d.type, dev: d }, s: 'unplug' }; },
   offRack(id) { if (S().devs.some(d => d.rack === id)) return { e: 'Primeiro tira as máquinas.' }; S().cables = S().cables.filter(c => !(c.a[0].startsWith(id + ':') || c.b[0].startsWith(id + ':'))); S().racks = S().racks.filter(r => r.id !== id); return { carry: { type: 'rack' }, s: 'unplug' }; },
-  plug(a, b, color) { const e = X.connect(a, b, int(color, 0, 5)); return e ? { e } : { s: 'plug' }; },
+  plug(a, b, color) { const e = X.connect(a, b, int(color, 0, 7)); return e ? { e } : { s: 'plug' }; },
   unplug(id) { const c = S().cables.find(c => c.id === id); if (!c) return; X.unplug(c); return { s: 'unplug', t: c.bad ? 'Cabo avariado retirado. Liga um novo.' : '' }; },
   putDisk(id, i, t) { const d = X.dev(id), k = d?.disks?.[i]; if (k === undefined || (k && k.ok)) return { e: 'Esta baia está ocupada.' }; if (D.PARTS[t]?.g !== 'disk' || !S().stock[t]) return { e: `Não tens ${D.PARTS[t]?.name}. Compra na Loja do PC, ou carrega em Q para trocar de tipo.` }; if (k) shelve(k.t); S().stock[t]--; d.disks[i] = { t, ok: true }; d.degr = 0; let m = k ? 'Disco trocado, a reconstruir. O avariado foi para o armazém.' : `${D.PARTS[t].name} instalado na baia ${i + 1}.`; if (d.dead) { d.dead = false; if (S().svcs.some(s => s.lost && s.host === id)) m = 'Disco novo, mas vazio. Repõe as cópias na app Backups do PC.'; } return { t: m }; },
   takeDisk(id, i) { const d = X.dev(id), k = d?.disks?.[i]; if (!k) return; if (k.ok && busy(d)) return { e: 'Há clientes a usar este disco.' }; if (k.ok) S().stock[k.t]++; else shelve(k.t); d.disks[i] = null; return { s: 'unplug', t: k.ok ? '' : 'Disco avariado guardado no armazém. Podes tentar repará-lo na oficina.' }; },
@@ -92,6 +93,6 @@ export const C = {
   disco() { S().disco = !S().disco; if (S().disco) X.stat('disco'); return { ok: 1 }; },
   juke() { S().juke = !S().juke; }, ride(id, w) { const f = S().furn.find(f => f.id === id && E.FURN[f.type].bike); if (!f || f.by) return { e: 'Alguém já vai nessa bicicleta.' }; f.by = clean(w, 16) || '?'; return { ok: 1 }; }, park(id, x, z, a) { const f = S().furn.find(f => f.id === id); if (!f) return; delete f.by; if (Number.isFinite(+x + +z + +a)) { f.x = Math.max(-6.5, Math.min(TER.x1, +x)); f.z = Math.max(-5, Math.min(TER.z1, +z)); f.a = +a; } },
   wcDoor() { S().wcd = S().wcd ? 0 : 1; return { s: 'slide' }; }, speed() { S().speed = { 1: 2, 2: 4, 4: 1 }[S().speed] || 1; X.say('Velocidade ×' + S().speed); }, company(n) { S().name = clean(n, 16) || 'A minha empresa'; },
-  ...C5, ...C6, ...C7, ...C8, ...C9, ...C10, ...CL.C11, ...C12, ...C13, ...C14, ...C20, ...C21, ...C22, ...C23,
+  ...C5, ...C6, ...C7, ...C8, ...C9, ...C10, ...CL.C11, ...C12, ...C13, ...C14, ...C20, ...C21, ...C22, ...C23, ...C25,
 };
 export function exec(op, args) { const f = Object.hasOwn(C, op) && C[op]; if (!f) return { e: 'Ação desconhecida.' }; let r; try { r = f(...(Array.isArray(args) ? args : [])) || {}; } catch (e) { console.error('cmd', op, e); r = { e: 'Não resultou.' }; } X.touch(); X.recompute(); return r; }
