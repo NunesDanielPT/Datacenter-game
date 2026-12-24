@@ -10,7 +10,7 @@ export const kindOf = it => it.k === 'pc' ? it.tk : it.k, who = id => team().fin
 export const job = p => p.fx && FX.items().find(q => q.id === p.fx.id), leftOf = p => p.fx ? Math.ceil((p.fx.T - p.fx.t) / X.pace(p)) : 0;
 // primeiro quem está à espera, depois as máquinas, por fim os discos
 // uma máquina avariada no rack passa à frente de tudo
-export const down = () => S().devs.find(d => d.fault && !d.hand && !d.svc && !S().staff.some(p => p.tr?.d === d.id));
+export const down = () => S().devs.find(d => d.fault && X.FAR.near(d) && !d.hand && !d.svc && !S().staff.some(p => p.tr?.d === d.id));
 const next = () => down() ? null : FX.items().filter(q => !who(q.id) && !FX.held(q) && !(S().skip || []).includes(q.id)).sort((a, b) => (a.k === 'pc' ? 0 : a.k === 'dev' ? 1 : 2) - (b.k === 'pc' ? 0 : b.k === 'dev' ? 1 : 2) || (a.exp || 0) - (b.exp || 0))[0];
 export function tick(m) { const s = S(), h = s.t / 60; if (!s.rd) shelf(s); for (const k in s.lock) if (!FX.items().some(q => FX.lk(q) === k)) delete s.lock[k]; for (const b of s.boxes) if (b.hid && !team().some(p => p.tr?.b === b.id)) delete b.hid; if (h < 8 || h >= 20) return; for (const p of team()) { if (p.tr) continue; if (p.fx && (!job(p) || FX.held(job(p)))) p.fx = null; if (!p.fx) { const it = next(); if (!it) continue; p.fx = { id: it.id, t: 0, T: MIN[kindOf(it)] || 60 }; X.touch(); } p.fx.t += m * X.pace(p); if (p.fx.t >= p.fx.T) done(p); } }
 // a viagem do reparador: buscar ao rack, levar à bancada e voltar a montar

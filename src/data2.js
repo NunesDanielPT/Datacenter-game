@@ -27,6 +27,7 @@ export const ROLES = {
   neg: { name: 'Negociador', wage: 60, color: 0x24425f, desc: 'Sai para visitar empresas e volta com contratos que pagam acima da tabela.' },
   dev: { name: 'Programador', wage: 70, color: 0x5b7f3a, desc: 'Acrescenta funções aos teus serviços, uma de cada vez.' },
   rec: { name: 'Receção', wage: 38, color: 0xd8472f, desc: 'Fica ao balcão das 8 às 20. Recebe quem vem cá, acalma quem vem reclamar e atende o telefone, que traz pedidos novos.' },
+  gua: { name: 'Técnico do Armazém 7', wage: 85, color: 0x6b4a30, desc: 'Fica no segundo data center: faz a ronda, atualiza as máquinas e resolve as avarias de lá. Um cobre o dia, dois cobrem também a noite.' },
   sup: { name: 'Apoio ao cliente', wage: 40, color: 0x8a4fc4, desc: 'Acalma os clientes: a satisfação sobe mais e desce menos.' },
 };
 export const PEOPLE = ['Marta Vilar', 'Diogo Sá', 'Beatriz Couto', 'Gonçalo Reis', 'Leonor Paz', 'Tomás Freire', 'Rita Salgado', 'André Mota', 'Catarina Luz', 'Hugo Varela', 'Sara Brito', 'Miguel Ramos', 'Iva Serrano', 'Paulo Neto', 'Clara Dias', 'Samuel Pires'];

@@ -29,7 +29,7 @@ export const lag = s => { const d = X.dev(s.host); return !!d && VM.includes(s.k
 
 // ---------- Calor por rack ----------
 export function heat(RT) { RT.rk = {}; const w = {}, S0 = S(); for (const d of S0.devs) if (RT.d[d.id]?.pw) w[d.rack] = (w[d.rack] || 0) + X.watts(d) / 1000; const cont = WK.has('cont'), iso = WK.has('isol') && S0.stage === 2 ? .8 : 1;
-  for (const r of S0.racks) { const s = D.SLOTS[r.slot]; let nb = 0; for (const q of S0.racks) { if (q === r) continue; const z = D.SLOTS[q.slot]; if (z.row === s.row && Math.abs(z.i - s.i) === 1) nb += .3 * (w[q.id] || 0); else if ((z.row >> 1) === (s.row >> 1) && z.row !== s.row && Math.abs(z.i - s.i) < 1) nb += .2 * (w[q.id] || 0); } RT.rk[r.id] = S0.temp + ((w[r.id] || 0) * 1.45 + (cont ? 0 : nb * 1.45)) * iso; } RT.rw = w; }
+  for (const r of S0.racks) { const s = D.SLOTS[r.slot]; let nb = 0; for (const q of S0.racks) { if (q === r) continue; const z = D.SLOTS[q.slot]; if (z.row === s.row && Math.abs(z.i - s.i) === 1) nb += .3 * (w[q.id] || 0); else if ((z.row >> 1) === (s.row >> 1) && z.row !== s.row && Math.abs(z.i - s.i) < 1) nb += .2 * (w[q.id] || 0); } RT.rk[r.id] = (s.row === 5 ? S0.dc2.temp : S0.temp) + ((w[r.id] || 0) * 1.45 + (cont ? 0 : nb * 1.45)) * iso; } RT.rw = w; }
 
 // ---------- Grupos de servidores ----------
 export const cluOf = d => S().clu.find(c => c.h.includes(d.id)), able = d => X.spec(d).k === 'server' && !X.exclusive(d);

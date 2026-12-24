@@ -4,6 +4,7 @@ export const U = 0.04445;
 export const SLOTS = []; // posições de rack na sala
 for (let r = 0; r < 4; r++) for (let i = 0; i < 8; i++) SLOTS.push({ row: r, i, x: -4.6 + i * 0.8, z: [-1.4, 2.0, 8.7, 12.1][r], flip: r % 2 === 1 });
 for (let i = 0; i < 4; i++) SLOTS.push({ row: 4, i, x: -11.95 + i * 0.8, z: 8.7, flip: false }); // ala do operador
+for (let i = 0; i < 8; i++) SLOTS.push({ row: 5, i, x: -8.6 + i * .8, z: -33.1, flip: false }); // segundo data center, do outro lado da rua
 // zonas de espaço que se compram; a primeira já vem com a sala
 const seq = (a, n) => Array.from({ length: n }, (_, i) => a + i);
 export const ZONES = [

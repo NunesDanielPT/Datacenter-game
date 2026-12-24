@@ -27,7 +27,7 @@ export const chance = (f, err = 0) => Math.max(.02, Math.min(.97, (f.m ? .12 : f
 export const scrap = it => Math.max(2, Math.round(it.price * .07)), LOT = 45;
 export function shelve(t) { const b = S().broken; if (b.length >= 40) b.shift(); b.push({ id: X.nid('k'), t, f: make('disk', t) }); }
 export function migrate(s) { s.lock = {}; s.broken ||= []; s.comp ||= { cap: 3, res: 3, dio: 2, fuse: 2, mos: 1, reg: 0, conn: 1, chip: 0 }; }
-export function breakDev(force) { const L = S().devs.filter(d => ['server', 'switch', 'fw', 'storage'].includes(X.spec(d).k) && X.RT.d[d.id]?.pw && !d.fault && !d.svc && !d.dead); if (!L.length) return; const d = force && L.find(q => q.id === force) || R(L); d.fault = make('dev', d.type); X.touch(); X.say(`${d.name} avariou e não liga. ${S().staff.some(p => p.role === 'rep') ? 'O reparador vai buscá-lo e volta a montá-lo. Se lhe tirares um cabo, fica contigo.' : 'Tira os cabos e leva-o à oficina, ou troca-o por outro.'}`, 'bad'); return d; }
+export function breakDev(force) { const L = S().devs.filter(d => ['server', 'switch', 'fw', 'storage'].includes(X.spec(d).k) && X.RT.d[d.id]?.pw && !d.fault && !d.svc && !d.dead && X.FAR.near(d)); if (!L.length) return; const d = force && L.find(q => q.id === force) || R(L); d.fault = make('dev', d.type); X.touch(); X.say(`${d.name} avariou e não liga. ${S().staff.some(p => p.role === 'rep') ? 'O reparador vai buscá-lo e volta a montá-lo. Se lhe tirares um cabo, fica contigo.' : 'Tira os cabos e leva-o à oficina, ou troca-o por outro.'}`, 'bad'); return d; }
 // quem estava numa máquina que foi para o lixo só volta com uma cópia
 export const lose = d => { if (d) for (const v of S().svcs) if (v.host === d.id) v.lost = true; };
 export const C9 = {

@@ -12,11 +12,12 @@ import * as HS from './homesrv.js';
 import * as RP from './fixer.js';
 import * as LD from './load.js';
 import * as WK from './works.js';
+import * as FAR from './far.js';
 import * as OP from './telco.js';
 import * as D from './data.js';
 import * as E from './data2.js';
 import * as V from './data3.js';
-export let S, RT = {}; export const LV = { np: 1, bell: 0 }; export { SG, LD, WK, OP };
+export let S, RT = {}; export const LV = { np: 1, bell: 0 }; export { SG, LD, WK, OP, FAR };
 const cbs = { say() {}, toast() {}, rebuild() {}, sound() {} };
 export const hook = o => Object.assign(cbs, o);
 const DAY = 1440, MIN_PER_S = 2; // 9 horas de trabalho são 4 minutos e meio; a noite passa a dormir
@@ -24,9 +25,9 @@ export const newState = () => ({ v: 1, money: 4000, day: 1, t: 8 * 60, rep: 2.5,
 export function setState(s) { S = s; for (const k in D.PARTS) s.stock[k] ||= 0; if (s.stock.ram) s.stock.r32 += s.stock.ram; if (s.stock.cpu) s.stock.z32 += s.stock.cpu; delete s.stock.ram; delete s.stock.cpu; for (const d of [...s.devs, ...s.boxes.map(b => b.dev).filter(Boolean)]) { if (d.dimm) d.dimm = d.dimm.map(v => v === 1 ? 'r32' : v); if (d.cpux) d.cpux = d.cpux.map((v, i) => v === 1 ? { s1: 'z16', s2: 'z32', gpu: 'e64', r4: 'e96' }[d.type] || 'z16' : v || D.DEV[d.type].cp[i]); } s.bk ||= { host: null, day: 0 };
   s.zones ||= D.ZONES.map((_, i) => i).filter(i => !i || s.racks.some(r => D.ZONES[i].slots.includes(r.slot)) || (i === D.HALL2 && s.racks.some(r => r.slot >= 16)));
   s.name ||= 'A minha empresa'; s.speed ||= 1; s.pcl ||= 0; s.wall ||= 0; s.floor ||= 0; s.staff ||= []; s.cands ||= []; s.furn ||= [];
-  s.plans ||= []; s.rivals ||= V.RIVALS.map(r => ({ id: r.id, price: r.price, q: r.q, war: 0 })); BZ.migrate(s); FX.migrate(s); HD.migrate(s); SG.migrate(s); CA.migrate(s); VP.migrate(s); for (const d of s.devs || []) if (/^undefined/.test(d.name || '')) d.name = d.name.replace('undefined', 'CON'); CL.migrate(s); WK.migrate(s); LD.migrate(s); OP.migrate(s); s.mk ||= { promo: 0, boom: 0, lure: 0 }; s.gi ||= 0; s.gx ||= 0; s.ach ||= {}; s.st ||= {}; s.hi ||= {}; s.mess ||= []; s.juke ||= false; s.lng ||= 1; s.board ||= []; s.notes ||= []; if (s.lng < 2) s.lng = 2; if (s.tut >= 10 && s.stage !== 1 && s.stage !== 2) gifts(); J.migrate(s); IP.migrate(s); ISP.migrate(s); s.wcs ||= [0, 1].map(() => ({ c: 0, p: 0, k: 0, n: 0 })); s.disco ||= false; if (!s.g5) { s.g5 = 1; if (s.gi >= 10) s.gi += 3; else if (s.gi >= 5) s.gi += 2; } for (const f of s.furn) delete f.by;
-  for (const d of s.devs) { delete d.svc; if (d.os === 1) d.upd ||= s.day; } if (!s.cands.length || !s.cands.some(c => c.role === 'rep') || !s.cands.some(c => c.role === 'rec')) newCands(); if (s.reqs.length > MAXR) s.reqs = [...s.reqs].sort((a, b) => (b.exp > 5000) - (a.exp > 5000) || (b.once || b.pay * 8) - (a.once || a.pay * 8)).slice(0, MAXR); CL.fill(); dirty = true; recompute(); }
-export const hall2 = () => S.stage > 2 && S.zones.includes(D.HALL2), slotOpen = i => S.stage < 3 ? !SG.prim() && SG.st().slots.includes(i) : i > 31 ? WK.has('oper') : S.zones.some(z => D.ZONES[z].slots.includes(i)), rent = () => S.stage < 3 ? SG.st().rent : S.zones.reduce((a, z) => a + D.ZONES[z].rent, 0), cracMax = () => S.stage < 3 ? SG.st().crac : hall2() ? 8 : 4;
+  s.plans ||= []; s.rivals ||= V.RIVALS.map(r => ({ id: r.id, price: r.price, q: r.q, war: 0 })); BZ.migrate(s); FX.migrate(s); HD.migrate(s); SG.migrate(s); CA.migrate(s); VP.migrate(s); for (const d of s.devs || []) if (/^undefined/.test(d.name || '')) d.name = d.name.replace('undefined', 'CON'); CL.migrate(s); WK.migrate(s); LD.migrate(s); OP.migrate(s); FAR.migrate(s); s.mk ||= { promo: 0, boom: 0, lure: 0 }; s.gi ||= 0; s.gx ||= 0; s.ach ||= {}; s.st ||= {}; s.hi ||= {}; s.mess ||= []; s.juke ||= false; s.lng ||= 1; s.board ||= []; s.notes ||= []; if (s.lng < 2) s.lng = 2; if (s.tut >= 10 && s.stage !== 1 && s.stage !== 2) gifts(); J.migrate(s); IP.migrate(s); ISP.migrate(s); s.wcs ||= [0, 1].map(() => ({ c: 0, p: 0, k: 0, n: 0 })); s.disco ||= false; if (!s.g5) { s.g5 = 1; if (s.gi >= 10) s.gi += 3; else if (s.gi >= 5) s.gi += 2; } for (const f of s.furn) delete f.by;
+  for (const d of s.devs) { delete d.svc; if (d.os === 1) d.upd ||= s.day; } if (!s.cands.length || !s.cands.some(c => c.role === 'rep') || !s.cands.some(c => c.role === 'rec') || !s.cands.some(c => c.role === 'gua')) newCands(); if (s.reqs.length > MAXR) s.reqs = [...s.reqs].sort((a, b) => (b.exp > 5000) - (a.exp > 5000) || (b.once || b.pay * 8) - (a.once || a.pay * 8)).slice(0, MAXR); CL.fill(); dirty = true; recompute(); }
+export const hall2 = () => S.stage > 2 && S.zones.includes(D.HALL2), slotOpen = i => S.stage < 3 ? !SG.prim() && SG.st().slots.includes(i) : i > 35 ? FAR.on() : i > 31 ? WK.has('oper') : S.zones.some(z => D.ZONES[z].slots.includes(i)), rent = () => S.stage < 3 ? SG.st().rent : S.zones.reduce((a, z) => a + D.ZONES[z].rent, 0) + FAR.cost(), cracMax = () => S.stage < 3 ? SG.st().crac : hall2() ? 8 : 4;
 export function buyZone(i) { const z = D.ZONES[i]; if (S.zones.includes(i)) return; if (z.needs && !S.zones.includes(z.needs)) return say('Primeiro tens de comprar a Sala 2.', 'bad'); if (S.money < z.price) return say(`Este espaço custa ${z.price} €. Ainda não chega.`, 'bad'); pay(-z.price); S.zones.push(i); cbs.sound('cash'); cbs.rebuild(); say(`${z.name}: tens mais ${z.slots.length} lugares para racks.`, 'good'); }
 export const nid = p => p + S.seq++;
 export const level = () => { let l = 0; D.LEVEL_AT.forEach((n, i) => { if (S.done >= n) l = i; }); return l; };
@@ -41,7 +42,7 @@ export const pay = (n) => { if (S.adm && n < 0) return; S.money += n; if (n > 0)
 // ---------- Portas ----------
 const pduPorts = side => [{ n: 'Ficha', t: 'plug', x: 0, y: 1.9 }, ...Array.from({ length: 20 }, (_, i) => ({ n: 'Tomada ' + (i + 1), t: 'c13', x: 0, y: 1.78 - i * 0.082 }))];
 const PDUP = pduPorts(); const FEEDP = ['A1', 'A2', 'B1', 'B2'].map((n, i) => ({ n: 'Quadro ' + n, t: 'feed', x: [.33, .22, -.22, -.33][i], y: 2.17, side: n[0] }));
-const ISPP = [{ n: 'NET1', t: 'rj45', x: -.05, y: 1.45, role: 'isp' }, { n: 'NET2', t: 'rj45', x: .05, y: 1.45, role: 'isp' }, { n: 'FIB1', t: 'sfp', x: -.05, y: 1.34, role: 'isp' }, { n: 'FIB2', t: 'sfp', x: .05, y: 1.34, role: 'isp' }, { n: 'NET3', t: 'rj45', x: -11.8, y: 1.45, role: 'isp' }, { n: 'FIB3', t: 'sfp', x: -11.8, y: 1.34, role: 'isp' }]; // as duas últimas são da sala 2
+const ISPP = [{ n: 'NET1', t: 'rj45', x: -.05, y: 1.45, role: 'isp' }, { n: 'NET2', t: 'rj45', x: .05, y: 1.45, role: 'isp' }, { n: 'FIB1', t: 'sfp', x: -.05, y: 1.34, role: 'isp' }, { n: 'FIB2', t: 'sfp', x: .05, y: 1.34, role: 'isp' }, { n: 'NET3', t: 'rj45', x: -11.8, y: 1.45, role: 'isp' }, { n: 'FIB3', t: 'sfp', x: -11.8, y: 1.34, role: 'isp' }, { n: 'NET4', t: 'rj45', x: 31.7, y: 1.47, role: 'isp' }, { n: 'FIB4', t: 'sfp', x: 31.7, y: 1.39, role: 'isp' }]; // as duas últimas são da sala 2
 export function portsOf(id) { if (id === 'isp') return ISPP; if (id === 'ope') return OP.WALLP; const [r, x] = id.split(':'); if (x === 'F') return FEEDP; if (x) return PDUP; return spec(dev(id)).ports; }
 export const label = id => { if (id === 'isp') return 'Entrada da Internet'; if (id === 'ope') return 'Quadro das fibras'; const [r, x] = id.split(':'); if (x) return (x === 'F' ? 'Quadro elétrico' : 'Régua ' + x) + ' do ' + rackOf(r).name; return dev(id).name; };
 export const cableAt = (id, i) => S.cables.find(c => (c.a[0] === id && c.a[1] === i) || (c.b[0] === id && c.b[1] === i));
@@ -50,6 +51,7 @@ const PAIR = { pon: 'pon', rj45: 'rj45', sfp: 'sfp', c14: 'c13', c13: 'c14', plu
 export const TNAME = { pon: 'fibra PON (ficha verde)', rj45: 'RJ45 (cobre)', sfp: 'SFP (fibra)', c14: 'entrada de energia', c13: 'tomada', plug: 'ficha de alimentação', feed: 'tomada industrial' };
 export function canConnect(a, b) {
   for (const [w, o] of [[a, b], [b, a]]) if (w[0] === 'isp') { const d = dev(o[0]); if (d && spec(d).k === 'fw') { const ps = spec(d).ports, p = ps[o[1]]; if (p && p.role === 'lan' && ['rj45', 'sfp'].includes(p.t)) { const fb = portsOf('isp')[w[1]]?.t === 'sfp', L = ps.filter((q, i) => q.role === 'wan' && q.t === (fb ? 'sfp' : 'rj45')); return `Essa porta é de saída. A internet entra em ${L.map(q => q.n).join(' ou ')}` + (fb && L.length < 2 ? ', e esta firewall só tem uma entrada de fibra.' : '.'); } } }
+  if (FAR.site(a) !== FAR.site(b)) return 'Estão em edifícios diferentes. O que os liga é a fibra entre os dois.';
   if (a[0] === b[0]) return 'Não faz sentido ligar um equipamento a si próprio.';
   const pa = portsOf(a[0])[a[1]], pb = portsOf(b[0])[b[1]];
   if (cableAt(...b)) return 'Essa porta já tem um cabo.';
@@ -63,7 +65,7 @@ export const unplug = c => { S.cables = S.cables.filter(x => x !== c); dirty = t
 function trace(id, i, depth = 0) { // de uma ENTRADA até à origem
   const c = cableAt(id, i); if (!c || depth > 6) return { live: false };
   const [oid, oi] = other(c, id, i), [r, x] = oid.split(':');
-  if (x === 'F') { const side = portsOf(oid)[oi].side; return { live: gridOn() && S.ev.trip !== side, side, ups: false }; }
+  if (x === 'F') { const side = portsOf(oid)[oi].side; return { live: FAR.farR(r) ? FAR.net() : gridOn() && S.ev.trip !== side, side, ups: false }; }
   if (x) return trace(oid, 0, depth + 1);
   const d = dev(oid); const up = trace(oid, 0, depth + 1); (RT.upsLoad[oid] ||= []).push(id);
   return { live: up.live || d.batt > 0.001, side: up.side, ups: true };
@@ -99,7 +101,7 @@ export function recompute(again) {
   // percorrer a rede a partir da internet
   const go = through => { const seen = new Set(), q = [['isp', -1]];
     while (q.length) { const [id, via] = q.pop(); let outs = [];
-      if (id === 'isp') outs = [...[0, 1].filter(ISP.up).map(ISP.pi), ...(ISP.on2() ? [4, 5] : [])]; else { const d = dev(id), ps = spec(d).ports, k = spec(d).k;
+      if (id === 'isp') outs = [...[0, 1].filter(ISP.up).map(ISP.pi), ...(ISP.on2() ? [4, 5] : []), ...(FAR.net() ? [6, 7] : [])]; else { const d = dev(id), ps = spec(d).ports, k = spec(d).k;
         if (k === 'switch') outs = ps.map((p, i) => DATA(p) ? i : -1).filter(i => i >= 0);
         else if (k === 'fw') { if (ps[via].role !== 'wan') { RT.wrongFw = id; continue; } if (!through) continue; outs = ps.map((p, i) => p.role === 'lan' ? i : -1).filter(i => i >= 0); } else continue; }
       for (const i of outs) { if (i === via || !RT.link[id + '.' + i]) continue; const [o, oi] = other(cableAt(id, i), id, i); if (o === 'isp' || o === 'ope' || !DATA(spec(dev(o)).ports[oi])) continue; const key = o + (spec(dev(o)).k === 'fw' ? oi : ''); if (seen.has(key)) continue; if (through && !RT.par[o]) RT.par[o] = [id, cableAt(id, i).id]; seen.add(key); seen.add(o); q.push([o, oi]); } }
@@ -112,7 +114,7 @@ export function recompute(again) {
   // a tua empresa usa a tua própria rede: se ela mudou de estado, repete a conta
   if (net0 && N9 < 3 && net0 !== OP.core() + '' + OP.online()) return recompute(N9 + 1);
   { const F = S.devs.filter(d => spec(d).k === 'fw' && RT.d[d.id].net && RT.d[d.id].pw).map(d => spec(d).gbps); RT.fwCap = ISP.link2().length && [0, 1].some(ISP.linked) ? F.reduce((a, b) => a + b, 0) : Math.max(0, ...F); }
-  RT.cap = Math.min(ISP.cap() || .001, RT.fwCap || 99) * 1000; RT.heat = RT.w / 1000; RT.cool = gridOn() ? S.cracs * 7 : 0; RT.cong = RT.mbps > RT.cap || (S.ev.ddos && !S.ev.ddos.blocked);
+  RT.cap = Math.min(ISP.cap() || .001, RT.fwCap || 99) * 1000; RT.heat = RT.w / 1000 - FAR.kw(); RT.cool = gridOn() ? S.cracs * 7 : 0; RT.cong = RT.mbps > RT.cap || (S.ev.ddos && !S.ev.ddos.blocked);
 }
 // ---------- Tráfego por cabo e por máquina ----------
 export const dayLoad = () => .55 + .45 * Math.sin((S.t / 1440 - .37) * Math.PI * 2);
@@ -198,8 +200,8 @@ export function step(dt) {
   if (S.t >= 180 && S.bk.day !== S.day) { S.bk.day = S.day; if (S.bk.host) backup(); }
   if (S.ev.cut) { const g = gridOn(); S.ev.cut -= m; S.ev.cutT += m; if (S.svcs.some(s => s.why)) S.ev.lost = 1; if (S.ev.cut <= 0) { S.ev.cut = 0; if (!S.ev.lost && S.svcs.length > 2) stat('dark'); S.ev.lost = 0; say('A luz voltou.', 'good'); dirty = true; } else if (g !== gridOn()) { dirty = true; say('O gerador arrancou.', 'good'); } }
   WK.tick(m); LD.tick(dt, m); OP.tick(m); SG.tick(m, t0 > S.t ? -1 : t0); J.tick(m, SG.open() ? m * 3 : 0); if (!SG.prim()) ISP.tick(m); if (acc > .5) { acc = 0; dirty = true; }
-  if (dirty) recompute();
-  const heat = RT.w / 1000, cool = gridOn() ? S.cracs * 7 : 0; const tgt = 20 + 5 * Math.min(1, heat / Math.max(cool, .1)) + Math.max(0, heat - cool) * 4 + (S.ev.heat > 0 ? 3 : 0); S.temp += (tgt - S.temp) * Math.min(1, m / 120); RT.heat = heat; RT.cool = cool; if (S.ev.heat > 0) S.ev.heat -= m;
+  FAR.tick(m); if (dirty) recompute();
+  const heat = Math.max(0, RT.w / 1000 - FAR.kw()), cool = gridOn() ? S.cracs * 7 : 0; const tgt = 20 + 5 * Math.min(1, heat / Math.max(cool, .1)) + Math.max(0, heat - cool) * 4 + (S.ev.heat > 0 ? 3 : 0); S.temp += (tgt - S.temp) * Math.min(1, m / 120); RT.heat = heat; RT.cool = cool; if (S.ev.heat > 0) S.ev.heat -= m;
   while (hourAcc >= 60) { hourAcc -= 60; hour(); }
   if (SG.open()) S.nextReq -= m * 3 * (S.svcs.some(s => s.tpl === 'site' && s.k === 'own' && !s.why) ? 1.35 : 1) * (.6 + S.rep / 6); if (S.nextReq <= 0 && S.tut >= 7) { const pc = BZ.KW[S.biz.pace], rain = S.biz.rain > 0; S.nextReq = rain ? 25 + Math.random() * 45 : (220 + Math.random() * 260) / Math.max(.2, pc); if (rain) S.biz.rain--; if (pc && canReq() && (rain || S.reqs.length < [0, 4, 7, MAXR][S.biz.pace])) addReq(); }
   if (S.tut >= 10 || S.done >= 3) { S.nextEv -= m; if (S.nextEv <= 0) { S.nextEv = 900 + Math.random() * 1100; event(); } }
@@ -210,7 +212,7 @@ const upsLoad = d => { let w = 0; const seen = new Set(); const walk = id => { f
   for (const c of S.cables) for (const [e, o] of [[c.a, c.b], [c.b, c.a]]) if (e[0] === d.id && o[0].includes(':')) for (const c2 of S.cables) for (const [e2, o2] of [[c2.a, c2.b], [c2.b, c2.a]]) if (e2[0] === o[0] && !o2[0].includes(':') && o2[0] !== d.id) { const x = dev(o2[0]); if (x && RT.d[x.id].pw && !seen.has(x.id)) { seen.add(x.id); w += watts(x) / Math.max(1, RT.d[x.id].psu.filter(Boolean).length); } } return Math.max(w, 30); };
 export { upsLoad };
 // ---------- Equipa ----------
-export const comfort = () => Math.max(0, Math.min(60, WK.comfort() + S.furn.reduce((a, f) => a + (E.FURN[f.type].c || 0), 0) + (S.cat?.st && S.cat.food > 0 ? 6 : 0) + 2 * (S.retro || []).filter(o => o.st > 2).length) - 4 * Math.min(12, S.mess.reduce((a, m) => a + (m.s ?? 1), 0))), recMax = () => S.stage > 2 ? S.furn.filter(f => f.type === 'recep' && !f.l).length : 0, FIXED = p => p.role === 'rep' || p.role === 'rec', staffMax = () => S.stage < 3 ? SG.st().staff + (S.stage === 2 ? 2 + (WK.has('esc') ? 2 : 0) : 0) : 6 + S.furn.filter(f => f.type === 'ws').length, supp = () => S.staff.filter(p => p.role === 'sup').reduce((a, p) => a + p.sk, 0), pace = p => (.7 + .15 * p.sk) * (1 + comfort() / 100);
+export const comfort = () => Math.max(0, Math.min(60, WK.comfort() + S.furn.reduce((a, f) => a + (E.FURN[f.type].c || 0), 0) + (S.cat?.st && S.cat.food > 0 ? 6 : 0) + 2 * (S.retro || []).filter(o => o.st > 2).length) - 4 * Math.min(12, S.mess.reduce((a, m) => a + (m.s ?? 1), 0))), recMax = () => S.stage > 2 ? S.furn.filter(f => f.type === 'recep' && !f.l).length : 0, FIXED = p => p.role === 'rep' || p.role === 'rec' || p.role === 'gua', staffMax = () => S.stage < 3 ? SG.st().staff + (S.stage === 2 ? 2 + (WK.has('esc') ? 2 : 0) : 0) : 6 + S.furn.filter(f => f.type === 'ws').length, supp = () => S.staff.filter(p => p.role === 'sup').reduce((a, p) => a + p.sk, 0), pace = p => (.7 + .15 * p.sk) * (1 + comfort() / 100);
 export function newCands() { const used = S.staff.map(p => p.name), pool = E.PEOPLE.filter(n => !used.includes(n)).sort(() => Math.random() - .5); S.cands = Object.keys(E.ROLES).flatMap(r => [r, r]).map((role, i) => { const sk = 1 + Math.floor(Math.random() * Math.min(5, 3 + level() * .5)); return { id: nid('e'), role, sk, xp: 0, name: pool[i] || E.moreName(i), wage: Math.round(E.ROLES[role].wage * (.7 + .3 * sk)), look: Math.floor(Math.random() * 1e6) }; }); }
 export function staffXp(p) { p.xp++; if (p.sk < 5 && p.xp >= p.sk * 6) { p.xp = 0; p.sk++; say(`${p.name} ganhou experiência: nível ${p.sk}.`, 'good'); } }
 // proposta trazida pelo negociador
@@ -222,7 +224,7 @@ export function nego(q, up) { if (q.neg) return 'Já negociaste este pedido.'; q
 export const MAXR = 10, canReq = () => !S.biz.shut && S.reqs.length < MAXR;
 export function addReq(first) { if (!first && !canReq()) return; const q = IP.require(!first && S.done > 4 && Math.random() < .2 ? IP.lan() : D.makeRequest(level(), first)); if ((q.k === 'rack' || q.k === 'ia') && Math.random() < .4) { q.ops = 1; q.txt += ' Exigimos ligação por dois operadores de internet diferentes.'; q.pay = Math.round(q.pay * 1.15); } q.id = nid('q'); q.exp = first ? 99999 : S.biz.pace < 2 ? 4200 : 2000; CL.assign(q, { first }); if (!first) LD.offer(q); S.reqs.push(q); (first || S.biz.pace > 1 ? say : note)(q.mem ? `${q.who} voltou a procurar-te: ${q.subj}` : `Novo pedido: ${q.subj}`, 'mail'); cbs.sound('mail'); return q; }
 export const acK = () => !S.cracs ? 1 : S.stage === 3 && WK.has('free') ? 1.14 : 1.35;
-function hour() { HD.hour(); VP.hour(); CL.hour(); LD.hour(); OP.hour();
+function hour() { FAR.hour(); HD.hour(); VP.hour(); CL.hour(); LD.hour(); OP.hour();
   if (!SG.prim()) ISP.hour(); BZ.hour(); HS.hour(); if (Math.random() < .004 * S.staff.length) { const t = D.R(S.wcs); if (!t.k) { t.k = 1; t.c = Math.max(t.c, 3); say('Alguém da equipa entupiu uma sanita e saiu de fininho.', 'bad'); } } pay(-(rent() + ISP.total()) / 24); pay(-RT.w * acK() / 1000 * .3); pay(-wages() / 24);
   for (const s of [...S.svcs]) { s.tot++; const jam = RT.cong || (s.k !== 'rack' && (slow(s) || LD.lag(s))), sup = supp(), ok = !s.why && !jam; if (!s.why) s.up++; const exp = s.k !== 'rack' && RT.d[s.host]?.exp;
     s.sat = Math.max(0, Math.min(100, s.sat + (s.why ? -4.5 * (1 - sup * .07) : jam ? -1.5 : exp ? -.4 : .8 + sup * .15 + (dev(s.host)?.prof === 'rapido' ? .5 : 0))));
@@ -231,7 +233,7 @@ function hour() { HD.hour(); VP.hour(); CL.hour(); LD.hour(); OP.hour();
   for (const q of [...S.reqs]) { q.exp -= 60; if (q.exp <= 0) { S.reqs = S.reqs.filter(x => x !== q); note(`O pedido de ${q.who} expirou.`); } }
   for (const d of S.devs) { const bad = (d.disks || []).filter(k => k && !k.ok).length; if (bad) { d.degr = (d.degr || 0) + 1; const tol = d.raid === 6 ? 2 : 1; const n = d.disks.filter(Boolean).length; if (!d.dead && (bad > tol || n <= 1)) { d.dead = true; dirty = true; lose(d); say(`${d.name} perdeu dados: morreram discos a mais.${S.svcs.some(s => s.lost && s.bkD && s.host === d.id) ? ' Troca os discos e repõe as cópias no PC.' : ''}`, 'bad'); } else if (d.degr === 36 && !d.dead) { const g = d.disks.find(k => k && k.ok); if (g) { g.ok = false; dirty = true; say(`Mais um disco avariado no ${d.name}.`, 'bad'); } } } else d.degr = 0; }
   market();
-  if (S.temp > 34) { const v = S.devs.filter(d => spec(d).k === 'server' && RT.d[d.id].pw && !d.crash); if (v.length) { const d = v[Math.floor(Math.random() * v.length)]; d.crash = true; dirty = true; say(`${d.name} bloqueou com o calor (${S.temp.toFixed(0)} °C).`, 'bad'); } }
+  if (S.temp > 34) { const v = S.devs.filter(d => FAR.near(d) && spec(d).k === 'server' && RT.d[d.id].pw && !d.crash); if (v.length) { const d = v[Math.floor(Math.random() * v.length)]; d.crash = true; dirty = true; say(`${d.name} bloqueou com o calor (${S.temp.toFixed(0)} °C).`, 'bad'); } }
   if (S.ev.ddos && --S.ev.ddos.h <= 0) { S.ev.ddos = null; say('O ataque parou.', 'good'); dirty = true; }
   if (S.ev.trip && --S.ev.tripH <= 0) { S.ev.trip = null; dirty = true; say('O quadro elétrico foi rearmado.', 'good'); }
 }
@@ -249,13 +251,13 @@ export function restore(s, host) { if (!s.bkD) return 'Não há cópia deste ser
 export function scratch(s) { s.lost = false; s.sat = Math.max(8, s.sat - 45); if (s.k === 'own') s.subs *= .3; S.rep = Math.max(0, S.rep - .25); dirty = true; say(`${s.client || s.name} recomeçou do zero, sem os dados antigos.`, 'bad'); }
 function lose(d) { for (const s of S.svcs) if (s.host === d.id) { s.lost = true; s.rst = 0; } if (S.bk.host === d.id) { for (const s of S.svcs) s.bkD = 0; say('As cópias de segurança também se perderam.', 'bad'); } }
 export function event(force) {
-  const L = level(), W = { disk: 5, crash: 5, cable: .4, cut: 2, ddos: 3, heat: 2, trip: 2, oops: 2, ip: 2, hw: 1.1, part: 5 }, srv = S.devs.filter(d => spec(d).k === 'server' && RT.d[d.id]?.pw && !d.crash), pool = ['disk', 'crash', 'cable']; if (L >= 1) pool.push('cut', 'ddos', 'heat'); if (S.day > 2 && S.done > 3) pool.push('ip', 'hw'); if (S.done > 1) pool.push('part'); if (L >= 2) pool.push('trip', 'cut', 'disk'); if (L >= 1 && S.svcs.some(s => s.bkOn) || L >= 2) pool.push('oops');
+  const L = level(), W = { disk: 5, crash: 5, cable: .4, cut: 2, ddos: 3, heat: 2, trip: 2, oops: 2, ip: 2, hw: 1.1, part: 5 }, srv = S.devs.filter(d => FAR.near(d) && spec(d).k === 'server' && RT.d[d.id]?.pw && !d.crash), pool = ['disk', 'crash', 'cable']; if (L >= 1) pool.push('cut', 'ddos', 'heat'); if (S.day > 2 && S.done > 3) pool.push('ip', 'hw'); if (S.done > 1) pool.push('part'); if (L >= 2) pool.push('trip', 'cut', 'disk'); if (L >= 1 && S.svcs.some(s => s.bkOn) || L >= 2) pool.push('oops');
   const wt = [...new Set(pool)], sum = wt.reduce((a, k) => a + W[k], 0); let z = Math.random() * sum, e = force || wt.find(k => (z -= W[k]) < 0) || 'disk';
-  if (e === 'disk') { const ds = S.devs.filter(d => d.disks?.filter(k => k?.ok).length > 1 && !d.disks.some(k => k && !k.ok)); if (!ds.length) return; const d = D.R(ds), k = D.R(d.disks.filter(k => k?.ok)); k.ok = false; say(`Disco avariado no ${d.name}, baia ${d.disks.indexOf(k) + 1}. Procura a luz laranja.`, 'bad'); }
+  if (e === 'disk') { const ds = S.devs.filter(d => FAR.near(d) && d.disks?.filter(k => k?.ok).length > 1 && !d.disks.some(k => k && !k.ok)); if (!ds.length) return; const d = D.R(ds), k = D.R(d.disks.filter(k => k?.ok)); k.ok = false; say(`Disco avariado no ${d.name}, baia ${d.disks.indexOf(k) + 1}. Procura a luz laranja.`, 'bad'); }
   if (e === 'hw') FX.breakDev(); if (e === 'part') HD.breakPart();
   if (e === 'oops') { const v = S.svcs.filter(s => ['vps', 'app'].includes(s.k) && !s.why); if (v.length) { const s = D.R(v); s.lost = true; say(`${s.client} apagou tudo sem querer e pede ajuda. Repõe a cópia na app Backups do PC.`, 'bad'); cbs.sound('mail'); } }
   if (e === 'crash' && srv.length) { const wts = srv.flatMap(d => Array(needUpd(d) ? 9 : d.prof === 'seguro' ? 1 : 3).fill(d)), d = D.R(wts); if (!force && d.prof === 'seguro' && Math.random() < .5) return; d.crash = true; say(`${d.name} bloqueou. Reinicia-o no botão${RT.d[d.id].mgmt ? ' ou pelo PC (tem IPMI)' : ''}.`, 'bad'); }
-  if (e === 'cable') { const cs = S.cables.filter(c => !c.bad && RT.link[c.a.join('.')]); if (!cs.length) return; const c = D.R(cs); c.bad = true; say(`Um cabo de rede avariou entre ${label(c.a[0])} e ${label(c.b[0])}. Troca-o.`, 'bad'); }
+  if (e === 'cable') { const cs = S.cables.filter(c => !c.bad && FAR.site(c.a) === 1 && RT.link[c.a.join('.')]); if (!cs.length) return; const c = D.R(cs); c.bad = true; say(`Um cabo de rede avariou entre ${label(c.a[0])} e ${label(c.b[0])}. Troca-o.`, 'bad'); }
   if (e === 'cut') { S.ev.cut = 120 + Math.random() * 180; S.ev.cutT = 0; say('Falhou a luz na rua!', 'bad'); }
   if (e === 'trip') { S.ev.trip = Math.random() < .5 ? 'A' : 'B'; S.ev.tripH = 5; say(`Disparou o circuito ${S.ev.trip}. Só quem tem fonte dupla se aguenta.`, 'bad'); }
   if (e === 'ddos') { const auto = S.devs.some(d => d.type === 'fw2' && RT.d[d.id].net); S.ev.ddos = { h: 10, blocked: auto, ip: `203.0.113.${D.ri(2, 250)}`, others: [`198.51.100.${D.ri(2, 250)}`, `192.0.2.${D.ri(2, 250)}`] }; say(auto ? 'Ataque DDoS travado pela Muralha 900.' : 'Estamos a ser atacados (DDoS)! Bloqueia o endereço na app Firewall do PC.', auto ? 'good' : 'bad'); }
@@ -266,12 +268,20 @@ export function event(force) {
 export const income = () => S.svcs.reduce((a, s) => a + (s.why ? 0 : s.k === 'own' ? s.subs * s.price : payOf(s)), 0) + BZ.income() + OP.income();
 export const costs = () => rent() + OP.cost() + ISP.total() + (RT.w || 0) * acK() / 1000 * .3 * 24 + wages();
 export const wages = () => S.staff.reduce((a, p) => a + p.wage, 0);
-export function alerts() {
+function alerts0() {
   const a = []; if (S.ev.cut) a.push(gridOn() ? 'Falha de luz, gerador a trabalhar' : 'Falha de luz'); S.lines.forEach((l, i) => { if (l?.down > 0) a.push(`${ISP.prov(l.p).name} em baixo (NET${i + 1})`); }); if (S.ev.trip) a.push('Circuito ' + S.ev.trip + ' em baixo'); if (S.ev.ddos && !S.ev.ddos.blocked) a.push('Ataque DDoS em curso'); if (S.temp > 29) a.push(`Sala a ${S.temp.toFixed(0)} °C`); if (RT.mbps > RT.cap) a.push('Internet no limite');
   for (const d of S.devs) { const r = RT.d[d.id]; if (!r) continue; if (d.crash) a.push(d.name + ' bloqueado'); if (d.fault) a.push(d.name + ' avariado: leva-o à oficina'); const i = (d.disks || []).findIndex(k => k && !k.ok); if (i >= 0) a.push(`${d.name}: disco ${i + 1} avariado`); for (const b of d.br || []) a.push(`${d.name}: ${HD.NAME[b.k](b).toLowerCase()} ${b.out ? 'por montar' : 'avariada'}`); if (d.dead) a.push(d.name + ': dados perdidos'); if (spec(d).k === 'server' && r.exp) a.push(d.name + ' sem firewall à frente'); }
-  VP.alerts(a); LD.alerts(a); OP.alerts(a);
-  for (const c in RT.hot) { const k = S.cables.find(x => x.id === c); if (k) a.push(`Cabo no limite: ${label(k.a[0])} ↔ ${label(k.b[0])}`); } for (const c of S.cables) if (c.bad) a.push(`Cabo avariado: ${label(c.a[0])} ↔ ${label(c.b[0])}`); for (const s of S.svcs) if (s.why) a.push(`${s.client || s.name}: ${s.why}`); return [...new Set(a)];
+  VP.alerts(a); LD.alerts(a); OP.alerts(a); FAR.alerts(a);
+  for (const c in RT.hot) { const k = S.cables.find(x => x.id === c); if (k) a.push(`Cabo no limite: ${label(k.a[0])} ↔ ${label(k.b[0])}`); } for (const c of S.cables) if (c.bad) a.push(`Cabo avariado: ${label(c.a[0])} ↔ ${label(c.b[0])}`); return [...new Set(a)];
 }
+// a causa de um serviço estar parado: sobe da máquina até ao que falhou mesmo
+export function cause(s) { const d = s.k === 'rack' ? S.devs.find(d => d.rack === s.host && ['server', 'storage'].includes(spec(d).k) && hostWhy(d)) : dev(s.host); if (!d) return [s.why === 'equipamento removido' ? 'Máquina fora do rack' : s.why, '']; const w = hostWhy(d); if (!w) return [s.why, '']; const fr = FAR.far(d), r = RT.d[d.id], pw = r?.pw; if (fr && S.dc2.pw > 0) return [`${FAR.NAME} sem luz`, FAR.NAME]; if (!fr && !gridOn() && !pw) return ['Falha de luz', 'Falha de luz']; if (!w.endsWith('sem internet')) return [w, d.name];
+  const st = o => o.fault ? 'avariado' : o.off ? 'desligado no botão' : o.crash ? 'bloqueado' : !RT.d[o.id]?.pw ? 'sem energia' : '', L = S.devs.filter(o => FAR.far(o) === fr && ['fw', 'switch'].includes(spec(o).k)), b = L.filter(o => spec(o).k === 'fw').find(st) || L.find(st); if (b) return [`${b.name} ${st(b)}`, b.name];
+  if (!fr) { const U = [0, 1].filter(i => S.lines[i]); if (U.length && !U.some(ISP.up)) { const l = S.lines[U[0]]; return l.p === 'own' ? [`A tua rede de ISP parou: ${OP.res.why}`, 'A tua empresa ficou sem'] : [`${ISP.prov(l.p).name} em baixo`, ISP.prov(l.p).name]; } } const c = S.cables.find(c => c.bad && [c.a, c.b].some(e => L.some(o => o.id === e[0]) || e[0] === d.id)); return c ? [`Cabo avariado entre ${label(c.a[0])} e ${label(c.b[0])}`, 'Cabo avariado'] : [w, d.name]; }
+// uma linha por avaria, com quantos serviços parou, em vez de uma por cliente
+export function alerts() { const G = new Map(), one = []; for (const s of S.svcs) if (s.why) { const [t, k] = cause(s), g = G.get(t); g ? g.n.push(s.client || s.name) : G.set(t, { t, k, n: [s.client || s.name] }); } const gs = [...G.values()].sort((a, b) => b.n.length - a.n.length); for (const g of gs) one.push(`${g.t[0].toUpperCase() + g.t.slice(1)}: ${g.n.length > 1 ? `${g.n.length} serviços parados` : `${g.n[0]} parado`}`);
+  const rest = alerts0().filter(a => !gs.some(g => g.k && a.startsWith(g.k))), out = [], pile = (re, f) => { const m = rest.filter(a => re.test(a)); if (m.length < 3) return; for (const a of m) rest.splice(rest.indexOf(a), 1); out.push(f(m.length)); };
+  pile(/: disco \d+ avariado$/, n => `${n} discos avariados`); pile(/^VPN de .* em baixo$/, n => `${n} VPN em baixo`); pile(/^Cabo avariado: /, n => `${n} cabos avariados`); pile(/^Cabo no limite: /, n => `${n} cabos no limite`); pile(/^[^:]+: (falta|VLAN|luz|ligado ao|fibra cortada)/, n => `${n} bairros por resolver no ISP`); pile(/ bloqueado$/, n => `${n} máquinas bloqueadas`); pile(/ sem firewall à frente$/, n => `${n} máquinas sem firewall à frente`); return [...one, ...rest, ...out]; }
 
 // ---------- Tutorial ----------
 const has = k => S.devs.some(d => spec(d).k === k), pw = k => S.devs.some(d => spec(d).k === k && RT.d[d.id]?.pw), net = k => S.devs.some(d => spec(d).k === k && RT.d[d.id]?.net);
@@ -316,8 +326,11 @@ export const promoCost = () => 350 * (level() + 1), lureCost = () => 500 * (leve
 export function promo() { const c = promoCost(); if (S.mk.promo > 0) return 'Já tens uma campanha a correr.'; if (S.money < c) return 'Não tens dinheiro que chegue.'; pay(-c); S.mk.promo = 48; say('A campanha está na rua: mais clientes durante 2 dias.', 'good'); }
 export function lure(id) { const r = S.rivals.find(r => r.id === id), c = lureCost(); if (!r) return; if (!canReq()) return S.biz.shut ? 'Tens os pedidos fechados. Abre-os primeiro.' : `Já tens ${MAXR} pedidos à espera. Trata de algum primeiro.`; if (S.mk.lure > 0) return 'Espera um dia antes de tentares outra vez.'; if (S.money < c) return 'Não tens dinheiro que chegue.'; pay(-c); S.mk.lure = 24; if (Math.random() > .3 + S.rep * .09) { say(`O cliente de ${rname(r)} ouviu a proposta, mas ficou onde está.`); return; } let q; do q = D.makeRequest(level()); while (q.k === 'code'); q.id = nid('q'); q.pay = Math.round(q.pay * 1.1); q.exp = 3000; q.via = 'conquista a ' + rname(r); CL.assign(q); S.reqs.push(q); r.q = Math.max(3, r.q - .35); say(`${q.who} quer trocar ${rname(r)} por ti.`, 'good'); cbs.sound('mail'); }
 // ---------- Objetivos e conquistas ----------
-export function goal() { const L = V.GOALS({ S, spec, RT, income, rank, hall2, bkFresh }); if (S.gi < L.length) { const [t, d, f, r] = L[S.gi], [a, b] = f(); return { t, d, a, b, r, n: S.gi + 1, of: L.length }; } const b = Math.round(7500 * 1.4 ** S.gx / 500) * 500; return { t: `${b.toLocaleString('pt-PT')} € por dia`, d: 'Continua a crescer.', a: Math.round(income()), b, r: Math.round(b * 1.2) }; }
-export function goalTick() { achTick(); if (S.tut < TUT.length) return; const g = goal(); if (g.a >= g.b) { S.gi < 18 ? S.gi++ : S.gx++; pay(g.r); say(`Objetivo cumprido: ${g.t}. Ganhaste ${g.r} €.`, 'good'); cbs.sound('win'); } }
+const GX9 = () => V.GOALS({ S, spec, RT, income, rank, hall2, bkFresh, WK, OP, VP, FAR, CA });
+// três objetivos à vista ao mesmo tempo: se um não te interessa, os outros andam na mesma
+export function goals() { const L = GX9().filter(g => g.st <= S.stage && !S.gd?.[g.id]); return L.slice(0, 3).map(g => { const [a, b] = g.f(); return { id: g.id, t: g.t, d: g.d, a: Math.max(0, a), b, r: g.r }; }); }
+export function goal() { const L = goals(); if (L.length) return { ...L[0], n: Object.keys(S.gd || {}).length + 1, of: GX9().length }; const b = Math.round(7500 * 1.4 ** S.gx / 500) * 500; return { t: `${b.toLocaleString('pt-PT')} € por dia`, d: 'Continua a crescer.', a: Math.round(income()), b, r: Math.round(b * 1.2) }; }
+export function goalTick() { achTick(); if (S.tut < TUT.length) return; if (!S.gd) { S.gd = {}; const all = GX9(); for (const g of all) { const [a, b] = g.f(); if (g.old !== undefined && g.old < (S.gi || 0) || S.gi > 0 && a >= b) S.gd[g.id] = 1; } } const L = goals(), g = L.length ? L.find(g => g.a >= g.b) : [goal()].find(g => g.a >= g.b); if (g) { if (g.id) S.gd[g.id] = S.day; else S.gx++; pay(g.r); say(`Objetivo cumprido: ${g.t}. Ganhaste ${g.r} €.`, 'good'); cbs.sound('win'); } }
 function achTick() { const A = { S, RT, spec, comfort, rank, OP, LD }; for (const k in V.ACH) { let ok = 0; try { ok = !S.ach[k] && V.ACH[k][2](A); } catch { } if (!ok) continue; const r = V.prize(k); S.ach[k] = S.day; S.money += r; S.today.in += r; note(`Conquista: ${V.ACH[k][0]}, ganhaste ${r} €.`, 'good'); cbs.ach?.(k); } }
 
 export { IP, ISP, HD };
