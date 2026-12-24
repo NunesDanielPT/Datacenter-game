@@ -88,6 +88,7 @@ A first-person game for Windows about building and running a data center. You st
 - Look after yourself: hunger, thirst, toilet, energy and drinks. By default they drop slowly and only show up when needed; a realistic mode and an off switch are in the settings.
 - Use a bathroom that needs aim, flushing, unclogging and mopping. Nearby colleagues hear everything.
 - Earn money your own way: rent out idle servers, mine coins, install solar panels, open the lounge as a coworking space, trade shares or deliver parcels around the city. You choose how many requests come in.
+- Build the ISP from its control room with a step-by-step guide and a live wiring diagram, then go out and mount street cabinets and boxes and fusion-splice the fibre yourself, or pay a crew.
 - Run your own ISP from a dedicated rack console, then feed your own halls from it instead of paying another provider.
 - Repair staff fetch a dead machine from its rack, fix it and mount it back with the same cables. Whatever you start repairing stays yours.
 - Hire a receptionist who greets visitors, calms down unhappy clients and picks up the phone.
