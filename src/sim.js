@@ -65,7 +65,7 @@ export const unplug = c => { S.cables = S.cables.filter(x => x !== c); dirty = t
 function trace(id, i, depth = 0) { // de uma ENTRADA até à origem
   const c = cableAt(id, i); if (!c || depth > 6) return { live: false };
   const [oid, oi] = other(c, id, i), [r, x] = oid.split(':');
-  if (x === 'F') { const side = portsOf(oid)[oi].side; return { live: FAR.farR(r) ? FAR.net() : gridOn() && S.ev.trip !== side, side, ups: false }; }
+  if (x === 'F') { const side = portsOf(oid)[oi].side; return { live: FAR.farR(r) ? FAR.pwr() : gridOn() && S.ev.trip !== side, side, ups: false }; }
   if (x) return trace(oid, 0, depth + 1);
   const d = dev(oid); const up = trace(oid, 0, depth + 1); (RT.upsLoad[oid] ||= []).push(id);
   return { live: up.live || d.batt > 0.001, side: up.side, ups: true };
@@ -89,7 +89,7 @@ export const exclusive = d => S.svcs.find(s => (['ded', 'stor', 'ia'].includes(s
 export function watts(d) { const sp = spec(d); if (sp.k !== 'server') return sp.w; const u = usage(d.id), ex = exclusive(d), W0 = Math.max(60, sp.w + sockets(d).reduce((a, c, i) => a + D.PARTS[c].w - D.PARTS[sp.cp[i]].w, 0)); return W0 * (0.45 + 0.55 * (ex ? .7 : u.cpu ? Math.min(1, .12 + LD.real(d)) : 0)); }
 
 export function recompute(again) {
-  const net0 = ISP.mine() ? OP.core() + '' + OP.online() : 0, N9 = again > 0 ? again : 0;
+  const net0 = ISP.mine() || FAR.mine() ? OP.core() + '' + OP.online() : 0, N9 = again > 0 ? again : 0;
   dirty = false; IP.assign(); RT = { d: {}, link: {}, flow: {}, par: {}, dn: {}, w: 0, upsLoad: {}, mbps: 0 };
   for (const d of S.devs) {
     const ports = spec(d).ports, r = RT.d[d.id] = { psu: [], src: [], pw: false, net: false, exp: false, mgmt: false };
@@ -275,7 +275,7 @@ function alerts0() {
   for (const c in RT.hot) { const k = S.cables.find(x => x.id === c); if (k) a.push(`Cabo no limite: ${label(k.a[0])} ↔ ${label(k.b[0])}`); } for (const c of S.cables) if (c.bad) a.push(`Cabo avariado: ${label(c.a[0])} ↔ ${label(c.b[0])}`); return [...new Set(a)];
 }
 // a causa de um serviço estar parado: sobe da máquina até ao que falhou mesmo
-export function cause(s) { const d = s.k === 'rack' ? S.devs.find(d => d.rack === s.host && ['server', 'storage'].includes(spec(d).k) && hostWhy(d)) : dev(s.host); if (!d) return [s.why === 'equipamento removido' ? 'Máquina fora do rack' : s.why, '']; const w = hostWhy(d); if (!w) return [s.why, '']; const fr = FAR.far(d), r = RT.d[d.id], pw = r?.pw; if (fr && S.dc2.pw > 0) return [`${FAR.NAME} sem luz`, FAR.NAME]; if (!fr && !gridOn() && !pw) return ['Falha de luz', 'Falha de luz']; if (!w.endsWith('sem internet')) return [w, d.name];
+export function cause(s) { const d = s.k === 'rack' ? S.devs.find(d => d.rack === s.host && ['server', 'storage'].includes(spec(d).k) && hostWhy(d)) : dev(s.host); if (!d) return [s.why === 'equipamento removido' ? 'Máquina fora do rack' : s.why, '']; const w = hostWhy(d); if (!w) return [s.why, '']; const fr = FAR.far(d), r = RT.d[d.id], pw = r?.pw; if (fr && S.dc2.pw > 0) return [`${FAR.NAME} sem luz`, FAR.NAME]; if (fr && !FAR.net() && w.endsWith('sem internet')) return [FAR.fibre() ? `A tua rede de ISP parou: ${OP.res.why}` : 'Fibra cortada entre os dois edifícios', FAR.fibre() ? `${FAR.NAME} sem internet` : 'Fibra cortada']; if (!fr && !gridOn() && !pw) return ['Falha de luz', 'Falha de luz']; if (!w.endsWith('sem internet')) return [w, d.name];
   const st = o => o.fault ? 'avariado' : o.off ? 'desligado no botão' : o.crash ? 'bloqueado' : !RT.d[o.id]?.pw ? 'sem energia' : '', L = S.devs.filter(o => FAR.far(o) === fr && ['fw', 'switch'].includes(spec(o).k)), b = L.filter(o => spec(o).k === 'fw').find(st) || L.find(st); if (b) return [`${b.name} ${st(b)}`, b.name];
   if (!fr) { const U = [0, 1].filter(i => S.lines[i]); if (U.length && !U.some(ISP.up)) { const l = S.lines[U[0]]; return l.p === 'own' ? [`A tua rede de ISP parou: ${OP.res.why}`, 'A tua empresa ficou sem'] : [`${ISP.prov(l.p).name} em baixo`, ISP.prov(l.p).name]; } } const c = S.cables.find(c => c.bad && [c.a, c.b].some(e => L.some(o => o.id === e[0]) || e[0] === d.id)); return c ? [`Cabo avariado entre ${label(c.a[0])} e ${label(c.b[0])}`, 'Cabo avariado'] : [w, d.name]; }
 // uma linha por avaria, com quantos serviços parou, em vez de uma por cliente
