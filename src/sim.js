@@ -113,7 +113,8 @@ export function recompute(again) {
   flows(); LD.heat(RT); OP.calc();
   // a tua empresa usa a tua própria rede: se ela mudou de estado, repete a conta
   if (net0 && N9 < 3 && net0 !== OP.core() + '' + OP.online()) return recompute(N9 + 1);
-  { const F = S.devs.filter(d => spec(d).k === 'fw' && RT.d[d.id].net && RT.d[d.id].pw).map(d => spec(d).gbps); RT.fwCap = ISP.link2().length && [0, 1].some(ISP.linked) ? F.reduce((a, b) => a + b, 0) : Math.max(0, ...F); }
+  { const F = S.devs.filter(d => spec(d).k === 'fw' && RT.d[d.id].net && RT.d[d.id].pw).map(d => spec(d).gbps); RT.fwCap = ISP.link2().length && [0, 1].some(ISP.linked) ? F.reduce((a, b) => a + b, 0) : Math.max(0, ...F); // duas firewalls lado a lado, cada uma com a sua tomada, dividem o trabalho
+    RT.fwCap = Math.max(RT.fwCap, S.devs.filter(d => spec(d).k === 'fw' && RT.par[d.id]?.[0] === 'isp' && RT.dn[d.id] > 0 && RT.d[d.id].pw).reduce((a, d) => a + spec(d).gbps, 0)); }
   RT.cap = Math.min(ISP.cap() || .001, RT.fwCap || 99) * 1000; RT.heat = RT.w / 1000 - FAR.kw(); RT.cool = gridOn() ? S.cracs * 7 : 0; RT.cong = RT.mbps > RT.cap || (S.ev.ddos && !S.ev.ddos.blocked);
 }
 // ---------- Tráfego por cabo e por máquina ----------

@@ -216,6 +216,7 @@ Four quality levels, from Low (no post-processing) to Ultra. The game lowers the
 | `src/jobs.js` | Support jobs, contracts, vehicles, cat and table game rules |
 | `src/ipnet.js` | IP maths, client network demands, machine configuration |
 | `src/isp.js` | Internet providers, contracts and outages |
+| `src/planta.js` | Floor plan page: racks, machines, free capacity, power, network path and the bandwidth forecast |
 | `src/far.js` | Second data center: own power and internet, failover, incidents and its technicians |
 | `src/wc.js` | Bathroom, mop, clouds and the secret party |
 | `src/gfx.js` | Textures, sky, ambient light, post-processing and asset loading |
